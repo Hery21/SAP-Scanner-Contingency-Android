@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-09-15
+Last updated: 2026-10-28
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -15,9 +15,9 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 - Total tests passing: 0
 - Test files: 0
-- npm run typecheck: not run since the template was copied (it has known errors in the demo files that 0.1 removes)
-- npm run lint: same
-- npm run format:check: not set up yet (0.1 adds it)
+- npm run typecheck: pass, 0 errors
+- npm run lint: pass, 0 problems
+- npm run format:check: pass
 - Last build of an APK: never (0.5)
 
 ### Project
@@ -32,6 +32,18 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 ### Phase 0 — Foundations
 
 Status: in progress. Units 0.1 to 0.5 are in docs/PLAN.md. A unit appears below once it is done.
+
+#### 0.1 — Clean baseline — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Expo demo and web target removed; two-route app | src/app/_layout.tsx, src/app/index.tsx, app.json | 7f87c67 (refactor) |
+| Prettier, ESLint, strict tsc, scripts (typecheck, lint, format, format:check, validate); web and demo scripts and packages dropped | .prettierrc.json, .prettierignore, eslint.config.js, tsconfig.json, package.json | c8fa844 (feat) |
+- Android and iOS only; the web target and react-dom / react-native-web are gone. Imports are relative; the "@/" alias is dropped.
+- Dropped as demo-only: react-dom, react-native-web, expo-device, expo-image, expo-symbols, expo-web-browser, expo-glass-effect, expo-linear-gradient, @expo/ui, @expo-google-fonts/press-start-2p. Kept on purpose: expo-camera (the scanner phase decides), expo-router and its peers, react-native-reanimated/worklets/gesture-handler (template infrastructure), expo-font and expo-splash-screen (0.3).
+- jest-expo was ^54 on an SDK 57 project; it is now the version "expo install" gives for this SDK.
+- The splash screen is not held any more (the demo's animated overlay was what released it); 0.3 adds the font and theme gate and the release.
+- Not verified here: the app on a device or emulator. Run "npx expo start" and open it on Android and iOS.
+- Automated checks: typecheck, lint, format:check clean; jest runs with no tests yet (the first tests are 0.2).
 
 ### Phase 1 — Login
 
