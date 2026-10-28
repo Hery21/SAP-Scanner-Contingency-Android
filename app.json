@@ -1,16 +1,17 @@
 {
   "expo": {
-    "name": "react-camera-app-native",
-    "slug": "react-camera-app-native",
+    "name": "HANA Contigency",
+    "slug": "css-hana_contigency-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "reactcameraappnative",
+    "scheme": "hana-contigency",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.rapp.hana_contigency",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -30,7 +31,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#1f417a",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
