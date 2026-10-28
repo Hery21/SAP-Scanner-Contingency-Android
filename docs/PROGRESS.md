@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 31
-- Test files: 2
+- Total tests passing: 37
+- Test files: 3
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -55,6 +55,18 @@ Status: in progress. Units 0.1 to 0.5 are in docs/PLAN.md. A unit appears below 
 - Contrast tests guard the normal-text combinations used by the future screens at WCAG AA 4.5:1.
 - Deliberately deferred: loading Inter and wiring ThemeProvider into the root layout (0.3); persisting the manual preference (Phase 5, when storage is chosen); a visible switch (Phase 2 Settings screen).
 - Device verification: not done. Nothing consumes the provider yet; 0.3 wires it into the app.
+- Automated checks: npm run validate passes.
+
+#### 0.3 — Inter fonts and root app bootstrap — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Static Inter 400/500/600/700 faces, splash lifecycle, ThemeProvider and theme-aware StatusBar | src/components/AppBootstrap/AppBootstrap.tsx, package.json | 61f205f (feat), c539e8c (test) |
+| Thin Expo Router layout and route; minimal themed device-check screen | src/app/_layout.tsx, src/app/index.tsx, src/screens/BaselineScreen/ | 61f205f (feat) |
+- The splash is held at module load and is released only after the ready root has laid out. A font-load error still renders the app and releases the splash instead of leaving the operator stuck.
+- SDK 57 uses four static Inter faces; no variable font is used. The themed baseline screen proves the family names that 0.2 declared are now loaded.
+- The root layout remains route-only: startup behavior lives in AppBootstrap and screen behavior in BaselineScreen.
+- Deliberately deferred: preference persistence (Phase 5), a visible theme control (Phase 2), auth (Phase 1), tabs (Phase 2), app identity (0.4).
+- Device verification: not done. Check Android and iOS in both system colour schemes; splash visuals must ultimately be checked on a release build.
 - Automated checks: npm run validate passes.
 
 ### Phase 1 — Login
