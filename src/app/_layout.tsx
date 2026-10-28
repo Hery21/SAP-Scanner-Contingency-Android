@@ -1,6 +1,11 @@
 import { Slot } from 'expo-router'
 
-// No splash handling, theme or fonts yet: they arrive in 0.2 and 0.3, together with what hides the splash screen.
+import { AppBootstrap } from '../components/AppBootstrap/AppBootstrap'
+
 export default function RootLayout() {
-  return <Slot />
+  return (
+    <AppBootstrap>
+      <Slot />
+    </AppBootstrap>
+  )
 }
