@@ -168,6 +168,7 @@ export default {
         .phase-runner
         android
         ios
+        assets/expo.icon
         dist
         coverage
         node_modules
