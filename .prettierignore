@@ -1,0 +1,10 @@
+.expo
+.phase-runner
+android
+ios
+assets/expo.icon
+dist
+coverage
+node_modules
+package-lock.json
+*.md
