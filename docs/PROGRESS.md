@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 37
-- Test files: 3
+- Total tests passing: 48
+- Test files: 4
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -24,7 +24,7 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 - What it is: an internal company app for field operators. A scanner device scans barcodes; the scanned data is managed in
   the app and sent to the backend, and it must work offline.
-- Platforms: Android and iOS are release targets. Web is supported for development and fast UI verification only.
+- Platforms: Android is the release target for now. iOS is deferred (no bundle id). Web is for development and quick UI checks only.
 - First screen to build: Login. First screen to view data: cards, not a table.
 - Visual identity: the same as the table template (navy and purple, compact enterprise feel, Inter, light and dark mode
   with a manual switch, status colours). Values are copied into src/theme/tokens.ts in 0.2.
@@ -38,8 +38,8 @@ Status: in progress. Units 0.1 to 0.5 are in docs/PLAN.md. A unit appears below 
 | --- | --- | --- |
 | Expo demo and web target removed; two-route app | src/app/_layout.tsx, src/app/index.tsx, app.json | 7f87c67 (refactor) |
 | Prettier, ESLint, strict tsc, scripts (typecheck, lint, format, format:check, validate); web and demo scripts and packages dropped | .prettierrc.json, .prettierignore, eslint.config.js, tsconfig.json, package.json | c8fa844 (feat) |
-- Android and iOS only; the web target and react-dom / react-native-web are gone. Imports are relative; the "@/" alias is dropped.
-- Dropped as demo-only: react-dom, react-native-web, expo-device, expo-image, expo-symbols, expo-web-browser, expo-glass-effect, expo-linear-gradient, @expo/ui, @expo-google-fonts/press-start-2p. Kept on purpose: expo-camera (the scanner phase decides), expo-router and its peers, react-native-reanimated/worklets/gesture-handler (template infrastructure), expo-font and expo-splash-screen (0.3).
+- The demo and the web script were removed (web development was restored afterwards). Imports are relative; the "@/" alias is dropped.
+- Dropped as demo-only (react-dom and react-native-web were restored later, for web development): expo-device, expo-image, expo-symbols, expo-web-browser, expo-glass-effect, expo-linear-gradient, @expo/ui, @expo-google-fonts/press-start-2p. Kept on purpose: expo-camera (the scanner phase decides), expo-router and its peers, react-native-reanimated/worklets/gesture-handler (template infrastructure), expo-font and expo-splash-screen (0.3).
 - jest-expo was ^54 on an SDK 57 project; it is now the version "expo install" gives for this SDK.
 - The splash screen is not held any more (the demo's animated overlay was what released it); 0.3 adds the font and theme gate and the release.
 - Not verified here: the app on a device or emulator. Run "npx expo start" and open it on Android and iOS.
@@ -67,6 +67,20 @@ Status: in progress. Units 0.1 to 0.5 are in docs/PLAN.md. A unit appears below 
 - The root layout remains route-only: startup behavior lives in AppBootstrap and screen behavior in BaselineScreen.
 - Deliberately deferred: preference persistence (Phase 5), a visible theme control (Phase 2), auth (Phase 1), tabs (Phase 2), app identity (0.4).
 - Device verification: not done. Check Android and iOS in both system colour schemes; splash visuals must ultimately be checked on a release build.
+- Automated checks: npm run validate passes.
+
+#### 0.4 — App identity — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Display name, project name and slug, URL scheme, Android package, splash blue | app.json, package.json, package-lock.json | ff46e6c (feat), 40850e4 (test) |
+| Guard test for the format of each value | src/config/appIdentity/appIdentity.test.ts | 40850e4 (test) |
+- Display name: HANA Contigency. The spelling is as given by the owner ("Contingency" is the usual English spelling); change it in app.json and in the test if it is a typo.
+- Project name and Expo slug: css-hana_contigency-mobile. URL scheme: hana-contigency.
+- Android package: com.rapp.hana_contigency. The requested com.rapp.hana-contigency is not valid, because an Android package allows only letters, digits and underscores; a test rejects hyphens. A different package is a different app on a device, so confirm it before the first APK is handed out.
+- iOS: no bundle identifier is set. iOS is deferred until it is needed; the template's ios icon entry is untouched.
+- The splash background is the theme's primary blue, and a test keeps it equal to lightPalette.primary. There is no dark splash variant and no logo: the Expo placeholder icon and splash image remain.
+- The camera permission text is unchanged; Phase 3 sets it once Q1 (camera or hardware scanner) is answered.
+- Not verified: the app label, the splash colour and a deep link on a device or emulator, and the first Gradle build (0.5). Restart Expo with "npx expo start --clear" after this change.
 - Automated checks: npm run validate passes.
 
 ### Phase 1 — Login
@@ -98,6 +112,5 @@ Status: not started.
 - The manual light/dark choice is not remembered after the app is closed. It needs a storage decision that belongs to
   Phase 5 (offline storage); until then 0.2 keeps the choice in memory only.
 - Scanner hardware (a dedicated scanner device) versus the phone camera is undecided (docs/PLAN.md, "Open questions").
-- App identity (name, slug, URL scheme, Android package, iOS bundle id) is still the experiment's: react-camera-app-native.
-  Unit 0.4.
+- The app icon, the Android adaptive icon and the splash image are still the Expo placeholders (no logo yet). The splash has no dark variant.
 - The Expo SDK is 57. SDK 58 exists. Staying on 57 is a decision (docs/PLAN.md), not an accident.
