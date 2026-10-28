@@ -24,7 +24,7 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 - What it is: an internal company app for field operators. A scanner device scans barcodes; the scanned data is managed in
   the app and sent to the backend, and it must work offline.
-- Platforms: Android and iOS. No web.
+- Platforms: Android and iOS are release targets. Web is supported for development and fast UI verification only.
 - First screen to build: Login. First screen to view data: cards, not a table.
 - Visual identity: the same as the table template (navy and purple, compact enterprise feel, Inter, light and dark mode
   with a manual switch, status colours). Values are copied into src/theme/tokens.ts in 0.2.
