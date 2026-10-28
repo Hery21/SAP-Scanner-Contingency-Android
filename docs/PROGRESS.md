@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 0
-- Test files: 0
+- Total tests passing: 31
+- Test files: 2
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -44,6 +44,18 @@ Status: in progress. Units 0.1 to 0.5 are in docs/PLAN.md. A unit appears below 
 - The splash screen is not held any more (the demo's animated overlay was what released it); 0.3 adds the font and theme gate and the release.
 - Not verified here: the app on a device or emulator. Run "npx expo start" and open it on Android and iOS.
 - Automated checks: typecheck, lint, format:check clean; jest runs with no tests yet (the first tests are 0.2).
+
+#### 0.2 — Typed light/dark theme foundation — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Raw design tokens, semantic status resolver, typed light and dark themes | src/theme/tokens.ts, src/theme/theme.ts | 74b6ea8 (feat), 08822cf (test) |
+| System/light/dark preference, manual toggle API and guarded hook | src/theme/ThemeProvider.tsx, src/theme/useAppTheme.ts | 74b6ea8 (feat), 08822cf (test) |
+- The theme carries the table template's navy/purple enterprise identity, Inter family names, semantic colours, spacing, radii, layout sizes, opacity and elevation. Raw visual values exist only in tokens.ts.
+- System mode follows the device; null, undefined and unspecified device schemes fall back to light. Light and dark may be selected explicitly, and toggleTheme flips the theme currently on screen.
+- Contrast tests guard the normal-text combinations used by the future screens at WCAG AA 4.5:1.
+- Deliberately deferred: loading Inter and wiring ThemeProvider into the root layout (0.3); persisting the manual preference (Phase 5, when storage is chosen); a visible switch (Phase 2 Settings screen).
+- Device verification: not done. Nothing consumes the provider yet; 0.3 wires it into the app.
+- Automated checks: npm run validate passes.
 
 ### Phase 1 — Login
 

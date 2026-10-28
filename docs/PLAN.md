@@ -48,9 +48,9 @@ Decision: keep Expo Router. This app needs a login gate and bottom tabs from the
 
 | Unit | What                                                                                                                                | Status                                                              |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| 0.1  | Clean baseline: the Expo demo and the web target removed; Prettier, ESLint, strict tsc, scripts; every check passes.                | plan written (.phase-runner/plans/phase0.1-clean-baseline.plan.mjs) |
-| 0.2  | Theme: tokens, light and dark themes, ThemeProvider with a system / light / dark preference and a manual switch, useAppTheme. TDD.  | next                                                                |
-| 0.3  | Fonts (Inter) and the root layout: providers, status bar, the splash screen held until fonts are ready and always released.         | not started                                                         |
+| 0.1  | Clean baseline: the Expo demo and the web target removed; Prettier, ESLint, strict tsc, scripts; every check passes.                | done |
+| 0.2  | Theme: tokens, light and dark themes, ThemeProvider with a system / light / dark preference and a manual switch, useAppTheme. TDD.  | done                                                                |
+| 0.3  | Fonts (Inter) and the root layout: providers, status bar, the splash screen held until fonts are ready and always released.         | next                                                         |
 | 0.4  | App identity in app.json and package.json (needs Q3). A test guards the format.                                                     | not started                                                         |
 | 0.5  | The first debug APK built locally behind Netskope and installed on a device. No code; the result and the steps go into PROGRESS.md. | not started                                                         |
 
