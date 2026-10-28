@@ -1,0 +1,128 @@
+## Plan — Field scanner mobile app
+
+What this is: an internal company app for field operators. A scanner device scans barcodes; the scanned data is shown and
+managed in the app, sent to the backend, and works offline. Built with Expo (React Native) and TypeScript.
+
+This file is the plan. docs/PROGRESS.md is what has actually been done. .github/copilot-instructions.md is how the work is
+done. Only the next phase is planned in detail (YAGNI); later phases are outlines until they are next.
+
+### Decisions
+
+| Decision      | Choice                                                                                                                                                            | Why                                                                                                                        | Revisit when                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Platforms     | Android and iOS. No web.                                                                                                                                          | Said by the owner.                                                                                                         | A web need appears.                                   |
+| Framework     | Expo SDK 57, TypeScript strict, React Compiler on (already in app.json).                                                                                          | It is what the project already has.                                                                                        | SDK 58 is wanted for a feature.                       |
+| Routing       | Expo Router (file-based). Route files in src/app are thin; the real screens live in src/screens.                                                                  | Login gate, tabs and deep links come with it. A test file inside src/app would become a route, so tests cannot live there. | Never expected.                                       |
+| Tabs          | JavaScript tabs (React Navigation) with a custom raised Scan button in the middle.                                                                                | The Scan button needs a custom tab button. Native tabs are the platform bar and are marked unstable in the template.       | Native tabs become stable and can do a raised button. |
+| UI            | Plain React Native components and our own typed theme. No UI library.                                                                                             | Said by the owner.                                                                                                         | A component is needed that is hard to write by hand.  |
+| Imports       | Relative. The template's "@/" alias is dropped.                                                                                                                   | Same as the table template; one less thing for Jest and Metro to agree on.                                                 | Paths get deep enough to hurt.                        |
+| Tests         | Jest + jest-expo + @testing-library/react-native (13 while on SDK 57). Tests sit next to the code.                                                                | What the template ships; Expo documents it.                                                                                | SDK 58 (RNTL 14).                                     |
+| Lint / format | ESLint 9 (flat) with eslint-config-expo, Prettier, eslint-config-prettier last. `eslint .`, not `expo lint`.                                                      | Same rules as the table template (no semicolons, single quotes, trailing commas, 100 columns).                             | —                                                     |
+| Look          | Tokens copied from the table template: navy primary, purple secondary, Inter, status colours, 8px grid, 8px radius. Light, dark and system, with a manual switch. | Said by the owner ("all of it").                                                                                           | A brand change.                                       |
+| Build         | Local APK with Gradle (`expo prebuild`, then `gradlew assembleDebug`). No EAS needed. Needs the Netskope root certificate in the JDK 17 truststore.               | The first thing that breaks behind Netskope, so it is tried early (0.5).                                                   | —                                                     |
+| Process       | Every change is a phase-runner plan (.phase-runner/plans). TDD. Four commit types only.                                                                           | The table template's workflow.                                                                                             | —                                                     |
+
+### Why Expo Router (and not a single screen)
+
+Expo Router is file-based navigation, not a single-screen starting point: each file in src/app is a screen with a URL.
+A single-screen app (the Blank template) has no navigation until one is added by hand.
+
+|      | Expo Router                                                                                                                                                | Single screen + React Navigation by hand                                                        |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Pros | Login gate, tabs and deep links are built in; screens are found by file name; typed routes (already on in app.json); the template and Expo docs assume it. | Fewer concepts at first; no file-name rules.                                                    |
+| Cons | Every file in src/app becomes a route, so tests and helpers cannot live there (hence thin route files); one more thing to learn.                           | A login gate, tabs and back-button handling must all be written and kept by us (YAGNI says no). |
+
+Decision: keep Expo Router. This app needs a login gate and bottom tabs from the start, which is what it is for.
+
+### Open questions (the answers decide a phase; nothing before it is blocked)
+
+| #   | Question                                                                                                                                                                                                                        | Blocks                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Q1  | Scanning: a dedicated hardware scanner (Zebra, Honeywell... which reads barcodes through a keyboard "wedge" or an Android intent) or the phone camera? Which device models and Android/iOS versions?                            | Phase 3. Decides whether expo-camera stays and whether a development build is needed. |
+| Q2  | Backend and login: the sign-in URL and request/response, token or cookie, what the session returns (role, name), how long a session lasts, what a locked or expired account returns. Is it the same backend as the DWS web app? | Phase 1.                                                                              |
+| Q3  | App identity: display name, slug, URL scheme, Android package, iOS bundle id.                                                                                                                                                   | 0.4.                                                                                  |
+| Q4  | What is one scan record (fields), can the same barcode be scanned twice, who wins when the server and the device disagree, when does it sync (on scan, on a timer, on a button)?                                                | Phases 4 and 5.                                                                       |
+| Q5  | Languages of the UI (English only, or Indonesian too)?                                                                                                                                                                          | Any text work; i18n is not built until answered.                                      |
+
+### Phase 0 — Foundations
+
+| Unit | What                                                                                                                                | Status                                                              |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 0.1  | Clean baseline: the Expo demo and the web target removed; Prettier, ESLint, strict tsc, scripts; every check passes.                | plan written (.phase-runner/plans/phase0.1-clean-baseline.plan.mjs) |
+| 0.2  | Theme: tokens, light and dark themes, ThemeProvider with a system / light / dark preference and a manual switch, useAppTheme. TDD.  | next                                                                |
+| 0.3  | Fonts (Inter) and the root layout: providers, status bar, the splash screen held until fonts are ready and always released.         | not started                                                         |
+| 0.4  | App identity in app.json and package.json (needs Q3). A test guards the format.                                                     | not started                                                         |
+| 0.5  | The first debug APK built locally behind Netskope and installed on a device. No code; the result and the steps go into PROGRESS.md. | not started                                                         |
+
+#### 0.1 — Definition of done
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check` pass with no warnings; `npx jest --passWithNoTests` runs.
+- src/ holds only src/app/\_layout.tsx and src/app/index.tsx. No file imports a removed module.
+- jest-expo matches the SDK. `npx expo-doctor` reports no problem (or the network blocked it, and that is written down).
+- Not part of 0.1 and checked by hand: `npx expo start` opens on an Android emulator or device and shows "Baseline ready".
+
+#### 0.2 — Test list (written first, red, then the code)
+
+Tokens (src/theme/tokens.ts, raw values only):
+
+1. The light and dark palettes have exactly the same keys.
+2. In both schemes: text on background, text on surface and onPrimary on primary have a contrast ratio of at least 4.5;
+   secondary text on surface at least 4.5 as well (a helper inside the test computes the WCAG ratio).
+3. `resolveStatusKey` maps SUCCESS, WARNING and ERROR in any letter case and with spaces around; anything else
+   (unknown string, empty string, null, undefined, a number, an object) is UNKNOWN. It never returns its input.
+4. The spacing scale is a multiple of 4 and strictly increasing.
+
+Theme (src/theme/theme.ts): 5. `lightTheme.dark` is false, `darkTheme.dark` is true; both themes have the same shape.
+
+Provider and hook (src/theme/ThemeProvider.tsx, useAppTheme.ts): 6. With the preference "system" the theme follows the device scheme, light and dark. 7. A device scheme of null, undefined or "unspecified" gives the light theme. 8. The preference "light" or "dark" wins over the device scheme. 9. `toggleTheme` flips the theme that is on screen, including when the preference was "system". 10. When the device scheme changes while the preference is "system", the theme follows. 11. `useAppTheme` outside the provider throws an error that names ThemeProvider.
+
+Not built in 0.2 (YAGNI): remembering the choice after the app closes, a per-screen theme, more than two schemes.
+
+### Phase 1 — Login (outline; detailed once Q2 is answered)
+
+Primitives the screen needs and nothing more (Button, a text field with label and error, a password field with show/hide);
+secure session storage (expo-secure-store, never plain storage); the sign-in client; auth state and the route guard
+(`Stack.Protected` in Expo Router, to be checked against the Expo docs when Phase 1 is detailed); the Login screen with
+its error states (wrong password, locked account, no network); sign out.
+
+### Phase 2 — App shell and bottom tabs (outline)
+
+The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
+switch in Settings, Android back-button behaviour, safe areas.
+
+### Phase 3 — Scanner (outline; Q1)
+
+Permission handling, the scan screen, a scan result, duplicate handling (Q4), feedback (vibration, sound). Camera or
+hardware-wedge, as Q1 decides.
+
+### Phase 4 — Scanned data as cards (outline; Q4)
+
+A card component, the list with loading, empty and error states, opening a record. Cards, not a table.
+
+### Phase 5 — Offline storage and sync (outline; Q4)
+
+Local database (a scan is written to the device before anything is sent), an outbox of unsent records, sending with
+retry and idempotency, connectivity detection, what the user sees while records wait. This also gives the theme
+preference a place to be stored.
+
+### Phase 6 — Release (outline)
+
+Versioning, release signing, a release APK, how the APK reaches the devices.
+
+### Rules for every unit (the checklist a plan must satisfy)
+
+1. The tests come from the unit's test list, are written first, and are seen failing (`run` with `expectFail`) before the code.
+2. The smallest code that passes them. Nothing for a later phase (YAGNI, Ponytail).
+3. No raw colour, size or font in a component: values come from the theme, the theme from tokens.ts.
+4. Both colour schemes work.
+5. `npm run validate` passes. The plan's final `verify` runs it.
+6. The unit's row in docs/PROGRESS.md is written by the plan, with what was NOT verified.
+7. Commits: only feat, test, fix, refactor. The implementation is committed before its test.
+
+### Running a plan
+
+    node .phase-runner/run.mjs .phase-runner/plans/<plan>.plan.mjs --dry-run   # read this first
+    node .phase-runner/run.mjs .phase-runner/plans/<plan>.plan.mjs
+
+A failed step restores every file changed since the last commit and writes `.phase-runner/reports/<plan>-<time>.json`;
+send that file back. The working tree must be clean (kit files committed) before a plan runs.
