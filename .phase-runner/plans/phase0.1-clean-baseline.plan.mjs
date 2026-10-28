@@ -256,7 +256,7 @@ export default {
         "lint": "eslint .",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "test": "jest",
+        "test": "jest --passWithNoTests",
         "validate": "npm run typecheck && npm run lint && npm run format:check && npm test"
       `,
     },
