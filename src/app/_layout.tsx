@@ -1,15 +1,6 @@
-import { DarkTheme, DefaultTheme, Slot, ThemeProvider } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { useColorScheme } from "react-native";
+import { Slot } from 'expo-router'
 
-SplashScreen.preventAutoHideAsync();
-
+// No splash handling, theme or fonts yet: they arrive in 0.2 and 0.3, together with what hides the splash screen.
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
-  return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <Slot />
-    </ThemeProvider>
-  );
+  return <Slot />
 }
