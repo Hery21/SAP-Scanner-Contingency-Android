@@ -540,18 +540,20 @@ export default {
 
     // ---- plan and progress records
     {
-      type: 'replace',
+      type: 'replaceRegex',
       title: 'PLAN.md: Phase 0.2 is done',
       file: PLAN,
-      find: '| 0.2 | Theme: tokens, light and dark themes, ThemeProvider with a system / light / dark preference and a manual switch, useAppTheme. TDD. | next |',
-      with: '| 0.2 | Theme: tokens, light and dark themes, ThemeProvider with a system / light / dark preference and a manual switch, useAppTheme. TDD. | done |',
+      pattern:
+        /(<td>\s*0\.2\s*<\/td>\s*<td>\s*Theme:[\s\S]*?TDD\.\s*<\/td>\s*<td>\s*)next(\s*<\/td>)/,
+      with: '$1done$2',
     },
     {
-      type: 'replace',
+      type: 'replaceRegex',
       title: 'PLAN.md: Phase 0.3 is next',
       file: PLAN,
-      find: '| 0.3 | Fonts (Inter) and the root layout: providers, status bar, the splash screen held until fonts are ready and always released. | not started |',
-      with: '| 0.3 | Fonts (Inter) and the root layout: providers, status bar, the splash screen held until fonts are ready and always released. | next |',
+      pattern:
+        /(<td>\s*0\.3\s*<\/td>\s*<td>\s*Fonts \(Inter\)[\s\S]*?released\.\s*<\/td>\s*<td>\s*)not started(\s*<\/td>)/,
+      with: '$1next$2',
     },
     {
       type: 'progress',
