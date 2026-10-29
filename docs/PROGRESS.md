@@ -96,6 +96,21 @@ Status: complete. Units 0.1 through 0.5 are done. The first Android debug APK bu
 - Device installation was not automated. Install with "adb install -r android/app/build/outputs/apk/debug/app-debug.apk" and verify the label "HANA Contigency", launch, blue splash, "Baseline ready", light/dark appearance and no startup crash.
 - If Gradle later fails behind Netskope, import the Netskope root CA into the JDK 17 truststore used by Gradle; do not disable TLS verification.
 
+#### 0.6 — Dependency security baseline — done
+
+| Unit | Result |
+| --- | --- |
+| Compatible remediation | Ran npm audit fix without --force; the critical shell-quote finding was cleared |
+| SDK compatibility | Expo SDK 57 and Expo Router 57 remained selected; expo-doctor passed |
+| Project verification | npm run validate passed after lockfile remediation |
+| Deferred findings | decode-uri-component through Expo Router, and deepmerge/zod through Expo/Jest tooling, require incompatible forced changes and were not force-fixed |
+| Deprecation warnings | inflight/glob 7 and jsdom-related abab/domexception/whatwg-encoding are transitive test/tooling dependencies and are deferred to a compatible SDK/tooling upgrade |
+
+- npm audit fix --force was deliberately not run because its proposed changes cross the selected Expo SDK boundary.
+- No Expo, React Native, Router, Reanimated, Screens or Worklets major-version upgrade was performed.
+- The audit is a dependency baseline, not proof that the application is secure; authentication and backend security controls belong to Phase 1 and the backend contract.
+- Not verified here: a new Android APK. Phase 0.5 already verified the same SDK family locally; rebuild after a future native dependency change.
+
 ### Phase 1 — Login
 
 Status: not started. Blocked on the answers in docs/PLAN.md, "Open questions".

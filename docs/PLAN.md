@@ -78,6 +78,12 @@ Provider and hook (src/theme/ThemeProvider.tsx, useAppTheme.ts): 6. With the pre
 
 Not built in 0.2 (YAGNI): remembering the choice after the app closes, a per-screen theme, more than two schemes.
 
+#### 0.6 — Dependency security baseline — done
+
+- Applied only compatible npm remediation without --force.
+- Kept Expo SDK 57 and Expo Router 57 aligned.
+- Documented transitive findings that require incompatible SDK changes.
+
 ### Phase 1 — Login (outline; detailed once Q2 is answered)
 
 Primitives the screen needs and nothing more (Button, a text field with label and error, a password field with show/hide);
