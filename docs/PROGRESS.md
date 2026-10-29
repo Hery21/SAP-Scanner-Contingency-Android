@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-10-28
+Last updated: 2026-10-29
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -18,7 +18,7 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
-- Last build of an APK: never (0.5)
+- Last build of an APK: 2026-10-28, debug, local Gradle build; SHA-256 bb38df09847f89a813275c4bdf2d487d0e430defc1bb6c2ea2f7c2de0dacdcb9; 248027061 bytes
 
 ### Project
 
@@ -31,7 +31,7 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Phase 0 — Foundations
 
-Status: in progress. Units 0.1 to 0.5 are in docs/PLAN.md. A unit appears below once it is done.
+Status: complete. Units 0.1 through 0.5 are done. The first Android debug APK builds locally.
 
 #### 0.1 — Clean baseline — done
 | Unit | Location | Commits |
@@ -82,6 +82,19 @@ Status: in progress. Units 0.1 to 0.5 are in docs/PLAN.md. A unit appears below 
 - The camera permission text is unchanged; Phase 3 sets it once Q1 (camera or hardware scanner) is answered.
 - Not verified: the app label, the splash colour and a deep link on a device or emulator, and the first Gradle build (0.5). Restart Expo with "npx expo start --clear" after this change.
 - Automated checks: npm run validate passes.
+
+#### 0.5 — First local Android debug APK — done
+| Unit | Result |
+| --- | --- |
+| Source validation | npm run validate and expo-doctor passed before native generation |
+| Native generation | npx expo prebuild --platform android --clean --no-install |
+| APK build | android\gradlew.bat :app:assembleDebug --no-daemon --stacktrace |
+| Artifact | android/app/build/outputs/apk/debug/app-debug.apk — 248027061 bytes — SHA-256 bb38df09847f89a813275c4bdf2d487d0e430defc1bb6c2ea2f7c2de0dacdcb9 |
+- Build environment: Java 17; Android SDK at D:\Local\Android\Sdk.
+- The android/ directory and APK are generated artifacts and remain ignored. app.json is the source of native identity and splash configuration.
+- The APK is a debug build signed with the generated debug keystore. It is for local verification, not production distribution.
+- Device installation was not automated. Install with "adb install -r android/app/build/outputs/apk/debug/app-debug.apk" and verify the label "HANA Contigency", launch, blue splash, "Baseline ready", light/dark appearance and no startup crash.
+- If Gradle later fails behind Netskope, import the Netskope root CA into the JDK 17 truststore used by Gradle; do not disable TLS verification.
 
 ### Phase 1 — Login
 
