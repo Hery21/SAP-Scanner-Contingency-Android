@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 847
-- Test files: 42
+- Total tests passing: 841
+- Test files: 44
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -353,6 +353,25 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - Open for 1.9b: the Android back button should close the menu before it leaves the sign-in.
 - Open for 1.9f: the button and the card must read over the blue background picture.
 - Not verified: how the button and the card look on the web, on the emulator or on a device (the width of the two segments in Indonesian on a narrow phone, the shadow, the move, the dark theme), where the card sits with the keyboard open, and a screen reader.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 1.9e2 — Header controls — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| HeaderBackButton: a 44 point button with a left chevron drawn from Views, named by its label | src/components/HeaderBackButton/HeaderBackButton.tsx | ad1c9d2 (feat), 903ef08 (test) |
+| LanguageToggle: a small pill with ID and EN, both shown, the chosen one filled, each named in itself for a screen reader | src/components/LanguageToggle/LanguageToggle.tsx | ad1c9d2 (feat), 903ef08 (test) |
+| SignInBackButton (cancels the waiting write, then leaves) and createSignInScreenOptions (modal, title, back arrow left, language toggle right) | src/navigation/signInHeader.tsx | ad1c9d2 (feat), 903ef08 (test) |
+| The stack uses those options; the sign-in route only renders the screen | src/components/AppStack/AppStack.tsx, src/app/sign-in.tsx | ad1c9d2 (feat) |
+| SignInScreen has no Close button, no onClose and no menu; its test file was replaced as a whole | src/screens/SignInScreen/SignInScreen.tsx, SignInScreen.test.tsx | ad1c9d2 (feat), 903ef08 (test) |
+| signIn.close became signIn.back (Back, Kembali); the display text of 1.9e went | src/i18n/messages.ts, src/i18n/locales/en.ts, src/i18n/locales/id.ts | ad1c9d2 (feat) |
+| DisplayMenu and its test removed | src/components/DisplayMenu | ad1c9d2 (feat), 903ef08 (test) |
+- What the owner decided: the language is the one setting that must be reachable before signing in, so it is a small toggle in the sign-in header; the theme goes to Settings; the Close button is replaced by a back arrow in the header.
+- The theme follows the phone until Settings (Phase 2) exists. SegmentedControl, LanguageSwitch and ThemeSwitch are kept, with their tests, for Settings. Nothing in the app uses ThemeSwitch until then.
+- The back arrow cancels the write that waits for the sign-in and sends nothing, as Close did. The Android back button and the swipe down on iOS do not come through it yet: that is Phase 1.9b.
+- The test of the sign-in screen no longer has a Close test or a test that the screen does not close itself: both moved, or went, with the Close button and the onClose prop. The Close tests are now the tests of the back button in src/navigation/signInHeader.test.tsx.
+- The toggle pill is 36 points high with a 4 point hit slop, like a platform segmented control. A touch target checker on Android may still flag it.
+- Open for 1.9f: the header goes transparent over the blue background, and the back arrow and the toggle must read on it.
+- Not verified: how the header looks on the web, on the emulator or on a device (the chevron, the width of the toggle next to the title, the dark theme), whether the title fits between the arrow and the toggle on a narrow phone, and a screen reader.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 2 — App shell and bottom tabs
