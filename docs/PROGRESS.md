@@ -193,14 +193,21 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 | signIn and signOut | src/auth/authClient.ts | 2f3a54b (feat), c17048e (test) |
 | Tests, driven by the contract examples, and their helper | src/api/*.test.ts, src/api/testSupport.ts, src/auth/authClient.test.ts | c17048e (test) |
 
-- Retry rule, decided with the owner: a failed call is retried 3 times, so 4 attempts at most, waiting 0.5, 1 and 2 seconds. Failed means no answer (network failure, a timeout of 15 seconds) or a server error (5xx). Any 4xx is reported at once and the call is made exactly once; 401 and 403 are named in the tests. To change the count, change MAX_RETRIES and the test that names it.
-- The longest a call can take is about a minute: four attempts of 15 seconds and 3.5 seconds of waiting. onRetry lets a screen say "trying again (2 of 4)". The mock scenario slow (20 seconds) therefore takes about a minute to give up.
+- Retry rule, decided with the owner: a failed call is tried again twice, so 3 attempts at most, waiting 0.5 and 1 second. Failed means no answer (network failure, a timeout of 15 seconds) or a server error (5xx). Any 4xx is reported at once and the call is made exactly once; 401 and 403 are named in the tests. To change the count, change MAX_RETRIES and the test that names it.
+- The longest a call can take is about 47 seconds: three attempts of 15 seconds and 1.5 seconds of waiting. onRetry lets a screen say "trying again (2 of 3)". The mock scenario slow (20 seconds) therefore takes about 47 seconds to give up.
 - The one replay of a write after the user signed in again is not a retry. It is a new call that requireSignIn() starts in 1.6, once, and a 403 is never replayed. The client only reports the 401 or 403 (isSignInRequired, isForbidden).
 - A wrong password is answered 401 and called once, so it counts once towards a lockout. A timeout that reaches the server but loses the answer is retried and can count twice; the backend decides what to do about that.
 - A write that is retried can reach the server twice. A write endpoint must be idempotent (for example an idempotency key chosen by the app) before the app sends it with this client. Phase 5 decides this together with the sync contract.
 - Failures are typed: the contract codes, plus API_NOT_CONFIGURED, NETWORK_ERROR, TIMEOUT and UNEXPECTED_RESPONSE, which the server never sends. A result holds a code and a status only: no password, no token and no text from the server.
 - Not included: cancelling a call that is under way (for example when the sign-in screen closes), and a retry-after header. Add them when a screen needs them.
 - Not verified: a real fetch on the web or on the Android emulator against the mock. The tests use a fake fetch built from the contract examples. Start npm run mock:api and try signing in as operator, locked and directory once 1.8 has a screen.
+- Automated checks: npm run validate passes.
+
+#### 1.4a — Three attempts in all — done
+
+- "3 retries" was meant as the call being tried again twice after the first attempt. 1.4 had built three retries, so four attempts. The policy is now MAX_RETRIES = 2 with waits of 0.5 and 1 second, so a failed call is made 3 times at most. Commits: 05b3c18 (fix), 23d5417 (test).
+- Unchanged: no answer (network failure, timeout) and server errors (5xx) are tried again; any 4xx, including 401 and 403, is called once.
+- The longest a call can take is now about 47 seconds: three attempts of 15 seconds and 1.5 seconds of waiting.
 - Automated checks: npm run validate passes.
 
 ### Phase 2 — App shell and bottom tabs
