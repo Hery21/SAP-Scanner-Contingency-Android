@@ -4,6 +4,12 @@ export const idMessages: Messages = {
   language: {
     label: 'Bahasa',
   },
+  home: {
+    signedInAs: 'Masuk sebagai {name}',
+    notSignedIn: 'Belum masuk',
+    devWrite: 'Uji kirim data (hanya untuk pengembangan)',
+    devSignOut: 'Keluar (hanya untuk pengembangan)',
+  },
   signIn: {
     title: 'Masuk',
     reason: 'Masuk diperlukan untuk mengirim data ke server.',

@@ -4,6 +4,12 @@ export const enMessages: Messages = {
   language: {
     label: 'Language',
   },
+  home: {
+    signedInAs: 'Signed in as {name}',
+    notSignedIn: 'Not signed in',
+    devWrite: 'Test a write (development only)',
+    devSignOut: 'Sign out (development only)',
+  },
   signIn: {
     title: 'Sign in',
     reason: 'Sign in to send data to the server.',

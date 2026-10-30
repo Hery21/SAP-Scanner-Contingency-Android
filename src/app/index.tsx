@@ -1,3 +1,5 @@
-import { BaselineScreen } from '../screens/BaselineScreen/BaselineScreen'
+import { HomeScreen } from '../screens/HomeScreen/HomeScreen'
 
-export default BaselineScreen
+export default function Index() {
+  return <HomeScreen />
+}

@@ -8,6 +8,14 @@ export type Messages = {
     // The label of the language switch.
     label: string
   }
+  home: {
+    // Placeholder name. The home page is empty for now: it says who is signed in.
+    signedInAs: string
+    notSignedIn: string
+    // The labels of two buttons that exist in development only.
+    devWrite: string
+    devSignOut: string
+  }
   signIn: {
     title: string
     // Why the sign-in appeared: it opens when the app has to send data to the server.
