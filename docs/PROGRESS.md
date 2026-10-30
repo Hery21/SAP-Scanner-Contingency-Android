@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 401
-- Test files: 18
+- Total tests passing: 448
+- Test files: 20
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -229,6 +229,24 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - SecureStore is a native module. An Android build made before 1.5 does not have it: run the Phase 0.5 steps again (expo prebuild, then assembleDebug) from the short path before trying the app on the emulator. Expo Go already includes it.
 - Not verified: a real device or emulator, the encryption of the value, and that the session survives a restart there; a real browser keeping it over a reload. The tests use fake storages. The store is not used by the app yet (auth state and requireSignIn are 1.6).
 - Automated checks: expo-doctor and npm run validate pass.
+
+#### 1.6 — Auth state and the write flow — done
+
+| Unit | Location | Commits |
+| --- | --- | --- |
+| State (unknown, signedOut, signedIn), sign-in, sign-out, restore, and runWrite; plain TypeScript | src/auth/authController.ts | 89127df (feat), 998c9af (test) |
+| Thin React side: provider over useSyncExternalStore, context, useAuth | src/auth/AuthProvider.tsx, authContext.ts, useAuth.ts | 89127df (feat), 998c9af (test) |
+| Tests, run against the real client with a fake fetch routed by URL and the contract examples | src/auth/authController.test.ts, AuthProvider.test.tsx, authTestSupport.ts | 998c9af (test) |
+
+- The write flow, as decided with the owner. runWrite(call) makes the call with the stored token. On a 401, or when nobody is signed in, the sign-in modal opens over the current screen. After a successful sign-in the modal is closed first, so the user is back on the screen they were on with its state, and only then is the call made again, once, as a new call. If the user closes the modal the write is cancelled and nothing is sent. A 403 is reported and never replayed. The result is done (with the answer, a failure included) or cancelled.
+- No second ask: a token that was issued a moment ago and is refused is reported, not asked for again; a second 401 after the replay is reported and the session is dropped. Several writes that need a sign-in at once share one modal and are each replayed once. A session that expired while the app was open is not sent; the modal opens first. A session is dropped only if it is the one the server refused, so a sign-in that happened meanwhile is kept and used for the replay without a modal.
+- The modal is a presenter that is passed in (open, close). The controller closes only a modal that it opened and waits for close() to settle before the replay. If the modal cannot be opened the write is cancelled; if it cannot be closed the write still goes on, because the user is signed in. The sign-in screen must call cancelSignIn() when it is dismissed without a sign-in.
+- A second signIn while one is under way gets the same answer, so a double tap counts once towards a lockout. A sign-in that is saved but cannot be stored leaves the user signed in until the app closes. signOut ends the session here first and tells the server afterwards; a failure there changes nothing.
+- The stored session is restored in the background when the provider mounts. The app never waits for it, so a slow or failing store cannot delay the first screen; a write that needs it waits for it, and a sign-in or sign-out that happens first wins over a late restore. The state is unknown until then.
+- Not wired yet. Nothing uses the state until 1.8, and src/app/_layout.tsx is unchanged. 1.8 must: move the root layout from Slot to Stack so that the sign-in route can be presented as a modal; put AuthProvider inside AppBootstrap with the real sessionStore, defaultApiDeps and a presenter (open pushes the route, close goes back and settles when the screen below is showing); and call cancelSignIn() when the modal is dismissed.
+- Not included (YAGNI): a timer that signs out when the session expires while nobody writes (the state is corrected at the next write), cancelling a write that is waiting for the modal when its screen unmounts, and token refresh.
+- Not verified: a router, a device or an emulator; the tests use a fake presenter and a fake fetch.
+- Automated checks: npm run validate passes.
 
 ### Phase 2 — App shell and bottom tabs
 

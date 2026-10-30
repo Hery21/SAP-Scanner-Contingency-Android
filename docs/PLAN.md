@@ -96,9 +96,9 @@ The app opens straight into viewing and scanning. Both work offline and need no 
 | 1.3 | API config from EXPO_PUBLIC_API_URL, validated. | done |
 | 1.4 | Sign-in and sign-out client over a small transport: 15 second timeout per attempt; a failed call (no answer, timeout, 5xx) is tried again twice (3 attempts in all); any 4xx, including 401 and 403, is called once and reported; typed errors. | done |
 | 1.5 | Session store: expo-secure-store on a device, localStorage on the web (development only), so a restart or a reload keeps the session. Expired, corrupt and failing storage are handled without throwing. | done |
-| 1.6 | Auth state and requireSignIn(): on a 401 the sign-in screen opens as a modal over the current screen; after a successful sign-in it closes, the user is back on the same screen with its state, and the write is replayed once as a new call. Closing the modal cancels the write. A 403 is shown and not replayed. | next |
-| 1.7 | English and Indonesian dictionary and language switch; a test keeps both languages complete, including a text for every error code. | not started |
-| 1.8 | Button, TextField, PasswordField and the sign-in screen, presented as a modal route over the current screen, so closing it returns to the screen the user was on; an error text for every code, in both languages. | not started |
+| 1.6 | Auth state and the write flow: on a 401, or with nobody signed in, the sign-in modal opens over the current screen; after a sign-in it closes first and the write is then replayed once as a new call; closing the modal cancels the write; a 403 is reported and not replayed. The state is restored in the background. | done |
+| 1.7 | English and Indonesian dictionary and language switch; a test keeps both languages complete, including a text for every error code. | next |
+| 1.8 | Button, TextField, PasswordField and the sign-in screen as a modal route over the current screen, and the wiring in the root layout: the layout moves from Slot to Stack for the modal, AuthProvider gets the real session store, the real API client and a presenter that opens and closes the route; an error text for every code, in both languages. | not started |
 
 The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
 switch in Settings, Android back-button behaviour, safe areas.
