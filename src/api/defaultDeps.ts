@@ -1,7 +1,7 @@
 import { readApiBaseUrl } from '../config/apiConfig/apiConfig'
 import type { ApiClientDeps } from './callApi'
 
-// One attempt gives up after this long. With the retries a call can take about a minute at the very most.
+// One attempt gives up after this long. With the retries a call can take about 47 seconds at the very most.
 export const REQUEST_TIMEOUT_MS = 15000
 
 // What the app uses. The tests pass their own.
