@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 159
-- Test files: 7
+- Total tests passing: 243
+- Test files: 9
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -161,6 +161,26 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - GET /__mock/scenarios lists the scenarios. It is outside the contract on purpose.
 - Not verified: the mock is not a real backend, and nothing in the app calls it yet (the client is 1.4). A device or an emulator reaching it was not tried.
 - Automated checks: npm run api:lint and npm run validate pass.
+
+#### 1.3 — API configuration — done
+
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Pure resolver: raw value in, a clean base URL or the kind of problem out | src/config/apiConfig/resolveApiBaseUrl.ts | 177d48b (feat), ea36be5 (test) |
+| Thin reader of EXPO_PUBLIC_API_URL, the platform and the development flag | src/config/apiConfig/apiConfig.ts | 177d48b (feat), ea36be5 (test) |
+| The development value (the mock API) and a documented example | .env.development, .env.example | 177d48b (feat), ea36be5 (test) |
+| Tests for the rules, the Android emulator host, the literal variable name and the env files | src/config/apiConfig/*.test.ts | ea36be5 (test) |
+
+- No host is hardcoded in the app. The value comes from EXPO_PUBLIC_API_URL; .env.development is committed and holds the mock API (http://localhost:8003). Use .env.local, which git ignores, for a different value on one machine. Restart Expo with "npx expo start --clear" after changing an env file.
+- .gitignore ignored every .env.* file except .env.example, which would also have hidden .env.development. 1.3 adds "!.env.development" after the ignore line; .env.local and .env.development.local stay ignored. A test keeps the order and fails if the machine-specific files are ever un-ignored.
+- The rules: the value must be set, an absolute http or https URL with a valid host and port, with no user name or password, and no query or hash. A release build (development false) accepts https only. The result ends without a slash, so a path such as /api/v1/auth/sign-in is added to it. A rejected URL is reported as a kind of problem and never repeats the text it was given.
+- Android emulator: from the emulator the computer is 10.0.2.2, not localhost. In development on Android the hosts localhost and 127.0.0.1 are rewritten to 10.0.2.2, so one value serves the web and the emulator. Other hosts, including a phone's network address, are left alone. A release build never rewrites.
+- Resolution is lazy and returns a result instead of throwing, because viewing and scanning work offline and need no API: a missing or wrong URL must not stop the app from starting. The client (1.4) turns a rejected URL into a typed error.
+- Expo inlines the value into the bundle only when it is written as process.env.EXPO_PUBLIC_API_URL. A test keeps it that way and fails on process.env[name] or a destructuring.
+- Anything named EXPO_PUBLIC_ can be read by anyone who has the app. A test keeps the env files to EXPO_PUBLIC_ variables and the value free of credentials.
+- A release build needs an https URL in .env.production, which is not created: the real address is not known yet. Until then a release build reports MISSING and cannot reach a backend. Android also refuses plain http in a release build.
+- Not verified: the app does not read the URL yet (the client is 1.4), and neither the web page nor the emulator reached the mock. The mock must be started with npm run mock:api.
+- Automated checks: npm run validate passes.
 
 ### Phase 2 — App shell and bottom tabs
 
