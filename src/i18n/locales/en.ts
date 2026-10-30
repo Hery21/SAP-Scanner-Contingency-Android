@@ -1,0 +1,41 @@
+import type { Messages } from '../messages'
+
+export const enMessages: Messages = {
+  language: {
+    label: 'Language',
+  },
+  signIn: {
+    title: 'Sign in',
+    reason: 'Sign in to send data to the server.',
+    userName: 'User name',
+    password: 'Password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+    submit: 'Sign in',
+    submitting: 'Signing in…',
+    retrying: 'Trying again ({attempt} of {maxAttempts})…',
+    close: 'Close',
+  },
+  errors: {
+    VALIDATION_ERROR: 'Some of the information sent is missing or not valid.',
+    INVALID_CREDENTIALS: 'The user name or password is not correct.',
+    ACCOUNT_LOCKED: 'Your account is locked. Contact your administrator.',
+    ACCOUNT_INACTIVE: 'Your account is no longer active.',
+    ACCOUNT_DEACTIVATED:
+      'Your account was deactivated after 30 days without a sign-in. Contact your administrator.',
+    PASSWORD_SETUP_REQUIRED:
+      'Your password has not been set yet. An e-mail to set it was sent. Check your inbox.',
+    DEVICE_NOT_ALLOWED: 'This account cannot be used in the mobile app.',
+    TOKEN_INVALID: 'Your session is not valid. Please sign in again.',
+    TOKEN_EXPIRED: 'Your session has expired. Please sign in again.',
+    FORBIDDEN: 'You are not permitted to do this.',
+    AUTH_PROVIDER_UNAVAILABLE:
+      'The company password service did not respond. Please try again shortly.',
+    INTERNAL_ERROR: 'The server had a problem. Please try again later.',
+    API_NOT_CONFIGURED: 'The server address is not set in the app.',
+    NETWORK_ERROR: 'Cannot reach the server. Check your internet connection.',
+    TIMEOUT: 'The server took too long to respond. Please try again.',
+    UNEXPECTED_RESPONSE:
+      'The answer of the server was not understood. Try again or contact your administrator.',
+  },
+}
