@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 338
-- Test files: 14
+- Total tests passing: 401
+- Test files: 18
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -209,6 +209,26 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - Unchanged: no answer (network failure, timeout) and server errors (5xx) are tried again; any 4xx, including 401 and 403, is called once.
 - The longest a call can take is now about 47 seconds: three attempts of 15 seconds and 1.5 seconds of waiting.
 - Automated checks: npm run validate passes.
+
+#### 1.5 — Session store — done
+
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Store logic over a three-call adapter: load, save, clear; expiry, corrupt values, call order | src/auth/sessionStore.ts | bb0e8fd (feat), 3d3b1ca (test) |
+| Adapter for a device (expo-secure-store) | src/auth/secureStoreAdapter.ts | bb0e8fd (feat), 3d3b1ca (test) |
+| Adapter for the web (localStorage), development only | src/auth/webStorageAdapter.ts | bb0e8fd (feat), 3d3b1ca (test) |
+| The store the app uses: secure storage on a device, localStorage on the web | src/auth/defaultSessionStore.ts | bb0e8fd (feat), 3d3b1ca (test) |
+| New dependency: expo-secure-store 57.0.4, installed with expo install | package.json, package-lock.json | bb0e8fd (feat) |
+
+- The session survives an app restart on a device and a reload on the web: the operator signs in once a day, not on every start. A stored session is read back through the sign-in parser, so it is as strict as a fresh answer. Only the known fields are written.
+- Where it is kept: a device uses expo-secure-store (the platform's encrypted storage); localStorage does not exist in React Native. The web, which is for development only, uses localStorage, as decided with the owner. A token in localStorage can be read by any script on the page; that is accepted because the web build is not released. A test keeps a device from ever touching the browser storage.
+- A session that is expired, or expires within a minute (EXPIRY_MARGIN_MS), is treated as absent and removed, so a token is not sent just to be refused. The clock is passed in, so a test can let a session expire while the app is open.
+- Nothing throws. A corrupt or foreign value (including the legacy sign-in answer) is removed and load returns null. A storage that fails, is full, is blocked by the browser or is missing gives null (load) or false (save, clear); the app then asks the operator to sign in again. Neither a result nor a failure repeats the token.
+- Calls run one after the other. A sign-out right after a sign-in always ends with no session, and the reverse. A test proves both with a slow write.
+- The sign-in flow that 1.6 and 1.8 build on this: on a 401 the sign-in opens as a modal over the current screen; after a successful sign-in it closes and the user is back on the same screen with its state, and the write is replayed once as a new call. Closing the modal cancels the write. A 403 is shown and not replayed. The rows of the plan say so.
+- SecureStore is a native module. An Android build made before 1.5 does not have it: run the Phase 0.5 steps again (expo prebuild, then assembleDebug) from the short path before trying the app on the emulator. Expo Go already includes it.
+- Not verified: a real device or emulator, the encryption of the value, and that the session survives a restart there; a real browser keeping it over a reload. The tests use fake storages. The store is not used by the app yet (auth state and requireSignIn are 1.6).
+- Automated checks: expo-doctor and npm run validate pass.
 
 ### Phase 2 — App shell and bottom tabs
 
