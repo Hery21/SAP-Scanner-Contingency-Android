@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 778
-- Test files: 39
+- Total tests passing: 847
+- Test files: 42
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -334,6 +334,26 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - Open: no "reduce motion" setting is read (a shortcut written in the code). The colour of the label changes at once, not with the move.
 - Not verified: how the move looks and feels on the web, on the emulator or on a device, the browser focus rectangle (checked in the browser only), and the dark theme.
 - Automated checks: npm run validate passes.
+
+#### 1.9e — The language and theme menu — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| SegmentedControl: a label above, one rounded track in the look of the fields, equal segments of 44 points, the chosen one filled with the primary colour, a radio group for a screen reader | src/components/SegmentedControl/SegmentedControl.tsx | 2e5f3e8 (feat), 86d9e23 (test) |
+| LanguageSwitch rewritten on the segmented control; same name, texts and test ids | src/components/LanguageSwitch/LanguageSwitch.tsx | 2e5f3e8 (feat), 86d9e23 (test) |
+| ThemeSwitch: system, light, dark; it sets the preference of the ThemeProvider | src/components/ThemeSwitch/ThemeSwitch.tsx | 2e5f3e8 (feat), 86d9e23 (test) |
+| DisplayMenu: a small pill at the top right that says the language and the theme, and opens a card with the two switches; closed by a press outside or on the pill; the card fades and slides in; drawn over the screen, not in a Modal | src/components/DisplayMenu/DisplayMenu.tsx | 2e5f3e8 (feat), 86d9e23 (test) |
+| The display and theme texts in both languages | src/i18n/messages.ts, src/i18n/locales/en.ts, src/i18n/locales/id.ts | 2e5f3e8 (feat) |
+| The sign-in screen: the language switch left the top, the menu floats over the content, and the content starts below it | src/screens/SignInScreen/SignInScreen.tsx | 2e5f3e8 (feat), 86d9e23 (test) |
+| Tests | the test file of each unit, and src/screens/SignInScreen/SignInScreen.test.tsx | 86d9e23 (test) |
+- What the owner asked for: the two switches took the whole width and looked dull, so they went behind a small button, as a phone usually does.
+- Three theme choices, not a toggle: system follows the phone, which is where the provider starts. The choices are words, not icons.
+- The first run of this phase failed at the full check on one timing-sensitive sign-in test (a wait of 5 seconds ran out while 41 suites ran on every worker; the same test had passed minutes before). This run checks with two workers, as the runner's own scoped check does, and the sign-in test has waits of 10 seconds and tests of 30 seconds. The cause is likely, not proven.
+- The language and the theme are kept in memory only. Both wait for the storage decision of Phase 5.
+- Shortcuts, written in the code: the chosen segment does not slide, and the card has no exit animation.
+- Open for 1.9b: the Android back button should close the menu before it leaves the sign-in.
+- Open for 1.9f: the button and the card must read over the blue background picture.
+- Not verified: how the button and the card look on the web, on the emulator or on a device (the width of the two segments in Indonesian on a narrow phone, the shadow, the move, the dark theme), where the card sits with the keyboard open, and a screen reader.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 2 — App shell and bottom tabs
 
