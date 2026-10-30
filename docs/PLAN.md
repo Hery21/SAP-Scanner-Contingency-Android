@@ -92,8 +92,8 @@ The app opens straight into viewing and scanning. Both work offline and need no 
 | --- | --- | --- |
 | 1.0 | API contract for sign-in and sign-out, with a lint gate (npm run api:lint). | done |
 | 1.1 | Sign-in response parser; its test fixtures are the contract examples. | done |
-| 1.2 | Mock server that serves the contract examples; the scenario comes from the user name. | next |
-| 1.3 | API config from EXPO_PUBLIC_API_URL, validated. | not started |
+| 1.2 | Mock server that serves the contract examples; the scenario comes from the user name. | done |
+| 1.3 | API config from EXPO_PUBLIC_API_URL, validated. | next |
 | 1.4 | Sign-in and sign-out client: 15 second timeout, typed network errors, authorized-write helper (401 retried once after sign-in, 403 not retried). | not started |
 | 1.5 | Session store: expo-secure-store on a device, memory on web. | not started |
 | 1.6 | Auth state and requireSignIn(). | not started |

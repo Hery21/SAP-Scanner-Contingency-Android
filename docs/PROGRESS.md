@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 127
-- Test files: 6
+- Total tests passing: 159
+- Test files: 7
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -143,6 +143,23 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - Every error example in api/components/examples is run through the parser, so a new example or a new code in the contract that the app cannot handle fails a test. errorCodes.test.ts reads api/components/schemas/ErrorCode.yaml and keeps the app's list equal to it.
 - The contract now lives in this repository and the backend copies it from a tag (api/README.md, Using the contract from the backend repository). Tag the 0.1.0 commit once: git tag -a api-v0.1.0 -m "API contract 0.1.0" <commit that added api/>.
 - Not verified: nothing calls the parser yet (the client is 1.4), and no real backend answers according to the contract yet.
+- Automated checks: npm run api:lint and npm run validate pass.
+
+#### 1.2 — Mock API server — done
+
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Mock server for sign-in and sign-out, started with npm run mock:api | tools/mock-api/server.mjs | 670d0e6 (feat), 5379836 (test) |
+| The scenario table and the answers, built from the contract examples | tools/mock-api/scenarios.mjs | 670d0e6 (feat), 5379836 (test) |
+| How to run it and what each user name does | tools/mock-api/README.md | 670d0e6 (feat) |
+| Tests: the real server on a free port, over HTTP, every answer through the 1.1 parser | tools/mock-api/mockApi.test.ts | 5379836 (test) |
+
+- Dependency-free Node (no new package, nothing for npm audit). The port is 8003, so it does not clash with the backend on 8002. It listens on 127.0.0.1; a phone needs --host 0.0.0.0 (tools/mock-api/README.md).
+- The user name picks the scenario: a success (operator, admin, noroles, slow), each error code of the sign-in contract, a 502 HTML page and the legacy sign-in shape. The legacy and the HTML answers exist to prove that the app refuses what the contract does not allow.
+- The bodies are the contract's examples. The server stops at start-up if a scenario uses an example that the contract no longer has, and a test fails if a contract error example cannot be reached from any scenario, or if a scenario is missing from the README.
+- It answers the CORS preflight, because the app is developed on web, and it logs the method, the path and the status only, never a body.
+- GET /__mock/scenarios lists the scenarios. It is outside the contract on purpose.
+- Not verified: the mock is not a real backend, and nothing in the app calls it yet (the client is 1.4). A device or an emulator reaching it was not tried.
 - Automated checks: npm run api:lint and npm run validate pass.
 
 ### Phase 2 — App shell and bottom tabs
