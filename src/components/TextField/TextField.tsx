@@ -1,6 +1,8 @@
 import { useState, type ReactNode, type Ref } from 'react'
-import { Text, TextInput, View, type TextInputProps } from 'react-native'
+import { Animated, Platform, Text, TextInput, View, type TextInputProps } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
+import { floatingLabelGeometry, useFloatingProgress } from './floatingLabel'
+import { browserFocusReset } from './webFocus'
 
 export type TextFieldProps = {
   label: string
@@ -24,8 +26,8 @@ export type TextFieldProps = {
 }
 
 // A field with a floating label: the label sits in the box as a placeholder while the field is empty and not focused, and moves
-// to the top of the box, smaller, when the field is focused or has a value. The box is the legacy field: a pale fill and a border.
-// shortcut: the label jumps to its place, with no animation. Add one when it can be checked on a device.
+// up to the top of the box, smaller, when the field is focused or has a value. The box is the legacy field: a pale fill and a border.
+// The label is drawn at the size of the text and is moved and scaled by an animation (see floatingLabel.ts), from its top-left corner.
 export function TextField({
   label,
   value,
@@ -48,15 +50,19 @@ export function TextField({
   const hasError = error !== undefined && error !== ''
   const hasAdornment = endAdornment !== undefined && endAdornment !== null
   const floated = focused || value !== ''
+  const progress = useFloatingProgress(floated)
+  const geometry = floatingLabelGeometry(theme)
+  const translateY = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, geometry.floatedShift],
+  })
+  const scale = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, geometry.floatedScale],
+  })
   const accent = hasError ? theme.colors.error : focused ? theme.colors.primary : undefined
   const borderColor = accent ?? theme.colors.fieldBorder
   const labelColor = accent ?? theme.colors.textSecondary
-  // In the middle of the inside of the box, whose height is the height of the field less its two borders.
-  const restingTop =
-    (theme.layout.floatingFieldHeight -
-      2 * theme.layout.borderWidth -
-      theme.typography.lineHeight.bodyLarge) /
-    2
   const part = (suffix: string) => (testID === undefined ? undefined : testID + suffix)
   return (
     <View style={{ gap: theme.spacing.xs }}>
@@ -102,16 +108,19 @@ export function TextField({
             color: theme.colors.text,
             fontFamily: theme.typography.family.regular,
             fontSize: theme.typography.size.bodyLarge,
+            ...browserFocusReset(Platform.OS),
           }}
         />
-        <View
+        <Animated.View
           pointerEvents="none"
           testID={part('-label-box')}
           style={{
             position: 'absolute',
             left: theme.spacing.md,
             right: hasAdornment ? theme.layout.touchTargetMinimum : theme.spacing.md,
-            top: floated ? theme.spacing.xs : restingTop,
+            top: geometry.restingTop,
+            transformOrigin: 'left top',
+            transform: [{ translateY }, { scale }],
           }}
         >
           <Text
@@ -120,15 +129,13 @@ export function TextField({
             style={{
               color: labelColor,
               fontFamily: theme.typography.family.regular,
-              fontSize: floated ? theme.typography.size.caption : theme.typography.size.bodyLarge,
-              lineHeight: floated
-                ? theme.typography.lineHeight.caption
-                : theme.typography.lineHeight.bodyLarge,
+              fontSize: theme.typography.size.bodyLarge,
+              lineHeight: theme.typography.lineHeight.bodyLarge,
             }}
           >
             {label}
           </Text>
-        </View>
+        </Animated.View>
         {endAdornment}
       </View>
       {hasError ? (
