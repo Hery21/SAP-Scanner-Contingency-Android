@@ -7,9 +7,9 @@ import {
 } from './retryPolicy'
 
 describe('retry policy: how many times', () => {
-  it('retries a failed call three times, so four attempts at most', () => {
-    expect(MAX_RETRIES).toBe(3)
-    expect(MAX_ATTEMPTS).toBe(4)
+  it('retries a failed call two more times, so three attempts at most', () => {
+    expect(MAX_RETRIES).toBe(2)
+    expect(MAX_ATTEMPTS).toBe(3)
   })
 
   it('has one wait for each retry, and the waits get longer', () => {
@@ -19,7 +19,7 @@ describe('retry policy: how many times', () => {
   })
 
   it('waits the listed time before each retry', () => {
-    expect([1, 2, 3].map((retry) => retryDelayMs(retry))).toEqual([...RETRY_DELAYS_MS])
+    expect([1, 2].map((retry) => retryDelayMs(retry))).toEqual([...RETRY_DELAYS_MS])
   })
 
   it('waits as long as the last wait for a retry beyond the list, and never less than the first', () => {

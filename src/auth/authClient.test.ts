@@ -8,7 +8,7 @@ import { SIGN_IN_PATH, SIGN_OUT_PATH, signIn, signOut } from './authClient'
 const examples: Record<string, ContractExample> = signInExamples
 const PASSWORD = 'S3cret-pass-for-tests'
 const credentials = { userName: 'operator', password: PASSWORD }
-const WAITS = [500, 1000, 2000]
+const WAITS = [500, 1000]
 
 function successBody(): unknown {
   const found = examples.success
@@ -65,8 +65,8 @@ describe('authClient: signIn', () => {
         name,
         result: { ok: false, error: { code: problem.code, status: problem.status } },
       })
-      // A server error is retried three times; every other error answer is called once.
-      expect({ name, calls: calls.length }).toEqual({ name, calls: problem.status >= 500 ? 4 : 1 })
+      // A server error is retried two more times; every other error answer is called once.
+      expect({ name, calls: calls.length }).toEqual({ name, calls: problem.status >= 500 ? 3 : 1 })
     }
   })
 
@@ -77,12 +77,12 @@ describe('authClient: signIn', () => {
     expect(sleeps).toEqual([])
   })
 
-  it('retries a directory that did not answer, three times', async () => {
+  it('retries a directory that did not answer, two more times', async () => {
     const problem = problemOf(examples, 'authProviderUnavailable')
     const { deps, calls, sleeps } = makeDeps([{ status: 503, body: problem }])
     const result = await signIn(deps, credentials)
     expect(result).toEqual({ ok: false, error: { code: 'AUTH_PROVIDER_UNAVAILABLE', status: 503 } })
-    expect(calls).toHaveLength(4)
+    expect(calls).toHaveLength(3)
     expect(sleeps).toEqual(WAITS)
   })
 
@@ -93,18 +93,18 @@ describe('authClient: signIn', () => {
     expect(calls).toHaveLength(2)
   })
 
-  it('reports no connection after four attempts', async () => {
+  it('reports no connection after three attempts', async () => {
     const { deps, calls } = makeDeps(['network'])
     const result = await signIn(deps, credentials)
     expect(result).toEqual({ ok: false, error: { code: 'NETWORK_ERROR', status: null } })
-    expect(calls).toHaveLength(4)
+    expect(calls).toHaveLength(3)
   })
 
-  it('reports a timeout after four attempts', async () => {
+  it('reports a timeout after three attempts', async () => {
     const { deps, calls } = makeDeps(['hang'], { timeoutMs: 20 })
     const result = await signIn(deps, credentials)
     expect(result).toEqual({ ok: false, error: { code: 'TIMEOUT', status: null } })
-    expect(calls).toHaveLength(4)
+    expect(calls).toHaveLength(3)
   })
 
   it('reports a missing API address without a call', async () => {
@@ -142,7 +142,7 @@ describe('authClient: signIn', () => {
     const onRetry = jest.fn()
     await signIn(deps, credentials, { onRetry })
     expect(onRetry).toHaveBeenCalledTimes(1)
-    expect(onRetry).toHaveBeenCalledWith({ attempt: 2, maxAttempts: 4 })
+    expect(onRetry).toHaveBeenCalledWith({ attempt: 2, maxAttempts: 3 })
   })
 
   it('never repeats the password in a failure', async () => {
@@ -172,14 +172,14 @@ describe('authClient: signOut', () => {
     expect(calls[0]?.headers.Authorization).toBeUndefined()
   })
 
-  it('retries a server error three times and then reports it', async () => {
+  it('retries a server error two more times and then reports it', async () => {
     const problem = problemOf(examples, 'authProviderUnavailable')
     const { deps, calls } = makeDeps([
       { status: 500, body: { ...problem, status: 500, code: 'INTERNAL_ERROR' } },
     ])
     const result = await signOut(deps, 'token-123')
     expect(result).toEqual({ ok: false, error: { code: 'INTERNAL_ERROR', status: 500 } })
-    expect(calls).toHaveLength(4)
+    expect(calls).toHaveLength(3)
   })
 
   it('reports no connection without throwing', async () => {

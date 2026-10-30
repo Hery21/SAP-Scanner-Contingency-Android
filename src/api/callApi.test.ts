@@ -6,7 +6,7 @@ import { BASE_URL, makeDeps, problemOf, type ContractExample, type Step } from '
 
 const errors: Record<string, ContractExample> = errorExamples
 const PATH = '/api/v1/example'
-const WAITS = [500, 1000, 2000]
+const WAITS = [500, 1000]
 
 function problemStep(status: number, code: string): Step {
   return { status, body: { title: 'x', status, code } }
@@ -81,20 +81,20 @@ describe('callApi: a call that works', () => {
   })
 })
 
-describe('callApi: failures that are retried three times', () => {
-  it('retries a network failure three times, with a growing wait', async () => {
+describe('callApi: failures that are retried two more times', () => {
+  it('retries a network failure two more times, with a growing wait', async () => {
     const { deps, calls, sleeps } = makeDeps(['network'])
     const result = await callApi(deps, { method: 'GET', path: PATH })
     expect(result).toEqual({ ok: false, error: { code: 'NETWORK_ERROR', status: null } })
-    expect(calls).toHaveLength(4)
+    expect(calls).toHaveLength(3)
     expect(sleeps).toEqual(WAITS)
   })
 
-  it('retries a timeout three times', async () => {
+  it('retries a timeout two more times', async () => {
     const { deps, calls, sleeps } = makeDeps(['hang'], { timeoutMs: 20 })
     const result = await callApi(deps, { method: 'GET', path: PATH })
     expect(result).toEqual({ ok: false, error: { code: 'TIMEOUT', status: null } })
-    expect(calls).toHaveLength(4)
+    expect(calls).toHaveLength(3)
     expect(sleeps).toEqual(WAITS)
   })
 
@@ -105,13 +105,16 @@ describe('callApi: failures that are retried three times', () => {
     [504, { status: 504, raw: '' }, 'UNEXPECTED_RESPONSE'],
   ]
 
-  it.each(serverErrors)('retries the server error %i three times', async (status, step, code) => {
-    const { deps, calls, sleeps } = makeDeps([step])
-    const result = await callApi(deps, { method: 'GET', path: PATH })
-    expect(result).toEqual({ ok: false, error: { code, status } })
-    expect(calls).toHaveLength(4)
-    expect(sleeps).toEqual(WAITS)
-  })
+  it.each(serverErrors)(
+    'retries the server error %i two more times',
+    async (status, step, code) => {
+      const { deps, calls, sleeps } = makeDeps([step])
+      const result = await callApi(deps, { method: 'GET', path: PATH })
+      expect(result).toEqual({ ok: false, error: { code, status } })
+      expect(calls).toHaveLength(3)
+      expect(sleeps).toEqual(WAITS)
+    },
+  )
 
   it('stops retrying as soon as a call works', async () => {
     const { deps, calls, sleeps } = makeDeps([
@@ -148,9 +151,8 @@ describe('callApi: failures that are retried three times', () => {
     const seen: { attempt: number; maxAttempts: number }[] = []
     await callApi(deps, { method: 'GET', path: PATH, onRetry: (info) => seen.push(info) })
     expect(seen).toEqual([
-      { attempt: 2, maxAttempts: 4 },
-      { attempt: 3, maxAttempts: 4 },
-      { attempt: 4, maxAttempts: 4 },
+      { attempt: 2, maxAttempts: 3 },
+      { attempt: 3, maxAttempts: 3 },
     ])
   })
 
@@ -168,7 +170,7 @@ describe('callApi: failures that are retried three times', () => {
     }
     const result = await callApi(deps, { method: 'GET', path: PATH, onRetry })
     expect(result.ok).toBe(false)
-    expect(calls).toHaveLength(4)
+    expect(calls).toHaveLength(3)
   })
 })
 
