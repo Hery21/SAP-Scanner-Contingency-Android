@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 448
-- Test files: 20
+- Total tests passing: 594
+- Test files: 24
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -246,6 +246,25 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - Not wired yet. Nothing uses the state until 1.8, and src/app/_layout.tsx is unchanged. 1.8 must: move the root layout from Slot to Stack so that the sign-in route can be presented as a modal; put AuthProvider inside AppBootstrap with the real sessionStore, defaultApiDeps and a presenter (open pushes the route, close goes back and settles when the screen below is showing); and call cancelSignIn() when the modal is dismissed.
 - Not included (YAGNI): a timer that signs out when the session expires while nobody writes (the state is corrected at the next write), cancelling a write that is waiting for the modal when its screen unmounts, and token refresh.
 - Not verified: a router, a device or an emulator; the tests use a fake presenter and a fake fetch.
+- Automated checks: npm run validate passes.
+
+#### 1.7 — Languages — done
+
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The languages, the default (Indonesian), each language named in itself, the switch order | src/i18n/languages.ts | 7c6feb2 (feat), 7fddd67 (test) |
+| The type of a dictionary, and the Indonesian and English dictionaries | src/i18n/messages.ts, src/i18n/locales/id.ts, src/i18n/locales/en.ts, src/i18n/dictionaries.ts | 7c6feb2 (feat), 7fddd67 (test) |
+| Placeholders in a text | src/i18n/format.ts | 7c6feb2 (feat), 7fddd67 (test) |
+| Provider and hook: the current language, setLanguage, toggleLanguage | src/i18n/I18nProvider.tsx, i18nContext.ts, useI18n.ts | 7c6feb2 (feat), 7fddd67 (test) |
+| How to add a text or a language | src/i18n/README.md | 7c6feb2 (feat) |
+| Tests | src/i18n/*.test.ts, src/i18n/I18nProvider.test.tsx | 7fddd67 (test) |
+
+- The app starts in Indonesian, whatever the language of the device, as decided with the owner. English is the other language. There is no i18n library: a typed dictionary and a small provider, in line with "no UI library".
+- Complete by construction: errors is a Record over every code the client can report (the contract codes and the four that the device raises), so a code without a text is a TypeScript error, and a test checks it again at run time. A new error code in the API contract fails the tests until both languages have a text for it. Other tests fail on a text that is missing in one language, empty, padded with spaces, with other placeholders, or the same in both languages (a text that was not translated).
+- The texts are those that the sign-in screen (1.8) and the write flow need, and nothing else: the sign-in screen, the language label and the error texts. The server's own text (title, detail) is never shown. Screens that exist today (the baseline screen shows English-only text) are not translated; the screens of Phase 2 onwards use the dictionary from the start.
+- The language is kept in memory and is not remembered after the app closes. The theme choice is in the same position. Both wait for the storage decision of Phase 5.
+- The provider is not in the root layout yet, and there is no visible switch control. 1.8 does both: Slot becomes Stack for the sign-in modal, AppBootstrap wraps I18nProvider and AuthProvider, and the control is built from the 1.8 primitives (Button) and the theme tokens. A language switch also belongs in Settings (Phase 2).
+- Not verified: the Indonesian wording has not been reviewed by a native speaker; the texts are in plain, formal Indonesian (Anda, Masuk, Kata sandi) and should be read once before a release. Not verified on a device or an emulator either.
 - Automated checks: npm run validate passes.
 
 ### Phase 2 — App shell and bottom tabs

@@ -42,7 +42,7 @@ Decision: keep Expo Router. This app needs a login gate and bottom tabs from the
 | Q2 | Answered in 1.0: the API is contract-first (api/openapi.yaml). Sign-in is a bearer token and is needed only to write; reading and scanning need no session. The remaining backend decisions are in api/README.md, Open items. | - |
 | Q3 | Answered in 0.4: display name HANA Contigency, slug css-hana_contigency-mobile, URL scheme hana-contigency, Android package com.rapp.hana_contigency. The iOS bundle id is deferred. | - |
 | Q4  | What is one scan record (fields), can the same barcode be scanned twice, who wins when the server and the device disagree, when does it sync (on scan, on a timer, on a button)?                                                | Phases 4 and 5.                                                                       |
-| Q5 | Answered: English and Indonesian. A typed two-language dictionary comes in unit 1.7. | - |
+| Q5 | Answered: English and Indonesian, starting in Indonesian (unit 1.7). | - |
 
 ### Phase 0 — Foundations
 
@@ -97,8 +97,8 @@ The app opens straight into viewing and scanning. Both work offline and need no 
 | 1.4 | Sign-in and sign-out client over a small transport: 15 second timeout per attempt; a failed call (no answer, timeout, 5xx) is tried again twice (3 attempts in all); any 4xx, including 401 and 403, is called once and reported; typed errors. | done |
 | 1.5 | Session store: expo-secure-store on a device, localStorage on the web (development only), so a restart or a reload keeps the session. Expired, corrupt and failing storage are handled without throwing. | done |
 | 1.6 | Auth state and the write flow: on a 401, or with nobody signed in, the sign-in modal opens over the current screen; after a sign-in it closes first and the write is then replayed once as a new call; closing the modal cancels the write; a 403 is reported and not replayed. The state is restored in the background. | done |
-| 1.7 | English and Indonesian dictionary and language switch; a test keeps both languages complete, including a text for every error code. | next |
-| 1.8 | Button, TextField, PasswordField and the sign-in screen as a modal route over the current screen, and the wiring in the root layout: the layout moves from Slot to Stack for the modal, AuthProvider gets the real session store, the real API client and a presenter that opens and closes the route; an error text for every code, in both languages. | not started |
+| 1.7 | Languages: a typed dictionary (no library) in Indonesian, the default, and English, with a text for every error code the client can report; format for placeholders; a provider and hook with setLanguage and toggleLanguage. The language is kept in memory. | done |
+| 1.8 | Button, TextField, PasswordField, a language switch control and the sign-in screen as a modal route over the current screen, and the wiring in the root layout: Slot becomes Stack for the modal; AppBootstrap wraps I18nProvider and AuthProvider, which gets the real session store, the real API client and a presenter that opens and closes the route; cancelSignIn() on dismiss; every text from useI18n. | next |
 
 The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
 switch in Settings, Android back-button behaviour, safe areas.
