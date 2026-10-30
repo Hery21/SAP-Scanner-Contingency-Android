@@ -3,7 +3,7 @@ import { LANGUAGES, LANGUAGE_NAMES, type Language } from '../../i18n/languages'
 import { useI18n } from '../../i18n/useI18n'
 
 // Picks the language of the app. Each language is named in itself, so that a person can find theirs without reading the
-// current one. It is in the display menu of the sign-in screen, and Settings (Phase 2) gets it too.
+// current one. Settings (Phase 2) uses it. The sign-in screen has the small LanguageToggle in its header instead.
 export function LanguageSwitch() {
   const { language, messages, setLanguage } = useI18n()
   const options: SegmentOption<Language>[] = LANGUAGES.map((option) => ({

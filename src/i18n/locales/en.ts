@@ -4,9 +4,6 @@ export const enMessages: Messages = {
   language: {
     label: 'Language',
   },
-  display: {
-    label: 'Language and theme',
-  },
   theme: {
     label: 'Theme',
     system: 'System',
@@ -29,7 +26,7 @@ export const enMessages: Messages = {
     submit: 'Sign in',
     submitting: 'Signing in…',
     retrying: 'Trying again ({attempt} of {maxAttempts})…',
-    close: 'Close',
+    back: 'Back',
   },
   errors: {
     VALIDATION_ERROR: 'Some of the information sent is missing or not valid.',

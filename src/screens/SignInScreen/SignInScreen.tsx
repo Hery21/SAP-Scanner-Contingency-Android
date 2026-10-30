@@ -11,34 +11,28 @@ import type { ApiErrorCode } from '../../api/apiErrors'
 import type { RetryInfo } from '../../api/callApi'
 import { useAuth } from '../../auth/useAuth'
 import { Button } from '../../components/Button/Button'
-import { DisplayMenu, displayMenuInset } from '../../components/DisplayMenu/DisplayMenu'
 import { PasswordField } from '../../components/PasswordField/PasswordField'
 import { TextField } from '../../components/TextField/TextField'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-export type SignInScreenProps = {
-  // Leave this screen. Called when the user presses Close, after the write that waits for the sign-in was cancelled.
-  // It is not called after a successful sign-in: the presenter of the auth controller closes the screen then (1.6).
-  // It must be safe to call when the screen is already gone.
-  onClose: () => void
-}
-
 // A password setup is not a failure: the server sent an e-mail, so the message is a notice and not an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
 
-export function SignInScreen({ onClose }: SignInScreenProps) {
+// The form of the sign-in modal. Leaving it (the back arrow) and the choice of the language are in the header of its route, which
+// the stack sets: see navigation/signInHeader.tsx. It is not called after a successful sign-in either: the presenter of the auth
+// controller closes the screen then (1.6).
+export function SignInScreen() {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
-  const { signIn, cancelSignIn } = useAuth()
+  const { signIn } = useAuth()
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [failure, setFailure] = useState<ApiErrorCode | null>(null)
   const [retry, setRetry] = useState<RetryInfo | null>(null)
   const passwordInput = useRef<TextInput>(null)
-
   const canSubmit = !submitting && userName.trim() !== '' && password !== ''
   const notice = failure === NOTICE_CODE
 
@@ -54,12 +48,6 @@ export function SignInScreen({ onClose }: SignInScreenProps) {
     else setFailure(outcome.error.code)
   }
 
-  function close() {
-    // The write that waits for this sign-in is cancelled, and nothing is sent.
-    cancelSignIn()
-    onClose()
-  }
-
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: theme.colors.background }}
@@ -69,7 +57,6 @@ export function SignInScreen({ onClose }: SignInScreenProps) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           padding: theme.layout.screenPadding,
-          paddingTop: displayMenuInset(theme),
           gap: theme.layout.sectionGap,
         }}
       >
@@ -98,7 +85,6 @@ export function SignInScreen({ onClose }: SignInScreenProps) {
             {messages.signIn.reason}
           </Text>
         </View>
-
         <View style={{ gap: theme.spacing.lg }}>
           <TextField
             label={messages.signIn.userName}
@@ -135,7 +121,6 @@ export function SignInScreen({ onClose }: SignInScreenProps) {
             inputRef={passwordInput}
             testID="sign-in-password"
           />
-
           {retry !== null ? (
             <Text
               accessibilityLiveRegion="polite"
@@ -153,7 +138,6 @@ export function SignInScreen({ onClose }: SignInScreenProps) {
               })}
             </Text>
           ) : null}
-
           {failure !== null ? (
             <View
               accessibilityLiveRegion="polite"
@@ -177,24 +161,14 @@ export function SignInScreen({ onClose }: SignInScreenProps) {
             </View>
           ) : null}
         </View>
-
-        <View style={{ gap: theme.spacing.md }}>
-          <Button
-            label={submitting ? messages.signIn.submitting : messages.signIn.submit}
-            onPress={() => void submit()}
-            disabled={!canSubmit}
-            loading={submitting}
-            testID="sign-in-submit"
-          />
-          <Button
-            label={messages.signIn.close}
-            onPress={close}
-            variant="secondary"
-            testID="sign-in-close"
-          />
-        </View>
+        <Button
+          label={submitting ? messages.signIn.submitting : messages.signIn.submit}
+          onPress={() => void submit()}
+          disabled={!canSubmit}
+          loading={submitting}
+          testID="sign-in-submit"
+        />
       </ScrollView>
-      <DisplayMenu />
     </KeyboardAvoidingView>
   )
 }

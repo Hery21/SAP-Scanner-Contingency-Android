@@ -4,9 +4,6 @@ export const idMessages: Messages = {
   language: {
     label: 'Bahasa',
   },
-  display: {
-    label: 'Bahasa dan tema',
-  },
   theme: {
     label: 'Tema',
     system: 'Sistem',
@@ -29,7 +26,7 @@ export const idMessages: Messages = {
     submit: 'Masuk',
     submitting: 'Sedang masuk…',
     retrying: 'Mencoba lagi ({attempt} dari {maxAttempts})…',
-    close: 'Tutup',
+    back: 'Kembali',
   },
   errors: {
     VALIDATION_ERROR: 'Data yang dikirim tidak lengkap atau tidak valid.',

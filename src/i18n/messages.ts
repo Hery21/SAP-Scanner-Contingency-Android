@@ -8,10 +8,6 @@ export type Messages = {
     // The label of the language switch.
     label: string
   }
-  display: {
-    // The name of the small button that opens the language and theme switches.
-    label: string
-  }
   theme: {
     // The label of the theme switch, and its three choices.
     label: string
@@ -39,7 +35,7 @@ export type Messages = {
     submitting: string
     // Placeholders attempt and maxAttempts. Shown while a failed call is tried again.
     retrying: string
-    close: string
+    back: string
   }
   // A text for every code the client can report: the codes of the API contract and the four that the device raises.
   // The server's own text is never shown. Record makes a missing code a TypeScript error.

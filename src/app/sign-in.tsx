@@ -1,8 +1,6 @@
-import { useRouter } from 'expo-router'
-import { leaveSignIn } from '../navigation/leaveSignIn'
 import { SignInScreen } from '../screens/SignInScreen/SignInScreen'
 
+// The sign-in modal. Its header (the back arrow and the language toggle) is set in the stack: see navigation/signInHeader.tsx.
 export default function SignInRoute() {
-  const router = useRouter()
-  return <SignInScreen onClose={() => leaveSignIn(router)} />
+  return <SignInScreen />
 }
