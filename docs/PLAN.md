@@ -39,10 +39,10 @@ Decision: keep Expo Router. This app needs a login gate and bottom tabs from the
 | #   | Question                                                                                                                                                                                                                        | Blocks                                                                                |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Q1  | Scanning: a dedicated hardware scanner (Zebra, Honeywell... which reads barcodes through a keyboard "wedge" or an Android intent) or the phone camera? Which device models and Android/iOS versions?                            | Phase 3. Decides whether expo-camera stays and whether a development build is needed. |
-| Q2  | Backend and login: the sign-in URL and request/response, token or cookie, what the session returns (role, name), how long a session lasts, what a locked or expired account returns. Is it the same backend as the DWS web app? | Phase 1.                                                                              |
+| Q2 | Answered in 1.0: the API is contract-first (api/openapi.yaml). Sign-in is a bearer token and is needed only to write; reading and scanning need no session. The remaining backend decisions are in api/README.md, Open items. | - |
 | Q3 | Answered in 0.4: display name HANA Contigency, slug css-hana_contigency-mobile, URL scheme hana-contigency, Android package com.rapp.hana_contigency. The iOS bundle id is deferred. | - |
 | Q4  | What is one scan record (fields), can the same barcode be scanned twice, who wins when the server and the device disagree, when does it sync (on scan, on a timer, on a button)?                                                | Phases 4 and 5.                                                                       |
-| Q5  | Languages of the UI (English only, or Indonesian too)?                                                                                                                                                                          | Any text work; i18n is not built until answered.                                      |
+| Q5 | Answered: English and Indonesian. A typed two-language dictionary comes in unit 1.7. | - |
 
 ### Phase 0 — Foundations
 
@@ -84,14 +84,21 @@ Not built in 0.2 (YAGNI): remembering the choice after the app closes, a per-scr
 - Kept Expo SDK 57 and Expo Router 57 aligned.
 - Documented transitive findings that require incompatible SDK changes.
 
-### Phase 1 — Login (outline; detailed once Q2 is answered)
+#### Phase 1 — Sign-in on demand (units 1.0 to 1.8)
 
-Primitives the screen needs and nothing more (Button, a text field with label and error, a password field with show/hide);
-secure session storage (expo-secure-store, never plain storage); the sign-in client; auth state and the route guard
-(`Stack.Protected` in Expo Router, to be checked against the Expo docs when Phase 1 is detailed); the Login screen with
-its error states (wrong password, locked account, no network); sign out.
+The app opens straight into viewing and scanning. Both work offline and need no session. A session is needed only to write to the backend (sync). There is no login gate and no Stack.Protected: a write calls requireSignIn(), which opens the sign-in modal and carries on after a successful sign-in. The API is contract-first: api/openapi.yaml is the source of truth (api/README.md).
 
-### Phase 2 — App shell and bottom tabs (outline)
+| Unit | What | Status |
+| --- | --- | --- |
+| 1.0 | API contract for sign-in and sign-out, with a lint gate (npm run api:lint). | done |
+| 1.1 | Sign-in response parser; its test fixtures are the contract examples. | next |
+| 1.2 | Mock server that serves the contract examples; the scenario comes from the user name. | not started |
+| 1.3 | API config from EXPO_PUBLIC_API_URL, validated. | not started |
+| 1.4 | Sign-in and sign-out client: 15 second timeout, typed network errors, authorized-write helper (401 retried once after sign-in, 403 not retried). | not started |
+| 1.5 | Session store: expo-secure-store on a device, memory on web. | not started |
+| 1.6 | Auth state and requireSignIn(). | not started |
+| 1.7 | English and Indonesian dictionary and language switch; a test keeps both languages complete, including a text for every error code. | not started |
+| 1.8 | Button, TextField, PasswordField and the sign-in modal with its error states. | not started |### Phase 2 — App shell and bottom tabs (outline)
 
 The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
 switch in Settings, Android back-button behaviour, safe areas.

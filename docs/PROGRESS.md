@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-10-29
+Last updated: 2026-10-30
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -113,7 +113,21 @@ Status: complete. Units 0.1 through 0.5 are done. The first Android debug APK bu
 
 ### Phase 1 — Login
 
-Status: not started. Blocked on the answers in docs/PLAN.md, "Open questions".
+Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below once it is done.
+
+#### 1.0 — API contract — done
+
+| Unit | Location |
+| --- | --- |
+| OpenAPI 3.1 contract: sign-in and sign-out, problem-details errors, shared 400/401/403/500 responses | api/openapi.yaml, api/paths/, api/components/ |
+| Conventions, versioning, change rules, backend notes and open decisions | api/README.md, api/CHANGELOG.md |
+| Lint gate (Redocly CLI, examples validated against their schemas) | api/redocly.yaml, npm run api:lint |
+
+- Contract version 0.1.0, a draft. Commit: 6de7194.
+- The contract is new, not a copy of the legacy API: camelCase fields, one bearer access token with an expiresAt, HTTP status codes that mean what they say, and RFC 9457 error bodies with a stable code. The legacy signInMobile answers 201 for every outcome and has no code, so the backend needs a new handler (api/README.md, Notes for the backend).
+- npm run api:lint runs Redocly CLI through npx, so it is not a project dependency and adds nothing to npm audit. It needs Node 22.12 or newer and downloads on first use. It is not part of npm run validate; every plan that edits api/ runs it.
+- Not verified: the backend does not implement the contract yet, and the app is not written against it yet. Open decisions (operatorGroup, local accounts, refresh, lockout numbers, CORS) are listed in api/README.md.
+- Automated checks: npm run api:lint and npm run validate pass.
 
 ### Phase 2 — App shell and bottom tabs
 
