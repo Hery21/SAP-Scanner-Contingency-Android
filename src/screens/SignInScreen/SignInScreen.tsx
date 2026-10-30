@@ -11,7 +11,7 @@ import type { ApiErrorCode } from '../../api/apiErrors'
 import type { RetryInfo } from '../../api/callApi'
 import { useAuth } from '../../auth/useAuth'
 import { Button } from '../../components/Button/Button'
-import { LanguageSwitch } from '../../components/LanguageSwitch/LanguageSwitch'
+import { DisplayMenu, displayMenuInset } from '../../components/DisplayMenu/DisplayMenu'
 import { PasswordField } from '../../components/PasswordField/PasswordField'
 import { TextField } from '../../components/TextField/TextField'
 import { format } from '../../i18n/format'
@@ -69,11 +69,10 @@ export function SignInScreen({ onClose }: SignInScreenProps) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           padding: theme.layout.screenPadding,
+          paddingTop: displayMenuInset(theme),
           gap: theme.layout.sectionGap,
         }}
       >
-        <LanguageSwitch />
-
         <View style={{ gap: theme.spacing.sm }}>
           <Text
             accessibilityRole="header"
@@ -195,6 +194,7 @@ export function SignInScreen({ onClose }: SignInScreenProps) {
           />
         </View>
       </ScrollView>
+      <DisplayMenu />
     </KeyboardAvoidingView>
   )
 }

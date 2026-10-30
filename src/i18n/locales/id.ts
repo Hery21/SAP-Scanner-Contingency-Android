@@ -4,6 +4,15 @@ export const idMessages: Messages = {
   language: {
     label: 'Bahasa',
   },
+  display: {
+    label: 'Bahasa dan tema',
+  },
+  theme: {
+    label: 'Tema',
+    system: 'Sistem',
+    light: 'Terang',
+    dark: 'Gelap',
+  },
   home: {
     signedInAs: 'Masuk sebagai {name}',
     notSignedIn: 'Belum masuk',

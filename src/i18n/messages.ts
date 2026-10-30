@@ -8,6 +8,17 @@ export type Messages = {
     // The label of the language switch.
     label: string
   }
+  display: {
+    // The name of the small button that opens the language and theme switches.
+    label: string
+  }
+  theme: {
+    // The label of the theme switch, and its three choices.
+    label: string
+    system: string
+    light: string
+    dark: string
+  }
   home: {
     // Placeholder name. The home page is empty for now: it says who is signed in.
     signedInAs: string

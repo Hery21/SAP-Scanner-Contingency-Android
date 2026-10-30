@@ -4,6 +4,15 @@ export const enMessages: Messages = {
   language: {
     label: 'Language',
   },
+  display: {
+    label: 'Language and theme',
+  },
+  theme: {
+    label: 'Theme',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
+  },
   home: {
     signedInAs: 'Signed in as {name}',
     notSignedIn: 'Not signed in',
