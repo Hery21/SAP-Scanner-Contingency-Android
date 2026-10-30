@@ -57,4 +57,4 @@ Thumbs.db
 .vscode/
 .idea/
 # phase plans stay local unless needed
-.phase-runner/plans/
+.phase-runner
