@@ -1,0 +1,17 @@
+description: >-
+  The access token is missing, malformed or expired. The app opens the sign-in screen and, after a
+  successful sign-in, retries the write once.
+headers:
+  WWW-Authenticate:
+    description: The authentication scheme the server expects, which is Bearer.
+    schema:
+      type: string
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    examples:
+      tokenInvalid:
+        $ref: ../examples/errors.json#/tokenInvalid
+      tokenExpired:
+        $ref: ../examples/errors.json#/tokenExpired

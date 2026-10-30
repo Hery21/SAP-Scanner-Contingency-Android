@@ -1,0 +1,22 @@
+type: object
+description: The signed-in employee, as much as the app needs to show and to stamp on records.
+required:
+  - employeeId
+  - userName
+  - name
+  - roles
+properties:
+  employeeId:
+    type: string
+    description: The employee id (EmployeeID in the database).
+  userName:
+    type: string
+    description: The company user name, lower case.
+  name:
+    type: string
+    description: The employee's display name.
+  roles:
+    type: array
+    description: Role names. Always an array, possibly empty.
+    items:
+      type: string

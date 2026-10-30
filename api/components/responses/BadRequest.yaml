@@ -1,0 +1,8 @@
+description: The request is malformed, or a field is missing or has the wrong format.
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    examples:
+      validationError:
+        $ref: ../examples/errors.json#/validationError

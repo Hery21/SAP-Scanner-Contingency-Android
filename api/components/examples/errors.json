@@ -1,0 +1,47 @@
+{
+  "validationError": {
+    "summary": "A required field is missing",
+    "value": {
+      "title": "Validation error",
+      "status": 400,
+      "detail": "userName is required.",
+      "code": "VALIDATION_ERROR"
+    }
+  },
+  "tokenInvalid": {
+    "summary": "No token, or a malformed one",
+    "value": {
+      "title": "Token invalid",
+      "status": 401,
+      "detail": "The access token is missing or malformed.",
+      "code": "TOKEN_INVALID"
+    }
+  },
+  "tokenExpired": {
+    "summary": "The token has expired",
+    "value": {
+      "title": "Token expired",
+      "status": 401,
+      "detail": "The access token has expired.",
+      "code": "TOKEN_EXPIRED"
+    }
+  },
+  "forbidden": {
+    "summary": "Signed in but not allowed",
+    "value": {
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "The user may not do this.",
+      "code": "FORBIDDEN"
+    }
+  },
+  "internalError": {
+    "summary": "An unexpected server error",
+    "value": {
+      "title": "Internal error",
+      "status": 500,
+      "detail": "An unexpected error occurred.",
+      "code": "INTERNAL_ERROR"
+    }
+  }
+}

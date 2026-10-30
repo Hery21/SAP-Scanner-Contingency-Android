@@ -1,0 +1,17 @@
+type: object
+required:
+  - userName
+  - password
+properties:
+  userName:
+    type: string
+    minLength: 1
+    maxLength: 100
+    description: The company user name. Not case sensitive; the server lower-cases it.
+  password:
+    type: string
+    format: password
+    writeOnly: true
+    minLength: 1
+    maxLength: 256
+    description: The company password. Never logged, and never stored by the app.

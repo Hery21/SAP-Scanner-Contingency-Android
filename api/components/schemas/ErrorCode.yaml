@@ -1,0 +1,31 @@
+type: string
+description: |
+  Stable, machine-readable identifier of an error. The app decides what to do from this value and
+  shows its own English or Indonesian text for it. A code is never renamed or reused. A client treats
+  a code it does not know as an unexpected error.
+enum:
+  - VALIDATION_ERROR
+  - INVALID_CREDENTIALS
+  - ACCOUNT_LOCKED
+  - ACCOUNT_INACTIVE
+  - ACCOUNT_DEACTIVATED
+  - PASSWORD_SETUP_REQUIRED
+  - DEVICE_NOT_ALLOWED
+  - TOKEN_INVALID
+  - TOKEN_EXPIRED
+  - FORBIDDEN
+  - AUTH_PROVIDER_UNAVAILABLE
+  - INTERNAL_ERROR
+x-enumDescriptions:
+  VALIDATION_ERROR: A required field is missing or a value has the wrong format.
+  INVALID_CREDENTIALS: The user name or password is not correct. Also used for an unknown user name.
+  ACCOUNT_LOCKED: The account is locked, for example after too many failed attempts.
+  ACCOUNT_INACTIVE: The account is no longer active.
+  ACCOUNT_DEACTIVATED: The account was deactivated after 30 days without a sign-in.
+  PASSWORD_SETUP_REQUIRED: A local account has no password yet. A password-setup e-mail was sent.
+  DEVICE_NOT_ALLOWED: This account may not use the mobile app.
+  TOKEN_INVALID: The access token is missing or malformed.
+  TOKEN_EXPIRED: The access token has expired.
+  FORBIDDEN: The user is signed in but may not do this.
+  AUTH_PROVIDER_UNAVAILABLE: The directory service that checks company passwords did not answer in time.
+  INTERNAL_ERROR: An unexpected server error.

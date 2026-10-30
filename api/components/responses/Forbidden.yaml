@@ -1,0 +1,10 @@
+description: >-
+  The user is signed in but is not allowed to do this. The app shows a "not permitted" message and
+  does not retry. The server decides who may write; the app does not hide actions by role.
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    examples:
+      forbidden:
+        $ref: ../examples/errors.json#/forbidden

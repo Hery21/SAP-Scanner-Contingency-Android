@@ -1,0 +1,109 @@
+# HANA Contigency mobile API contract
+
+This folder is the contract between the mobile app and the backend. It is written first: the backend and the app are
+built to match it, and every change to the API starts here.
+
+Status: draft 0.1.0. It covers sign-in and sign-out. Scan records and sync are added when question Q4 in
+docs/PLAN.md is answered.
+
+## Layout
+
+```text
+api/
+  openapi.yaml           root document: info, servers, tags, paths, component registry
+  redocly.yaml           lint rules, run with npm run api:lint
+  README.md              this file
+  CHANGELOG.md           what changed in each version
+  paths/                 one file per URL path
+  components/
+    schemas/             one file per schema, named like the schema
+    responses/           shared error responses
+    examples/            example bodies, reused by tests and the mock server
+```
+
+The folder is self-contained. Nothing in it refers to a file outside it, so it can move to its own repository, or into
+the backend repository, unchanged.
+
+## Conventions
+
+| Thing | Rule | Example |
+| --- | --- | --- |
+| Path files | Tag, a dot, the operation. Lower case, kebab-case. One file per URL path. | `paths/auth.sign-in.yaml` |
+| Schema and response files | PascalCase. One per file. The file name is the component name. | `components/schemas/SignInRequest.yaml` |
+| Example files | Tag, a dot, the operation, or `errors` for shared errors. One JSON object whose entries are OpenAPI Example Objects with camelCase keys. | `components/examples/auth.sign-in.json` |
+| URLs | `/api/v1/`, the tag, then a lower case kebab-case name. A noun for data, a verb phrase for an action. No trailing slash. | `/api/v1/auth/sign-in` |
+| operationId | camelCase, verb first, unique. | `signIn` |
+| JSON fields | camelCase. | `expiresAt` |
+| Values | Times are ISO 8601 in UTC. Ids are strings. Flags are `true` or `false`, never `"Y"` or `"N"`. | `2026-10-30T09:00:00.000Z` |
+| Error code | UPPER_SNAKE_CASE. It names the condition, not the HTTP status. Listed once, in `ErrorCode.yaml`. Never renamed or reused. | `ACCOUNT_LOCKED` |
+
+The existing HrEmployee endpoints use PascalCase fields and Y and N flags, and answer 201 for every outcome. New
+endpoints do not copy that.
+
+## Errors
+
+- Every error is `application/problem+json` (RFC 9457) with `title`, `status` and our extension member `code`. `detail`
+  and `instance` are optional.
+- The app decides what to do from `code` only, and shows its own English or Indonesian text for each code. It never
+  shows `title` or `detail`.
+- A client ignores fields it does not know and treats a code it does not know as an unexpected error. That is why adding
+  a code is not a breaking change.
+- Success is a 2xx status. There is no `status` boolean in a success body.
+- 401 means no token, a bad token, an expired token, or wrong credentials at sign-in. 403 means the user is known but
+  may not do this.
+
+## Sessions
+
+- Reading data needs no token. Writing data, including sync, needs `Authorization: Bearer <accessToken>`.
+- The access token is valid for 24 hours. The app does not read it; it uses `expiresAt`.
+- A user has one active session. A new sign-in replaces the older token. Mobile accounts are separate from web
+  accounts, so this does not sign anyone out of the web app.
+- A write answered with 401 makes the app open sign-in and retry the write once. A write answered with 403 shows a "not
+  permitted" message and is not retried. The server decides who may write; the app does not hide actions by role.
+
+## Versioning
+
+`info.version` is the version of this contract. The URL carries only the major version (`/api/v1/`).
+
+- 0.x is a draft. Anything may change; bump the minor version.
+- 1.0.0 is set when the backend implements the contract.
+- After 1.0.0: a patch for wording and examples, a minor for additions that old clients can ignore (a new optional field,
+  a new operation, a new error code), a major for anything else. A major change gets a new URL version (`/api/v2/`).
+- Breaking: removing or renaming a path, field or code; changing a type; making an optional request field required.
+
+## Changing the contract
+
+1. Write a phase-runner plan, as for code. It edits the files under `api/`, bumps `info.version`, adds a CHANGELOG
+   entry and runs `npm run api:lint`.
+2. The backend and the app change in their own plans, after the contract, and name the contract version they match.
+
+`npm run api:lint` needs Node 22.12 or newer. It downloads Redocly CLI the first time. The linter also checks every
+example against its schema, so an example that disagrees with the contract fails the lint.
+
+## Notes for the backend: sign-in
+
+These map the contract onto the existing `AuthenticationController`.
+
+- Add a handler next to `signInMobile`. Reuse the user lookup, the role lookup, the LDAP and bcrypt checks and
+  `createToken`. Map the result to the contract shapes (`employeeId`, `roles`, `accessToken`, `tokenType`, `expiresAt`).
+- Order of checks: verify the credentials first, then the account state. Return `INVALID_CREDENTIALS` for an unknown
+  user and for a wrong password alike.
+- Count failed attempts and lock the account like the web `signIn` does. `signInMobile` does not today.
+- `expiresAt` is the `exp` of the token that was just issued. The token stays valid for 1440 minutes.
+- `ldapAuth` does not call back if the directory returns neither an error nor a success, and its `catch` block uses
+  `req` and `res`, which do not exist inside that function. Fix both, and add a timeout that answers
+  `AUTH_PROVIDER_UNAVAILABLE`.
+- Send every error through one helper that writes `application/problem+json`. The authenticate middleware uses the same
+  helper for `TOKEN_INVALID`, `TOKEN_EXPIRED` and `FORBIDDEN`.
+- The new sign-out handler always answers 204.
+- Remove the old `signInMobile` when the app no longer calls it.
+
+## Open items
+
+1. `operatorGroup`: the old mobile sign-in returned it for operators and its shape is not known here. It is left out of
+   0.1.0 and is added as an optional field when the scanner phases need it.
+2. Local (non-LDAP) accounts: if mobile accounts are always LDAP, remove `PASSWORD_SETUP_REQUIRED`.
+3. Token refresh: not in the contract. An expired token means signing in again. Revisit in Phase 5 (offline sync).
+4. Lockout: the contract says "the same rule as the web sign-in". Write the numbers here when they are confirmed.
+5. Cross-origin calls from the web development origin must be allowed by the backend (development only).
+6. Where this folder lives long term: here for now, and it can move to the backend repository when that is useful.

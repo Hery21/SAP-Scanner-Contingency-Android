@@ -1,0 +1,18 @@
+# Lint rules for the API contract. Run from the repository root with: npm run api:lint
+extends:
+  - recommended
+rules:
+  # An internal project: there is no licence to publish.
+  info-license: off
+  # Shared responses are declared before the first operation that uses them.
+  no-unused-components: off
+  # Sign-out has no client error: it always answers 204.
+  operation-4xx-response: off
+  # These make the conventions in README.md mechanical.
+  operation-operationId: error
+  operation-summary: error
+  tag-description: error
+  security-defined: error
+  no-unresolved-refs: error
+  no-path-trailing-slash: error
+  no-invalid-media-type-examples: error

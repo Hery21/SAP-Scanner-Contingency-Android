@@ -1,0 +1,83 @@
+{
+  "request": {
+    "summary": "An operator account",
+    "value": { "userName": "operator", "password": "not-a-real-password" }
+  },
+  "success": {
+    "summary": "Signed in as an operator",
+    "value": {
+      "accessToken": "example-access-token-not-a-real-jwt",
+      "tokenType": "Bearer",
+      "expiresAt": "2026-10-30T09:00:00.000Z",
+      "user": {
+        "employeeId": "EMP_EXAMPLE_0001",
+        "userName": "operator",
+        "name": "Example Operator",
+        "roles": ["Operator"]
+      }
+    }
+  },
+  "invalidCredentials": {
+    "summary": "Wrong user name or password",
+    "value": {
+      "title": "Invalid credentials",
+      "status": 401,
+      "detail": "The user name or password is not correct.",
+      "code": "INVALID_CREDENTIALS"
+    }
+  },
+  "accountLocked": {
+    "summary": "The account is locked",
+    "value": {
+      "title": "Account locked",
+      "status": 403,
+      "detail": "The account is locked.",
+      "code": "ACCOUNT_LOCKED"
+    }
+  },
+  "accountInactive": {
+    "summary": "The account is no longer active",
+    "value": {
+      "title": "Account inactive",
+      "status": 403,
+      "detail": "The account is no longer active.",
+      "code": "ACCOUNT_INACTIVE"
+    }
+  },
+  "accountDeactivated": {
+    "summary": "Deactivated after 30 days without a sign-in",
+    "value": {
+      "title": "Account deactivated",
+      "status": 403,
+      "detail": "The account was deactivated after 30 days without a sign-in.",
+      "code": "ACCOUNT_DEACTIVATED"
+    }
+  },
+  "passwordSetupRequired": {
+    "summary": "A local account has no password yet",
+    "value": {
+      "title": "Password setup required",
+      "status": 403,
+      "detail": "The account has no password yet. A password-setup e-mail was sent.",
+      "code": "PASSWORD_SETUP_REQUIRED"
+    }
+  },
+  "deviceNotAllowed": {
+    "summary": "A web-only account used on mobile",
+    "value": {
+      "title": "Device not allowed",
+      "status": 403,
+      "detail": "This account may not use the mobile app.",
+      "code": "DEVICE_NOT_ALLOWED"
+    }
+  },
+  "authProviderUnavailable": {
+    "summary": "The directory did not answer",
+    "value": {
+      "title": "Directory unavailable",
+      "status": 503,
+      "detail": "The directory service did not answer in time.",
+      "code": "AUTH_PROVIDER_UNAVAILABLE"
+    }
+  }
+}

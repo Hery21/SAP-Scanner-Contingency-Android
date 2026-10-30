@@ -1,0 +1,8 @@
+description: An unexpected server error.
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    examples:
+      internalError:
+        $ref: ../examples/errors.json#/internalError

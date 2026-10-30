@@ -1,0 +1,31 @@
+type: object
+description: |
+  Problem details as defined by RFC 9457, with one extension member, code. Sent with the media type
+  application/problem+json.
+required:
+  - title
+  - status
+  - code
+properties:
+  type:
+    type: string
+    format: uri-reference
+    default: about:blank
+    description: A URI reference that identifies the problem type. Optional, and the app does not use it.
+  title:
+    type: string
+    description: A short English summary for logs and support. Never shown to the operator.
+  status:
+    type: integer
+    minimum: 400
+    maximum: 599
+    description: The HTTP status code, repeated in the body.
+  detail:
+    type: string
+    description: An English explanation for logs and support. Never shown to the operator.
+  instance:
+    type: string
+    format: uri-reference
+    description: Identifies this occurrence of the problem. Optional.
+  code:
+    $ref: ./ErrorCode.yaml

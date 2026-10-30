@@ -1,0 +1,74 @@
+post:
+  tags:
+    - Auth
+  operationId: signIn
+  summary: Sign in with a company account
+  description: |
+    Verifies the credentials and starts a session. The app calls this only when it must write data.
+    Viewing and scanning never need it.
+
+    Rules for the backend:
+    - The credentials are verified first. INVALID_CREDENTIALS is the same answer for an unknown user name and for a wrong password.
+    - Account-state errors (locked, inactive, deactivated, password setup, device not allowed) are returned only after the credentials were verified, so they cannot be used to find out which user names exist.
+    - Repeated failed attempts count towards the same lockout rule as the web sign-in.
+    - A new sign-in replaces the previous token of the same user (one active session per user).
+    - The call to the directory (LDAP) has a timeout. If the directory does not answer, respond with AUTH_PROVIDER_UNAVAILABLE and never leave the request open.
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SignInRequest.yaml
+        examples:
+          operator:
+            $ref: ../components/examples/auth.sign-in.json#/request
+  responses:
+    '200':
+      description: Signed in.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/SignInResponse.yaml
+          examples:
+            operator:
+              $ref: ../components/examples/auth.sign-in.json#/success
+    '400':
+      $ref: ../components/responses/BadRequest.yaml
+    '401':
+      description: The user name or password is not correct.
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/ProblemDetails.yaml
+          examples:
+            invalidCredentials:
+              $ref: ../components/examples/auth.sign-in.json#/invalidCredentials
+    '403':
+      description: The credentials are correct but this account cannot sign in. The code says why.
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/ProblemDetails.yaml
+          examples:
+            accountLocked:
+              $ref: ../components/examples/auth.sign-in.json#/accountLocked
+            accountInactive:
+              $ref: ../components/examples/auth.sign-in.json#/accountInactive
+            accountDeactivated:
+              $ref: ../components/examples/auth.sign-in.json#/accountDeactivated
+            passwordSetupRequired:
+              $ref: ../components/examples/auth.sign-in.json#/passwordSetupRequired
+            deviceNotAllowed:
+              $ref: ../components/examples/auth.sign-in.json#/deviceNotAllowed
+    '500':
+      $ref: ../components/responses/InternalError.yaml
+    '503':
+      description: The directory service that checks company passwords did not answer in time. The app may offer a retry.
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/ProblemDetails.yaml
+          examples:
+            authProviderUnavailable:
+              $ref: ../components/examples/auth.sign-in.json#/authProviderUnavailable
