@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 756
-- Test files: 37
+- Total tests passing: 778
+- Test files: 39
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -318,6 +318,21 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - The text of the toggle ("Tampilkan kata sandi", "Show password") is not drawn any more. It is the accessibility label of the eye button.
 - Shortcuts: there is no animation (the label jumps), and the eye is drawn from Views, not taken from an icon package. Both are written in the code. An icon package was not added because the project adds no package for a few lines and an icon font can be blank for a moment after the first render.
 - Not verified: how it looks and feels on the web, on the emulator or on a device (the size of the label, the spacing of the text under it, the eye icon, the dark theme), a keyboard that covers the fields, and a screen reader. The tests check the values, not the picture.
+- Automated checks: npm run validate passes.
+
+#### 1.9d — Field polish — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The move of the label: its two places from the theme, the 150 ms move, and a hook that starts it when the label floats or comes down and stops it before the next one and when the field goes away | src/components/TextField/floatingLabel.ts | 7a11abd (feat), a5fa0f4 (test) |
+| The browser focus rectangle, taken away on the web only | src/components/TextField/webFocus.ts | 7a11abd (feat), a5fa0f4 (test) |
+| TextField: the label is drawn at the size of the text and is moved and scaled by the animation; the input gets the web reset | src/components/TextField/TextField.tsx | 7a11abd (feat), a5fa0f4 (test) |
+| Tests, and a helper that freezes Animated.timing in the tests that touch a field | src/components/TextField/floatingLabel.test.tsx, webFocus.test.ts, TextField.test.tsx, src/components/animationTestSupport.ts, src/screens/SignInScreen/SignInScreen.test.tsx | a5fa0f4 (test) |
+- What the owner asked for, after looking at 1.9c on the web: the label should move up, not jump, and the focused field should not show a white rectangle inside the box.
+- The rectangle was the browser's own focus outline on the input. The border of the box already turns to the primary colour on focus, so the outline was taken away on the web only.
+- The move is a transform (translateY and scale from the top-left corner), not an animation of top and fontSize. On a phone it runs on the native thread. The label is therefore always drawn at the size of the text. This changed what the 1.9c tests of the label looked at.
+- The tests prove that a move starts with the right target when the label floats or comes down, that none starts when nothing changes or when the field is shown with a value, and that a running move is stopped. They do not watch the animation run.
+- Open: no "reduce motion" setting is read (a shortcut written in the code). The colour of the label changes at once, not with the move.
+- Not verified: how the move looks and feels on the web, on the emulator or on a device, the browser focus rectangle (checked in the browser only), and the dark theme.
 - Automated checks: npm run validate passes.
 
 ### Phase 2 — App shell and bottom tabs

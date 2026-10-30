@@ -101,7 +101,9 @@ The app opens straight into viewing and scanning. Both work offline and need no 
 | 1.8 | Button, TextField, PasswordField, a language switch and the sign-in screen (with the language switch on it); every text from the dictionary, every colour from the theme. | done |
 | 1.9a | Wiring: the root layout moves from Slot to Stack with a native header; AppProviders puts I18nProvider and AuthProvider (real session store, real API client, and a presenter that pushes and leaves the sign-in modal route) inside AppBootstrap; the empty home page shows who is signed in, with two development-only buttons: a write that sends nothing, and sign out. | done |
 | 1.9c | The fields of the sign-in look: a floating label, the legacy field look (pale fill, border, 8 point corner) and an eye icon inside the password field. | done |
-| 1.9d | The sign-in look: the brand block (HANA Contigency), a card, the background picture and the illustration, one column for a phone, as in the new resource page. | next |
+| 1.9d | Field polish: the label moves up with an animation instead of jumping, and the browser focus rectangle is gone on the web. | done |
+| 1.9e | The language switch as a segmented control, and a theme switch (light, dark, system), both on the sign-in page. | next |
+| 1.9f | The sign-in look: the brand block (HANA Contigency), a card, the background picture and the illustration (react-native-svg), one column for a phone, as in the new resource page. The illustration is hidden while the keyboard is open. | not started |
 | 1.9b | Dismissal: a swipe or the Android back button calls cancelSignIn(); runSignIn takes the waiting request before it closes the modal; checked by hand on web and on the emulator. | not started |
 
 The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
