@@ -8,6 +8,8 @@ export const lightPalette = {
   background: '#f8fafc',
   surface: '#ffffff',
   surfaceRaised: '#ffffff',
+  fieldFill: '#f8fafc',
+  fieldBorder: '#cdd5df',
   border: '#e3e8ef',
   text: '#121926',
   textSecondary: '#58677a',
@@ -32,6 +34,8 @@ export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = 
   background: '#0b1220',
   surface: '#111936',
   surfaceRaised: '#1a223f',
+  fieldFill: '#1a223f',
+  fieldBorder: '#3a4262',
   border: '#29314f',
   text: '#f1f5f9',
   textSecondary: '#aab4c3',
@@ -107,6 +111,9 @@ export const layout = {
   iconMedium: 20,
   iconLarge: 24,
   touchTargetMinimum: 44,
+  floatingFieldHeight: 56,
+  borderWidth: 1,
+  iconStroke: 2,
 } as const
 
 export const elevation = {

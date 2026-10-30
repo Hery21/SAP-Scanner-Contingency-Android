@@ -1,47 +1,37 @@
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
+import { EyeIcon } from '../EyeIcon/EyeIcon'
 import { TextField, type TextFieldProps } from '../TextField/TextField'
 
-export type PasswordFieldProps = Omit<TextFieldProps, 'secureTextEntry'> & {
-  // The two texts of the toggle under the field, for the language of the moment.
+export type PasswordFieldProps = Omit<TextFieldProps, 'secureTextEntry' | 'endAdornment'> & {
+  // The two names of the toggle, for the language of the moment. They are not drawn: the toggle is an eye. A screen reader says them.
   showLabel: string
   hideLabel: string
 }
 
-// A text field that hides its characters, with a toggle under it that shows them. The toggle gets the id testID plus -toggle.
+// A text field that hides its characters, with an eye inside it that shows them. The eye is crossed while they are hidden, as in
+// the legacy page. The toggle gets the id testID plus -toggle.
 export function PasswordField({ showLabel, hideLabel, ...field }: PasswordFieldProps) {
   const { theme } = useAppTheme()
   const [visible, setVisible] = useState(false)
   const toggleLabel = visible ? hideLabel : showLabel
-
-  return (
-    <View>
-      <TextField {...field} secureTextEntry={!visible} />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={toggleLabel}
-        disabled={field.disabled}
-        onPress={() => setVisible((current) => !current)}
-        testID={field.testID === undefined ? undefined : field.testID + '-toggle'}
-        style={{
-          minHeight: theme.layout.touchTargetMinimum,
-          alignSelf: 'flex-end',
-          justifyContent: 'center',
-          opacity: field.disabled ? theme.opacity.disabled : 1,
-        }}
-      >
-        <Text
-          style={{
-            color: theme.colors.primary,
-            fontFamily: theme.typography.family.medium,
-            fontSize: theme.typography.size.bodySmall,
-            lineHeight: theme.typography.lineHeight.bodySmall,
-          }}
-        >
-          {toggleLabel}
-        </Text>
-      </Pressable>
-    </View>
+  const toggle = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={toggleLabel}
+      disabled={field.disabled}
+      onPress={() => setVisible((current) => !current)}
+      testID={field.testID === undefined ? undefined : field.testID + '-toggle'}
+      style={{
+        width: theme.layout.touchTargetMinimum,
+        height: theme.layout.touchTargetMinimum,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <EyeIcon crossed={!visible} />
+    </Pressable>
   )
+  return <TextField {...field} secureTextEntry={!visible} endAdornment={toggle} />
 }
