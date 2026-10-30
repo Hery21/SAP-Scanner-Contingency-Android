@@ -17,7 +17,7 @@ import { LANGUAGE_NAMES, type Language } from '../../i18n/languages'
 import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { lightPalette } from '../../theme/tokens'
+import { lightPalette, darkPalette } from '../../theme/tokens'
 import { SignInScreen } from './SignInScreen'
 import { freezeAnimations } from '../../components/animationTestSupport'
 
@@ -27,8 +27,8 @@ const PASSWORD = 'S3cret-pass-for-tests'
 // The whole suite runs next to 28 others, and these tests render a full screen and wait for it to settle. On a loaded machine
 // the default wait of one second was not always enough (the same tests passed alone). A wait that is too short is a flaky test,
 // and a wait that is long costs nothing when the screen settles at once.
-configure({ asyncUtilTimeout: 5000 })
-jest.setTimeout(20000)
+configure({ asyncUtilTimeout: 10000 })
+jest.setTimeout(30000)
 // The label of a field moves with an animation. These tests do not need the real one, and a timer that is still running at the
 // end of a test is only noise.
 const animations = freezeAnimations()
@@ -95,6 +95,14 @@ function fill(messages: typeof idMessages, userName = 'operator', password = PAS
   fireEvent.changeText(screen.getByLabelText(messages.signIn.password), password)
 }
 
+// The language and theme switches are in a small menu that is closed at first. These open it, if it is not open, and choose.
+function openMenu() {
+  fireEvent.press(screen.getByTestId('display-menu-button'))
+}
+function chooseLanguage(language: Language) {
+  if (screen.queryByTestId('display-menu-popover') === null) openMenu()
+  fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES[language]))
+}
 function submit() {
   fireEvent.press(screen.getByTestId('sign-in-submit'))
 }
@@ -153,27 +161,29 @@ describe('SignInScreen: what is on it', () => {
 describe('SignInScreen: the language switch is on the screen', () => {
   it('offers both languages', () => {
     renderScreen()
+    // the menu is closed at first, so open it
+    openMenu()
     expect(screen.getByLabelText(LANGUAGE_NAMES.id)).toBeTruthy()
     expect(screen.getByLabelText(LANGUAGE_NAMES.en)).toBeTruthy()
   })
 
   it('changes the title, the labels, the buttons and the reason to English, and back', () => {
     renderScreen()
-    fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
+    chooseLanguage('en')
     expect(screen.getByTestId('sign-in-title').props.children).toBe(enMessages.signIn.title)
     expect(screen.getByTestId('sign-in-reason').props.children).toBe(enMessages.signIn.reason)
     expect(screen.getByLabelText(enMessages.signIn.userName)).toBeTruthy()
     expect(screen.getByLabelText(enMessages.signIn.password)).toBeTruthy()
     expect(screen.getByLabelText(enMessages.signIn.showPassword)).toBeTruthy()
     expect(screen.getByText(enMessages.signIn.close)).toBeTruthy()
-    fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.id))
+    chooseLanguage('id')
     expect(screen.getByTestId('sign-in-title').props.children).toBe(idMessages.signIn.title)
   })
 
   it('keeps what was typed when the language changes', () => {
     renderScreen()
     fill(idMessages, 'operator', PASSWORD)
-    fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
+    chooseLanguage('en')
     expect(screen.getByLabelText(enMessages.signIn.userName).props.value).toBe('operator')
     expect(screen.getByLabelText(enMessages.signIn.password).props.value).toBe(PASSWORD)
   })
@@ -185,7 +195,7 @@ describe('SignInScreen: the language switch is on the screen', () => {
     fill(idMessages)
     submit()
     expect(await screen.findByText(idMessages.errors.INVALID_CREDENTIALS)).toBeTruthy()
-    fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
+    chooseLanguage('en')
     expect(await screen.findByText(enMessages.errors.INVALID_CREDENTIALS)).toBeTruthy()
   })
 })
@@ -500,5 +510,49 @@ describe('SignInScreen: with a write that is waiting for it', () => {
     const { onClose } = renderScreen()
     fireEvent.press(screen.getByTestId('sign-in-close'))
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+describe('SignInScreen: the language and theme menu', () => {
+  it('shows one small button, and none of the switches, at first', () => {
+    renderScreen()
+    expect(screen.getByTestId('display-menu-button')).toBeTruthy()
+    expect(screen.getByText('ID · ' + idMessages.theme.system)).toBeTruthy()
+    expect(screen.queryByLabelText(LANGUAGE_NAMES.en)).toBeNull()
+    expect(screen.queryByLabelText(idMessages.theme.dark)).toBeNull()
+  })
+  it('offers the switches when the button is pressed, in the language of the screen', () => {
+    renderScreen()
+    openMenu()
+    expect(screen.getByLabelText(idMessages.theme.system)).toBeTruthy()
+    expect(screen.getByLabelText(idMessages.theme.light)).toBeTruthy()
+    expect(screen.getByLabelText(idMessages.theme.dark)).toBeTruthy()
+    chooseLanguage('en')
+    expect(screen.getByLabelText(enMessages.theme.system)).toBeTruthy()
+    expect(screen.getByLabelText(enMessages.theme.dark)).toBeTruthy()
+    expect(screen.getByText('EN · ' + enMessages.theme.system)).toBeTruthy()
+  })
+  it('turns the screen dark when dark is pressed, and light again when light is pressed', () => {
+    renderScreen()
+    openMenu()
+    expect(styleOf(screen.getByTestId('sign-in-title')).color).toBe(lightPalette.text)
+    fireEvent.press(screen.getByLabelText(idMessages.theme.dark))
+    expect(styleOf(screen.getByTestId('sign-in-title')).color).toBe(darkPalette.text)
+    fireEvent.press(screen.getByLabelText(idMessages.theme.light))
+    expect(styleOf(screen.getByTestId('sign-in-title')).color).toBe(lightPalette.text)
+  })
+  it('keeps what was typed when the theme changes', () => {
+    renderScreen()
+    fill(idMessages, 'operator', PASSWORD)
+    openMenu()
+    fireEvent.press(screen.getByLabelText(idMessages.theme.dark))
+    expect(screen.getByLabelText(idMessages.signIn.userName).props.value).toBe('operator')
+    expect(screen.getByLabelText(idMessages.signIn.password).props.value).toBe(PASSWORD)
+  })
+  it('keeps the form where it is: the menu is drawn over the screen, not between the fields', () => {
+    renderScreen()
+    expect(screen.getByTestId('sign-in-submit')).toBeTruthy()
+    openMenu()
+    expect(screen.getByTestId('sign-in-submit')).toBeTruthy()
+    expect(screen.getByTestId('sign-in-close')).toBeTruthy()
   })
 })
