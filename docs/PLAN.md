@@ -100,7 +100,9 @@ The app opens straight into viewing and scanning. Both work offline and need no 
 | 1.7 | Languages: a typed dictionary (no library) in Indonesian, the default, and English, with a text for every error code the client can report; format for placeholders; a provider and hook with setLanguage and toggleLanguage. The language is kept in memory. | done |
 | 1.8 | Button, TextField, PasswordField, a language switch and the sign-in screen (with the language switch on it); every text from the dictionary, every colour from the theme. | done |
 | 1.9a | Wiring: the root layout moves from Slot to Stack with a native header; AppProviders puts I18nProvider and AuthProvider (real session store, real API client, and a presenter that pushes and leaves the sign-in modal route) inside AppBootstrap; the empty home page shows who is signed in, with two development-only buttons: a write that sends nothing, and sign out. | done |
-| 1.9b | Dismissal: a swipe or the Android back button calls cancelSignIn(); runSignIn takes the waiting request before it closes the modal; checked by hand on web and on the emulator. | next |
+| 1.9c | The fields of the sign-in look: a floating label, the legacy field look (pale fill, border, 8 point corner) and an eye icon inside the password field. | done |
+| 1.9d | The sign-in look: the brand block (HANA Contigency), a card, the background picture and the illustration, one column for a phone, as in the new resource page. | next |
+| 1.9b | Dismissal: a swipe or the Android back button calls cancelSignIn(); runSignIn takes the waiting request before it closes the modal; checked by hand on web and on the emulator. | not started |
 
 The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
 switch in Settings, Android back-button behaviour, safe areas.

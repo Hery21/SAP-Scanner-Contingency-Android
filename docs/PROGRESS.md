@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 735
-- Test files: 36
+- Total tests passing: 756
+- Test files: 37
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -301,6 +301,23 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - The native header keeps the content clear of the status bar that Android draws under the app, so no screen needs its own insets. BaselineScreen is not used any more and is left where it is.
 - Not included, 1.9b: a dismissal by swipe or by the Android back button does not call cancelSignIn() yet, so a write that waits for the sign-in stays waiting. 1.9b also changes runSignIn in src/auth/authController.ts to take the waiting request before it closes the modal, which that needs.
 - Not verified: the native stack, the modal, the header, the back button, the settling of close() and the sign-in on the web, on the emulator or on a device. The tests use a fake router. Do the manual checks in HANDOFF.md section 10 once the plan has run. The Android back button and the swipe are 1.9b.
+- Automated checks: npm run validate passes.
+
+#### 1.9c — Fields with a floating label — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Field values in the theme: fieldFill and fieldBorder in both palettes; floatingFieldHeight, borderWidth and iconStroke | src/theme/tokens.ts | 75771e8 (feat), a6fdc5a (test) |
+| TextField: the label is the placeholder, and moves to the top of the box when the field is focused or has a value; the legacy pale fill, border and 8 point corner; an optional end adornment | src/components/TextField/TextField.tsx | 75771e8 (feat), a6fdc5a (test) |
+| PasswordField: the show/hide toggle is an eye inside the field, crossed while the password is hidden, with a 44 point touch area | src/components/PasswordField/PasswordField.tsx | 75771e8 (feat), a6fdc5a (test) |
+| EyeIcon, drawn from Views in the theme colours | src/components/EyeIcon/EyeIcon.tsx | 75771e8 (feat), a6fdc5a (test) |
+| Tests | src/components/TextField/TextField.test.tsx, src/components/PasswordField/PasswordField.test.tsx, src/components/EyeIcon/EyeIcon.test.tsx | a6fdc5a (test) |
+- What the owner asked for: the sign-in page takes the look of the new resource page, adapted to a phone, with a floating label that moves up when the user types. This unit is the two fields only. The card, the brand block, the background picture and the illustration are 1.9d.
+- TextField and PasswordField have the same props as before, plus the end adornment, so SignInScreen and its tests were not edited. The two old test files were replaced, because the label moved into the box and the toggle moved into the field. The sign-in screen tests find the fields by their accessibility labels, as before.
+- The label is inside the box, at the top when floated. It is not on the border as in MUI: a label on the border needs a notch, which React Native cannot cut without a background patch that shows against the pale fill.
+- The border is 1 point in every state. Focus and error change its colour only, so nothing moves when the focus changes. The other components still use StyleSheet.hairlineWidth; moving them to layout.borderWidth is open (the backlog item for a border-width token).
+- The text of the toggle ("Tampilkan kata sandi", "Show password") is not drawn any more. It is the accessibility label of the eye button.
+- Shortcuts: there is no animation (the label jumps), and the eye is drawn from Views, not taken from an icon package. Both are written in the code. An icon package was not added because the project adds no package for a few lines and an icon font can be blank for a moment after the first render.
+- Not verified: how it looks and feels on the web, on the emulator or on a device (the size of the label, the spacing of the text under it, the eye icon, the dark theme), a keyboard that covers the fields, and a screen reader. The tests check the values, not the picture.
 - Automated checks: npm run validate passes.
 
 ### Phase 2 — App shell and bottom tabs
