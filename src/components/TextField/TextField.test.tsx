@@ -10,8 +10,14 @@ import {
   spacing,
   typography,
 } from '../../theme/tokens'
+import { freezeAnimations } from '../animationTestSupport'
 import { TOGGLE_THEME, ThemeToggle, Themed, styleOf } from '../componentTestSupport'
+import { LABEL_MOVE_MS } from './floatingLabel'
 import { TextField, type TextFieldProps } from './TextField'
+
+const animations = freezeAnimations()
+beforeEach(() => animations.hold())
+afterEach(() => animations.release())
 
 function renderField(props: Partial<TextFieldProps> = {}) {
   const onChangeText = jest.fn()
@@ -35,10 +41,13 @@ function Controlled() {
 }
 
 const label = () => styleOf(screen.getByTestId('field-label'))
-const labelTop = () => styleOf(screen.getByTestId('field-label-box')).top
+const labelBox = () => styleOf(screen.getByTestId('field-label-box'))
 const box = () => styleOf(screen.getByTestId('field-box'))
 const RESTING_TOP =
   (layout.floatingFieldHeight - 2 * layout.borderWidth - typography.lineHeight.bodyLarge) / 2
+
+// The last move that was started: where it goes and how long it takes.
+const lastMove = () => animations.timing.mock.calls.at(-1)?.[1]
 
 describe('TextField', () => {
   it('shows its label, and names the input by it for a screen reader', () => {
@@ -101,46 +110,71 @@ describe('TextField', () => {
 })
 
 describe('TextField: the floating label', () => {
-  it('is the size of the text and in the middle of the box while the field is empty and not focused', () => {
+  it('is drawn at the size of the text, in the middle of the box, while the field is empty and not focused', () => {
     renderField()
     expect(label().fontSize).toBe(typography.size.bodyLarge)
     expect(label().lineHeight).toBe(typography.lineHeight.bodyLarge)
-    expect(labelTop()).toBe(RESTING_TOP)
+    expect(labelBox().top).toBe(RESTING_TOP)
   })
-  it('moves to the top of the box, smaller, when the field is focused', () => {
+  it('grows and shrinks from its top-left corner, so it stays under the left edge of the text', () => {
+    renderField()
+    expect(labelBox().transformOrigin).toBe('left top')
+  })
+  it('is always drawn at the size of the text: the animation scales it, the size does not jump', () => {
     renderField()
     fireEvent(screen.getByTestId('field'), 'focus')
-    expect(label().fontSize).toBe(typography.size.caption)
-    expect(label().lineHeight).toBe(typography.lineHeight.caption)
-    expect(labelTop()).toBe(spacing.xs)
-    expect(labelTop()).toBeLessThan(RESTING_TOP)
+    expect(label().fontSize).toBe(typography.size.bodyLarge)
+    expect(label().lineHeight).toBe(typography.lineHeight.bodyLarge)
+    expect(labelBox().top).toBe(RESTING_TOP)
   })
-  it('goes back to its place when the field loses focus with nothing in it', () => {
+  it('does not move at all when the field is shown', () => {
+    renderField()
+    expect(animations.timing).not.toHaveBeenCalled()
+  })
+  it('does not move when it is shown with a value in it: it is already up', () => {
+    renderField({ value: 'operator' })
+    expect(animations.timing).not.toHaveBeenCalled()
+  })
+  it('moves up when the field is focused', () => {
+    renderField()
+    fireEvent(screen.getByTestId('field'), 'focus')
+    expect(animations.timing).toHaveBeenCalledTimes(1)
+    expect(lastMove()).toEqual(expect.objectContaining({ toValue: 1, duration: LABEL_MOVE_MS }))
+    expect(animations.start).toHaveBeenCalledTimes(1)
+  })
+  it('moves back down when the field loses focus with nothing in it', () => {
     renderField()
     fireEvent(screen.getByTestId('field'), 'focus')
     fireEvent(screen.getByTestId('field'), 'blur')
-    expect(label().fontSize).toBe(typography.size.bodyLarge)
-    expect(labelTop()).toBe(RESTING_TOP)
+    expect(animations.timing).toHaveBeenCalledTimes(2)
+    expect(lastMove()).toEqual(expect.objectContaining({ toValue: 0 }))
   })
-  it('stays at the top while the field has a value, also when it is not focused', () => {
-    renderField({ value: 'operator' })
-    expect(label().fontSize).toBe(typography.size.caption)
-    expect(labelTop()).toBe(spacing.xs)
-  })
-  it('moves to the top when the user types, and stays there after the focus has gone', () => {
+  it('moves up when the user types, and stays up after the focus has gone', () => {
     render(<Controlled />)
-    expect(labelTop()).toBe(RESTING_TOP)
     fireEvent(screen.getByTestId('field'), 'focus')
     fireEvent.changeText(screen.getByTestId('field'), 'a')
     fireEvent(screen.getByTestId('field'), 'blur')
-    expect(label().fontSize).toBe(typography.size.caption)
-    expect(labelTop()).toBe(spacing.xs)
+    expect(animations.timing).toHaveBeenCalledTimes(1)
+    expect(lastMove()).toEqual(expect.objectContaining({ toValue: 1 }))
   })
-  it('comes back when the user has deleted everything and the focus is gone', () => {
+  it('moves up when a value arrives without a focus, as when the form is filled in for the user', () => {
+    render(<Controlled />)
+    fireEvent.changeText(screen.getByTestId('field'), 'a')
+    expect(animations.timing).toHaveBeenCalledTimes(1)
+    expect(lastMove()).toEqual(expect.objectContaining({ toValue: 1 }))
+  })
+  it('comes back down when the user has deleted everything and the focus is gone', () => {
     render(<Controlled />)
     fireEvent.changeText(screen.getByTestId('field'), 'a')
     fireEvent.changeText(screen.getByTestId('field'), '')
-    expect(labelTop()).toBe(RESTING_TOP)
+    expect(animations.timing).toHaveBeenCalledTimes(2)
+    expect(lastMove()).toEqual(expect.objectContaining({ toValue: 0 }))
+  })
+  it('stops its move when the field goes away', () => {
+    renderField()
+    fireEvent(screen.getByTestId('field'), 'focus')
+    screen.unmount()
+    expect(animations.stop).toHaveBeenCalledTimes(1)
   })
   it('does not take the touches that are meant for the input', () => {
     renderField()
@@ -154,6 +188,14 @@ describe('TextField: the floating label', () => {
     renderField()
     expect(label().fontFamily).toBe('Inter_400Regular')
     expect(styleOf(screen.getByTestId('field')).fontFamily).toBe('Inter_400Regular')
+  })
+})
+
+describe('TextField: the focus rectangle of the browser', () => {
+  it('adds no outline reset on a phone (the tests run as one)', () => {
+    renderField()
+    const style = styleOf(screen.getByTestId('field')) as unknown as { outlineStyle?: string }
+    expect(style.outlineStyle).toBeUndefined()
   })
 })
 
@@ -182,7 +224,7 @@ describe('TextField: colours and shape come from the theme, in both colour schem
     expect(box().borderWidth).toBe(layout.borderWidth)
     expect(box().borderRadius).toBe(radius.medium)
   })
-  it('has the field border when it is resting, the primary colour when it is focused, and the error colour with an error', () => {
+  it('has the field border when it is resting, the primary colour when it is focused, and the field border again after', () => {
     renderField()
     expect(box().borderColor).toBe(lightPalette.fieldBorder)
     expect(label().color).toBe(lightPalette.textSecondary)
@@ -206,6 +248,10 @@ describe('TextField: colours and shape come from the theme, in both colour schem
     const before = { width: box().borderWidth, height: box().height }
     fireEvent(screen.getByTestId('field'), 'focus')
     expect({ width: box().borderWidth, height: box().height }).toEqual(before)
+  })
+  it('keeps the space under the label for the text, so the text does not meet the floated label', () => {
+    renderField({ value: 'operator' })
+    expect(styleOf(screen.getByTestId('field')).paddingTop).toBe(spacing.xl)
   })
   it('follows the dark theme', () => {
     renderField({ error: 'No.' })

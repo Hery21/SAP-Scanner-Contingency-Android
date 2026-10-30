@@ -19,6 +19,7 @@ import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { lightPalette } from '../../theme/tokens'
 import { SignInScreen } from './SignInScreen'
+import { freezeAnimations } from '../../components/animationTestSupport'
 
 const signIns: Record<string, ContractExample> = signInExamples
 const PASSWORD = 'S3cret-pass-for-tests'
@@ -28,6 +29,11 @@ const PASSWORD = 'S3cret-pass-for-tests'
 // and a wait that is long costs nothing when the screen settles at once.
 configure({ asyncUtilTimeout: 5000 })
 jest.setTimeout(20000)
+// The label of a field moves with an animation. These tests do not need the real one, and a timer that is still running at the
+// end of a test is only noise.
+const animations = freezeAnimations()
+beforeEach(() => animations.hold())
+afterEach(() => animations.release())
 
 type Options = {
   routes?: Routes
