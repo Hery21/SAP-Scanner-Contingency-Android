@@ -20,8 +20,7 @@ It listens on http://127.0.0.1:8003. Options:
 
 Pass options after two dashes, for example `npm run mock:api -- --port 8010`.
 
-Point the app at it with `EXPO_PUBLIC_API_URL=http://localhost:8003`. From an Android emulator the host machine is
-`http://10.0.2.2:8003`. A phone needs your computer's address on the network and `--host 0.0.0.0`.
+The app already points at it: `.env.development` sets `EXPO_PUBLIC_API_URL=http://localhost:8003`. On the Android emulator the app rewrites `localhost` to `10.0.2.2` in development, so the same value works there. A phone needs your computer's address on the network in `.env.local`, and the mock started with `--host 0.0.0.0`.
 
 ## Scenarios
 
