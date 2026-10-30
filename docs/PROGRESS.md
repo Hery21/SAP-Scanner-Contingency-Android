@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 48
-- Test files: 4
+- Total tests passing: 127
+- Test files: 6
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -127,6 +127,22 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - The contract is new, not a copy of the legacy API: camelCase fields, one bearer access token with an expiresAt, HTTP status codes that mean what they say, and RFC 9457 error bodies with a stable code. The legacy signInMobile answers 201 for every outcome and has no code, so the backend needs a new handler (api/README.md, Notes for the backend).
 - npm run api:lint runs Redocly CLI through npx, so it is not a project dependency and adds nothing to npm audit. It needs Node 22.12 or newer and downloads on first use. It is not part of npm run validate; every plan that edits api/ runs it.
 - Not verified: the backend does not implement the contract yet, and the app is not written against it yet. Open decisions (operatorGroup, local accounts, refresh, lockout numbers, CORS) are listed in api/README.md.
+- Automated checks: npm run api:lint and npm run validate pass.
+
+#### 1.1 — Sign-in response parser — done
+
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Error code list, kept equal to the contract | src/auth/errorCodes.ts | 75c9ffc (feat), 94e5f52 (test) |
+| Pure parser: HTTP status and body in, a session or a typed failure out | src/auth/parseSignInResponse.ts | 75c9ffc (feat), 94e5f52 (test) |
+| Tests driven by the contract examples | src/auth/errorCodes.test.ts, src/auth/parseSignInResponse.test.ts | 94e5f52 (test) |
+
+- The parser reads only the contract. A success needs accessToken, tokenType Bearer, an expiresAt with a time zone, and a user with employeeId, userName, name and a roles array; anything else is UNEXPECTED_RESPONSE. It builds a new object, so unknown fields from the server are never kept.
+- A failure is the contract code and the HTTP status. The text of the server (title, detail) is dropped on purpose: the app shows its own English and Indonesian text for each code (unit 1.7). A code the app does not know is UNEXPECTED_RESPONSE, as the contract requires.
+- The legacy signInMobile body is not understood and is reported as UNEXPECTED_RESPONSE. The backend gets a new handler (api/README.md).
+- Every error example in api/components/examples is run through the parser, so a new example or a new code in the contract that the app cannot handle fails a test. errorCodes.test.ts reads api/components/schemas/ErrorCode.yaml and keeps the app's list equal to it.
+- The contract now lives in this repository and the backend copies it from a tag (api/README.md, Using the contract from the backend repository). Tag the 0.1.0 commit once: git tag -a api-v0.1.0 -m "API contract 0.1.0" <commit that added api/>.
+- Not verified: nothing calls the parser yet (the client is 1.4), and no real backend answers according to the contract yet.
 - Automated checks: npm run api:lint and npm run validate pass.
 
 ### Phase 2 — App shell and bottom tabs

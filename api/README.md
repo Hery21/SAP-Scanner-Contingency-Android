@@ -80,6 +80,22 @@ endpoints do not copy that.
 `npm run api:lint` needs Node 22.12 or newer. It downloads Redocly CLI the first time. The linter also checks every
 example against its schema, so an example that disagrees with the contract fails the lint.
 
+## Using the contract from the backend repository
+
+The backend lives in its own repository. The mobile repository holds the contract: the app is written against it, and
+every change to it starts with a plan here.
+
+- Tag the commit that sets a new info.version as api-v followed by the version, for example api-v0.1.0. The backend pins
+  to a tag, never to a branch.
+- The backend copies the api folder from that tag into its own repository, for example under contracts/hana-mobile/, and
+  writes the version it copied in its README. It never edits its copy.
+- A change starts here as a plan, then a new tag. After that the backend updates its copy and its implementation in its own
+  plan, and names the contract version it now matches.
+- The backend tests its responses against the contract: every response body is validated against the schema of its
+  operation, with the examples as the first cases.
+- If a third consumer appears, or copying becomes a burden, move the folder to its own repository. It refers to nothing
+  outside itself, so it moves unchanged.
+
 ## Notes for the backend: sign-in
 
 These map the contract onto the existing `AuthenticationController`.
@@ -106,4 +122,4 @@ These map the contract onto the existing `AuthenticationController`.
 3. Token refresh: not in the contract. An expired token means signing in again. Revisit in Phase 5 (offline sync).
 4. Lockout: the contract says "the same rule as the web sign-in". Write the numbers here when they are confirmed.
 5. Cross-origin calls from the web development origin must be allowed by the backend (development only).
-6. Where this folder lives long term: here for now, and it can move to the backend repository when that is useful.
+6. Decided in 1.1: the contract lives in the mobile repository and the backend copies it from a tag (see Using the contract from the backend repository).
