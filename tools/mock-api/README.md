@@ -1,0 +1,60 @@
+# Mock API server
+
+A small server for developing the app before the real backend answers according to the contract. It speaks
+api/openapi.yaml: the bodies it sends are the contract's own examples, so the mock cannot drift from the contract. It is
+a development tool only and checks nothing for real.
+
+## Start it
+
+```text
+npm run mock:api
+```
+
+It listens on http://127.0.0.1:8003. Options:
+
+| Option | Default | What |
+| --- | --- | --- |
+| `--port` | 8003 (or `MOCK_API_PORT`) | The port. 0 picks a free one. |
+| `--host` | 127.0.0.1 | Use `0.0.0.0` so a phone on the same network can reach it. |
+| `--slow-ms` | 20000 | How long the `slow` scenario waits. The app gives up after 15 seconds. |
+
+Pass options after two dashes, for example `npm run mock:api -- --port 8010`.
+
+Point the app at it with `EXPO_PUBLIC_API_URL=http://localhost:8003`. From an Android emulator the host machine is
+`http://10.0.2.2:8003`. A phone needs your computer's address on the network and `--host 0.0.0.0`.
+
+## Scenarios
+
+The user name picks the scenario, case-insensitive. Any password is accepted if it is not empty. A user name that is not
+listed is answered like a wrong password.
+
+| User name | Answer |
+| --- | --- |
+| `operator` | 200, signed in with the role Operator |
+| `admin` | 200, signed in with two roles |
+| `noroles` | 200, signed in with no roles |
+| `slow` | 200 after the `--slow-ms` delay, to test the timeout |
+| `invalid` | 401 INVALID_CREDENTIALS |
+| `locked` | 403 ACCOUNT_LOCKED |
+| `inactive` | 403 ACCOUNT_INACTIVE |
+| `deactivated` | 403 ACCOUNT_DEACTIVATED |
+| `newuser` | 403 PASSWORD_SETUP_REQUIRED |
+| `webonly` | 403 DEVICE_NOT_ALLOWED |
+| `directory` | 503 AUTH_PROVIDER_UNAVAILABLE |
+| `broken` | 500 INTERNAL_ERROR |
+| `badgateway` | 502 with an HTML page, as a proxy would send |
+| `legacy` | 201 in the shape of the old signInMobile, which the app must refuse |
+
+A request without a user name or a password is answered 400 VALIDATION_ERROR. Sign-out always answers 204.
+
+## Also
+
+- `GET /__mock/scenarios` lists the scenarios as JSON. It is not part of the contract.
+- It answers the browser's cross-origin preflight, because the app is developed on web.
+- It logs the method, the path and the status of each request, never a body.
+- `tools/mock-api/mockApi.test.ts` starts it on a free port and calls it, so the tests need no port to be free.
+
+## When the contract changes
+
+A new error example in api/components/examples must be reachable from a scenario, or a test fails. Add the scenario in
+`scenarios.mjs` and a row to the table above. A test also fails if a scenario is missing from this table.

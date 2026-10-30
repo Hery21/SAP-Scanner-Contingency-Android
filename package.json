@@ -39,6 +39,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "mock:api": "node tools/mock-api/server.mjs",
     "api:lint": "npx --yes @redocly/cli@2 lint api/openapi.yaml --config api/redocly.yaml",
     "start": "expo start",
     "android": "expo run:android",
