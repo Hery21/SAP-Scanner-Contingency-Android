@@ -94,9 +94,9 @@ The app opens straight into viewing and scanning. Both work offline and need no 
 | 1.1 | Sign-in response parser; its test fixtures are the contract examples. | done |
 | 1.2 | Mock server that serves the contract examples; the scenario comes from the user name. | done |
 | 1.3 | API config from EXPO_PUBLIC_API_URL, validated. | done |
-| 1.4 | Sign-in and sign-out client: 15 second timeout, typed network errors, authorized-write helper (401 retried once after sign-in, 403 not retried). | next |
-| 1.5 | Session store: expo-secure-store on a device, memory on web. | not started |
-| 1.6 | Auth state and requireSignIn(). | not started |
+| 1.4 | Sign-in and sign-out client over a small transport: 15 second timeout per attempt; a failed call (no answer, timeout, 5xx) is retried 3 times; any 4xx, including 401 and 403, is called once and reported; typed errors. | done |
+| 1.5 | Session store: expo-secure-store on a device, memory on web. | next |
+| 1.6 | Auth state and requireSignIn(): after a 401 it opens the sign-in modal and, once signed in, replays the write once as a new call; a 403 is shown and not replayed. | not started |
 | 1.7 | English and Indonesian dictionary and language switch; a test keeps both languages complete, including a text for every error code. | not started |
 | 1.8 | Button, TextField, PasswordField and the sign-in modal with its error states. | not started |### Phase 2 — App shell and bottom tabs (outline)
 

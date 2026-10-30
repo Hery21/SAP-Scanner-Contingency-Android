@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 243
-- Test files: 9
+- Total tests passing: 338
+- Test files: 14
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -180,6 +180,27 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - Anything named EXPO_PUBLIC_ can be read by anyone who has the app. A test keeps the env files to EXPO_PUBLIC_ variables and the value free of credentials.
 - A release build needs an https URL in .env.production, which is not created: the real address is not known yet. Until then a release build reports MISSING and cannot reach a backend. Android also refuses plain http in a release build.
 - Not verified: the app does not read the URL yet (the client is 1.4), and neither the web page nor the emulator reached the mock. The mock must be started with npm run mock:api.
+- Automated checks: npm run validate passes.
+
+#### 1.4 — API client — done
+
+| Unit | Location | Commits |
+| --- | --- | --- |
+| One attempt: timeout, network failure, JSON or text body | src/api/sendOnce.ts | 2f3a54b (feat), c17048e (test) |
+| Retry rule | src/api/retryPolicy.ts | 2f3a54b (feat), c17048e (test) |
+| callApi and performCall: base URL, request, retries; typed failures | src/api/callApi.ts, src/api/apiErrors.ts | 2f3a54b (feat), c17048e (test) |
+| What the app uses: fetch, the wait, 15 seconds, the API config | src/api/defaultDeps.ts | 2f3a54b (feat), c17048e (test) |
+| signIn and signOut | src/auth/authClient.ts | 2f3a54b (feat), c17048e (test) |
+| Tests, driven by the contract examples, and their helper | src/api/*.test.ts, src/api/testSupport.ts, src/auth/authClient.test.ts | c17048e (test) |
+
+- Retry rule, decided with the owner: a failed call is retried 3 times, so 4 attempts at most, waiting 0.5, 1 and 2 seconds. Failed means no answer (network failure, a timeout of 15 seconds) or a server error (5xx). Any 4xx is reported at once and the call is made exactly once; 401 and 403 are named in the tests. To change the count, change MAX_RETRIES and the test that names it.
+- The longest a call can take is about a minute: four attempts of 15 seconds and 3.5 seconds of waiting. onRetry lets a screen say "trying again (2 of 4)". The mock scenario slow (20 seconds) therefore takes about a minute to give up.
+- The one replay of a write after the user signed in again is not a retry. It is a new call that requireSignIn() starts in 1.6, once, and a 403 is never replayed. The client only reports the 401 or 403 (isSignInRequired, isForbidden).
+- A wrong password is answered 401 and called once, so it counts once towards a lockout. A timeout that reaches the server but loses the answer is retried and can count twice; the backend decides what to do about that.
+- A write that is retried can reach the server twice. A write endpoint must be idempotent (for example an idempotency key chosen by the app) before the app sends it with this client. Phase 5 decides this together with the sync contract.
+- Failures are typed: the contract codes, plus API_NOT_CONFIGURED, NETWORK_ERROR, TIMEOUT and UNEXPECTED_RESPONSE, which the server never sends. A result holds a code and a status only: no password, no token and no text from the server.
+- Not included: cancelling a call that is under way (for example when the sign-in screen closes), and a retry-after header. Add them when a screen needs them.
+- Not verified: a real fetch on the web or on the Android emulator against the mock. The tests use a fake fetch built from the contract examples. Start npm run mock:api and try signing in as operator, locked and directory once 1.8 has a screen.
 - Automated checks: npm run validate passes.
 
 ### Phase 2 — App shell and bottom tabs
