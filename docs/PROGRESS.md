@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 901
-- Test files: 49
+- Total tests passing: 999
+- Test files: 59
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -421,6 +421,30 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 ### Phase 2 — App shell and bottom tabs
 
 Status: not started.
+
+#### 2.0 — The app shell — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The tabs group: a layout, the first tab (the old home page, moved), Scan and Settings; the old index route removed | src/app/(tabs), src/app/index.tsx | 11d887a (feat), bdde53f (test) |
+| AppTabBar: our own tab bar, three tabs with an icon and a name, the Scan tab in the middle as a round button raised out of the bar, the bottom safe area | src/components/AppTabBar/AppTabBar.tsx | 11d887a (feat), bdde53f (test) |
+| AppTabs: the tab navigator, with the header of each tab and the back button going to the first tab; AppStack holds the tabs without a header, and the sign-in | src/components/AppTabs/AppTabs.tsx, src/components/AppStack/AppStack.tsx | 11d887a (feat), bdde53f (test) |
+| The tab list, what a press does, the header of the tabs | src/navigation/tabs.ts, tabPress.ts, tabsOptions.ts | 11d887a (feat), bdde53f (test) |
+| The three icons as paths, and TabIcon (react-native-svg) | src/art/tabIcons.ts, src/components/TabIcon/TabIcon.tsx | 11d887a (feat), bdde53f (test) |
+| ScanScreen (a placeholder) and SettingsScreen (the language and the theme switches in a card) | src/screens/ScanScreen, src/screens/SettingsScreen | 11d887a (feat), bdde53f (test) |
+| Layout values of the bar and the large icon; the tabs and scan texts in both languages | src/theme/tokens.ts, src/i18n | 11d887a (feat) |
+| Tests | the test file of each unit | bdde53f (test) |
+- What Phase 2 asked for, all in this unit: bottom tabs with Scan in the middle and a larger icon, placeholder screens, the theme switch in Settings, the Android back button, safe areas. The Settings screen also has the language switch, which the language switch comment had promised it.
+- Our own tab bar, not the default bar with a custom button. The raised button has to be inside the bounds of the bar for Android to give it touches, and a bar of our own makes that certain: the button is a sibling of the row of tabs, drawn over it, inside the bar. The strip above the row is the colour of the screen, so it looks like part of the page. The bar does not use the descriptors of the navigator: the text and the icon of a tab come from navigation/tabs.ts and the dictionary.
+- The bottom inset comes from useSafeAreaInsets. The documentation of the tab navigator lists only state, descriptors and navigation for a custom bar, so the inset is not assumed to be passed in.
+- The first tab says Data in Indonesian and Records in English, because the dictionary test rejects a text that is the same in both languages, and Data is. To have Data in both, add it to the allow list of that test.
+- The Android back button goes to the first tab, and from there leaves the app (backBehavior firstRoute, the default, set on purpose and tested). The sign-in modal is unchanged: the back button closes it, and 1.9b cancels the waiting write.
+- The home page is the first tab as it was, with its two development buttons. The cards of Phase 4 replace it. The Settings screen has no account or sign-out row: not asked for.
+- The tests use a fake navigator and a fake safe area. They prove what the bar and the navigators are given and what a press does, not how the bar looks.
+- Open, by hand, on the web and on the emulator: (1) the raised button: its look, its ring, its shadow, and that a press on it opens the Scan tab on Android, also on the part that rises above the bar; (2) the bar above the gesture bar of a phone with gesture navigation, and above three-button navigation; (3) the header of each tab, and the status bar; (4) the back button on Scan and on Settings goes to the first tab, and on the first tab leaves the app; (5) the sign-in from the first tab, and back to the tab it was opened from; (6) both colour schemes and both languages, with the names of the tabs on a narrow phone; (7) restart with npx expo start --clear so that Expo regenerates the route types after the move.
+- Not verified: iOS (the bar and the inset). tsc is the first check that the props of the tab bar fit what the navigator passes: if it says they do not, the fix is in the shape of TabBarProps.
+- The first run of this plan stopped at the type check on one line of an earlier unit: leaveSignIn.ts (1.9a) passed the plain path '/' to router.replace, which compiled only while the route types that Expo generates listed '/'. Those types are an untracked file that the development server writes, and they were out of step with src/app (no '/', and a test file listed as a route). Why is not proven; a development server running while the plan moved the home page is the likely cause. The path is now cast to Href, as the presenter does, so the code compiles whatever the generated types list. Stop npx expo start while a plan runs, and start it again afterwards with --clear.
+- The second and third runs of this plan stopped at lint, on four errors in two of the tests that it writes (AppStack.test.tsx and AppTabs.test.tsx): an import() type annotation (typeof import('react')) and an unnamed component (Stack.Screen = () => null) in the fake navigator. The fake now reads the children of the navigator with a plain concat, which needs no React, and the fake screen is a named function. What the two tests check did not change. ESLint was not run where the plan was written, so the runner's own check found these.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 3 — Scanner
 

@@ -111,6 +111,10 @@ The app opens straight into viewing and scanning. Both work offline and need no 
 The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
 switch in Settings, Android back-button behaviour, safe areas.
 
+| Unit | What | Status |
+| --- | --- | --- |
+| 2.0 | The app shell: bottom tabs drawn by our own tab bar (the first tab, Scan raised in the middle as a round button, Settings) with icons drawn from paths; the old home page as the first tab; a Scan placeholder; the Settings screen with the language and theme switches; the Android back button goes to the first tab; the bottom safe area. | done |
+
 ### Phase 3 — Scanner (outline; Q1)
 
 Permission handling, the scan screen, a scan result, duplicate handling (Q4), feedback (vibration, sound). Camera or
