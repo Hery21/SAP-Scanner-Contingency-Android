@@ -38,11 +38,17 @@ describe('HeaderBackButton', () => {
     expect(chevron.borderBottomWidth).toBe(layout.iconStroke)
     expect(chevron.transform).toEqual([{ rotate: '45deg' }])
   })
-  it('draws the chevron in the text colour, in light and in dark', () => {
+  it('draws the chevron in the text colour when it is given no colour, in light and in dark', () => {
     renderBack()
     expect(styleOf(screen.getByTestId('back-chevron')).borderColor).toBe(lightPalette.text)
     fireEvent.press(screen.getByText(TOGGLE_THEME))
     expect(styleOf(screen.getByTestId('back-chevron')).borderColor).toBe(darkPalette.text)
+  })
+  it('draws the chevron in the colour it is given, which the navy header gives it', () => {
+    renderBack({ color: '#ffffff' })
+    expect(styleOf(screen.getByTestId('back-chevron')).borderColor).toBe('#ffffff')
+    fireEvent.press(screen.getByText(TOGGLE_THEME))
+    expect(styleOf(screen.getByTestId('back-chevron')).borderColor).toBe('#ffffff')
   })
   it('gives no id to the chevron when it is given none', () => {
     render(

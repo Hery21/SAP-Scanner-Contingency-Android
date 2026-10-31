@@ -7,12 +7,15 @@ import type { SignInPresenter, WriteOutcome } from '../auth/authController'
 import { NOW, makeWorld } from '../auth/authTestSupport'
 import { createMemoryAdapter, createSessionStore } from '../auth/sessionStore'
 import { useAuth } from '../auth/useAuth'
+import { styleOf } from '../components/componentTestSupport'
 import { LanguageToggle } from '../components/LanguageToggle/LanguageToggle'
 import { I18nProvider } from '../i18n/I18nProvider'
 import type { Language } from '../i18n/languages'
 import { enMessages } from '../i18n/locales/en'
 import { idMessages } from '../i18n/locales/id'
+import { darkTheme, lightTheme } from '../theme/theme'
 import { ThemeProvider } from '../theme/ThemeProvider'
+import { lightPalette } from '../theme/tokens'
 import { SignInBackButton, createSignInScreenOptions } from './signInHeader'
 import { APP_TITLE } from './stackOptions'
 
@@ -64,21 +67,39 @@ function WriteButton({ onOutcome }: { onOutcome: (outcome: WriteOutcome) => void
 }
 
 describe('createSignInScreenOptions', () => {
-  it('is a modal with the title of the app', () => {
-    const options = createSignInScreenOptions()
+  it('is a modal, with the title of the app for the system and no title in the header', () => {
+    const options = createSignInScreenOptions(lightTheme)
     expect(options.presentation).toBe('modal')
     expect(options.title).toBe(APP_TITLE)
+    expect(options.headerTitle).toBe('')
+  })
+  it.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+  ])(
+    'has a navy header with white controls and no line under it, in the %s theme',
+    (_name, theme) => {
+      const options = createSignInScreenOptions(theme)
+      expect(options.headerStyle.backgroundColor).toBe(theme.colors.brand)
+      expect(options.headerTintColor).toBe(theme.colors.onBrand)
+      expect(options.headerShadowVisible).toBe(false)
+    },
+  )
+  it('has the same header in the light and in the dark theme, because the picture under it is navy in both', () => {
+    expect(createSignInScreenOptions(lightTheme).headerStyle).toEqual(
+      createSignInScreenOptions(darkTheme).headerStyle,
+    )
   })
   it('puts the back button on the left of the header', () => {
-    expect(createSignInScreenOptions().headerLeft().type).toBe(SignInBackButton)
+    expect(createSignInScreenOptions(lightTheme).headerLeft().type).toBe(SignInBackButton)
   })
   it('puts the language toggle on the right of the header', () => {
-    expect(createSignInScreenOptions().headerRight().type).toBe(LanguageToggle)
+    expect(createSignInScreenOptions(lightTheme).headerRight().type).toBe(LanguageToggle)
   })
 })
 
 describe('SignInBackButton: what it shows', () => {
-  it('is a button named Kembali at first, and Back in English', () => {
+  it('is a button named Kembali at first', () => {
     renderBack()
     expect(screen.getByRole('button', { name: idMessages.signIn.back })).toBeTruthy()
   })
@@ -89,6 +110,12 @@ describe('SignInBackButton: what it shows', () => {
   it('has the id sign-in-back', () => {
     renderBack()
     expect(screen.getByTestId('sign-in-back')).toBeTruthy()
+  })
+  it('draws a white chevron, for the navy header', () => {
+    renderBack()
+    expect(styleOf(screen.getByTestId('sign-in-back-chevron')).borderColor).toBe(
+      lightPalette.onBrand,
+    )
   })
 })
 

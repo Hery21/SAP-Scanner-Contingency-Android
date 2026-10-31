@@ -1,6 +1,6 @@
-import { configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { configure, fireEvent, render, screen, waitFor, act } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
-import { Pressable, Text } from 'react-native'
+import { Pressable, Text, Keyboard, Platform } from 'react-native'
 import signInExamples from '../../../api/components/examples/auth.sign-in.json'
 import type { ApiClientDeps, ApiResult } from '../../api/callApi'
 import { MAX_ATTEMPTS } from '../../api/retryPolicy'
@@ -26,7 +26,11 @@ import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { darkPalette, lightPalette } from '../../theme/tokens'
-import { SignInScreen } from './SignInScreen'
+import { SignInScreen, SIGN_IN_CARD_MAX_WIDTH } from './SignInScreen'
+import { StatusBar } from 'expo-status-bar'
+import { SvgXml } from 'react-native-svg'
+import { keyboardEvents } from '../../components/useKeyboardVisible/useKeyboardVisible'
+import { APP_TITLE } from '../../navigation/stackOptions'
 
 const signIns: Record<string, ContractExample> = signInExamples
 const PASSWORD = 'S3cret-pass-for-tests'
@@ -462,5 +466,106 @@ describe('SignInScreen: with a write that is waiting for it', () => {
     )
     expect(presenter.close).toHaveBeenCalledTimes(1)
     expect(await store.load()).toEqual(sessionOf('token-new'))
+  })
+})
+describe('SignInScreen: the look', () => {
+  const handlers = new Map<string, () => void>()
+  let keyboardSpy: jest.SpyInstance
+
+  beforeEach(() => {
+    handlers.clear()
+    keyboardSpy = jest.spyOn(Keyboard, 'addListener').mockImplementation(((
+      event: string,
+      listener: () => void,
+    ) => {
+      handlers.set(event, listener)
+      return { remove: jest.fn() }
+    }) as unknown as typeof Keyboard.addListener)
+  })
+  afterEach(() => keyboardSpy.mockRestore())
+
+  const events = () => keyboardEvents(Platform.OS)
+  // The picture is hidden from a screen reader on purpose, so the lookup must ask for hidden elements.
+  const illustration = () =>
+    screen.queryByTestId('login-illustration', { includeHiddenElements: true })
+
+  it('is drawn over the brand navy, with the picture behind the card', () => {
+    renderScreen()
+    expect(styleOf(screen.getByTestId('sign-in-screen')).backgroundColor).toBe(lightPalette.brand)
+    expect(screen.getByTestId('login-background', { includeHiddenElements: true })).toBeTruthy()
+  })
+  it('has the same navy in the dark theme', () => {
+    renderScreen({ children: <ThemeToggle /> })
+    fireEvent.press(screen.getByText(TOGGLE_THEME))
+    expect(styleOf(screen.getByTestId('sign-in-screen')).backgroundColor).toBe(darkPalette.brand)
+  })
+  it('keeps the whole form in a card, as wide as the screen up to a limit and in the middle', () => {
+    renderScreen()
+    const card = styleOf(screen.getByTestId('sign-in-card'))
+    expect(card.width).toBe('100%')
+    expect(card.maxWidth).toBe(SIGN_IN_CARD_MAX_WIDTH)
+    expect(card.alignSelf).toBe('center')
+    expect(screen.getByTestId('sign-in-card')).toContainElement(
+      screen.getByTestId('sign-in-submit'),
+    )
+    expect(screen.getByTestId('sign-in-card')).toContainElement(
+      screen.getByLabelText(idMessages.signIn.userName),
+    )
+  })
+  it('draws the card in the surface colour with a border, in light and in dark', () => {
+    renderScreen({ children: <ThemeToggle /> })
+    expect(styleOf(screen.getByTestId('sign-in-card')).backgroundColor).toBe(lightPalette.surface)
+    expect(styleOf(screen.getByTestId('sign-in-card')).borderColor).toBe(lightPalette.border)
+    fireEvent.press(screen.getByText(TOGGLE_THEME))
+    expect(styleOf(screen.getByTestId('sign-in-card')).backgroundColor).toBe(darkPalette.surface)
+    expect(styleOf(screen.getByTestId('sign-in-card')).borderColor).toBe(darkPalette.border)
+  })
+  it('shows the name of the app in the card, in the primary colour, in light and in dark', () => {
+    renderScreen({ children: <ThemeToggle /> })
+    expect(screen.getByTestId('sign-in-brand').props.children).toBe(APP_TITLE)
+    expect(styleOf(screen.getByTestId('sign-in-brand')).color).toBe(lightPalette.primary)
+    fireEvent.press(screen.getByText(TOGGLE_THEME))
+    expect(styleOf(screen.getByTestId('sign-in-brand')).color).toBe(darkPalette.primary)
+  })
+  it('keeps the name of the app the same in both languages, because a brand is not translated', () => {
+    renderScreen()
+    fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
+    expect(screen.getByTestId('sign-in-brand').props.children).toBe(APP_TITLE)
+  })
+  it('shows the illustration in the card, and a light status bar for the navy header', () => {
+    renderScreen()
+    expect(screen.getByTestId('sign-in-card')).toContainElement(
+      screen.getByTestId('login-illustration', { includeHiddenElements: true }),
+    )
+    expect(screen.UNSAFE_getAllByType(SvgXml)).toHaveLength(2)
+    expect(screen.UNSAFE_getByType(StatusBar).props.style).toBe('light')
+  })
+  it('hides the illustration while the keyboard is open, and shows it again when it closes', () => {
+    renderScreen()
+    expect(illustration()).not.toBeNull()
+    act(() => {
+      handlers.get(events().show)?.()
+    })
+    expect(illustration()).toBeNull()
+    expect(screen.UNSAFE_getAllByType(SvgXml)).toHaveLength(1)
+    act(() => {
+      handlers.get(events().hide)?.()
+    })
+    expect(illustration()).not.toBeNull()
+  })
+  it('keeps the form and what was typed while the keyboard is open', () => {
+    renderScreen()
+    fill(idMessages, 'operator', PASSWORD)
+    act(() => {
+      handlers.get(events().show)?.()
+    })
+    expect(screen.getByLabelText(idMessages.signIn.userName).props.value).toBe('operator')
+    expect(screen.getByLabelText(idMessages.signIn.password).props.value).toBe(PASSWORD)
+    expect(screen.getByTestId('sign-in-submit')).toBeTruthy()
+  })
+  it('keeps the title as a heading and the brand name as plain text, so that a screen reader finds one heading', () => {
+    renderScreen()
+    expect(screen.getByTestId('sign-in-title').props.accessibilityRole).toBe('header')
+    expect(screen.getByTestId('sign-in-brand').props.accessibilityRole).toBeUndefined()
   })
 })

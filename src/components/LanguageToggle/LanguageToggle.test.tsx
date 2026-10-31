@@ -72,33 +72,37 @@ describe('LanguageToggle', () => {
   })
 })
 
-describe('LanguageToggle: the look comes from the theme, in both colour schemes', () => {
-  it('is one small pill in the look of the fields, as high as the compact button', () => {
+describe('LanguageToggle: it is made for the navy header, so it is the same in both colour schemes', () => {
+  it('is a small white outline on the header, as high as the compact button', () => {
     renderToggle()
     const pill = styleOf(screen.getByTestId('language-toggle'))
     expect(pill.flexDirection).toBe('row')
     expect(pill.height).toBe(layout.compactButtonHeight)
     expect(pill.borderRadius).toBe(radius.pill)
     expect(pill.borderWidth).toBe(layout.borderWidth)
-    expect(pill.borderColor).toBe(lightPalette.fieldBorder)
-    expect(pill.backgroundColor).toBe(lightPalette.fieldFill)
+    expect(pill.borderColor).toBe(lightPalette.onBrand)
+    expect(pill.backgroundColor).toBe('transparent')
   })
-  it('fills the chosen language with the primary colour, and leaves the other clear, in light and in dark', () => {
+  it('fills the chosen language white with navy text, and leaves the other clear with white text', () => {
     renderToggle()
     const chosen = () => styleOf(screen.getByTestId('language-toggle-id'))
     const other = () => styleOf(screen.getByTestId('language-toggle-en'))
-    expect(chosen().backgroundColor).toBe(lightPalette.primary)
-    expect(styleOf(screen.getByText('ID')).color).toBe(lightPalette.onPrimary)
+    expect(chosen().backgroundColor).toBe(lightPalette.onBrand)
+    expect(styleOf(screen.getByText('ID')).color).toBe(lightPalette.brand)
     expect(other().backgroundColor).toBe('transparent')
-    expect(styleOf(screen.getByText('EN')).color).toBe(lightPalette.text)
-    fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(chosen().backgroundColor).toBe(darkPalette.primary)
-    expect(styleOf(screen.getByText('ID')).color).toBe(darkPalette.onPrimary)
-    expect(other().backgroundColor).toBe('transparent')
-    expect(styleOf(screen.getByText('EN')).color).toBe(darkPalette.text)
-    expect(styleOf(screen.getByTestId('language-toggle')).borderColor).toBe(darkPalette.fieldBorder)
+    expect(styleOf(screen.getByText('EN')).color).toBe(lightPalette.onBrand)
   })
-  it('rounds each language like the pill, and keeps them inside its border', () => {
+  it('looks the same in the dark theme', () => {
+    renderToggle()
+    fireEvent.press(screen.getByText(TOGGLE_THEME))
+    expect(styleOf(screen.getByTestId('language-toggle')).borderColor).toBe(darkPalette.onBrand)
+    expect(styleOf(screen.getByTestId('language-toggle-id')).backgroundColor).toBe(
+      darkPalette.onBrand,
+    )
+    expect(styleOf(screen.getByText('ID')).color).toBe(darkPalette.brand)
+    expect(styleOf(screen.getByText('EN')).color).toBe(darkPalette.onBrand)
+  })
+  it('rounds each language like the outline, and keeps them inside its border', () => {
     renderToggle()
     const part = styleOf(screen.getByTestId('language-toggle-id'))
     expect(part.borderRadius).toBe(radius.pill)

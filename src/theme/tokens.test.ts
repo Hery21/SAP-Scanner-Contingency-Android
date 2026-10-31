@@ -41,6 +41,8 @@ describe('theme tokens', () => {
     ['dark text on surface', darkPalette.text, darkPalette.surface],
     ['dark secondary text on surface', darkPalette.textSecondary, darkPalette.surface],
     ['dark on-primary text', darkPalette.onPrimary, darkPalette.primary],
+    ['light brand text', lightPalette.onBrand, lightPalette.brand],
+    ['dark brand text', darkPalette.onBrand, darkPalette.brand],
   ])('%s meets WCAG AA contrast for normal text', (_name, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5)
   })
@@ -73,5 +75,11 @@ describe('app themes', () => {
   it('keeps both themes structurally identical', () => {
     expect(Object.keys(darkTheme)).toEqual(Object.keys(lightTheme))
     expect(Object.keys(darkTheme.colors)).toEqual(Object.keys(lightTheme.colors))
+  })
+})
+describe('brand colours', () => {
+  it('are the same in the light and in the dark palette, because the sign-in background and header are navy in both', () => {
+    expect(darkPalette.brand).toBe(lightPalette.brand)
+    expect(darkPalette.onBrand).toBe(lightPalette.onBrand)
   })
 })
