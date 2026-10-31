@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar'
 import { useRef, useState } from 'react'
 import {
   KeyboardAvoidingView,
@@ -11,22 +12,31 @@ import type { ApiErrorCode } from '../../api/apiErrors'
 import type { RetryInfo } from '../../api/callApi'
 import { useAuth } from '../../auth/useAuth'
 import { Button } from '../../components/Button/Button'
+import { LoginBackground } from '../../components/LoginArt/LoginBackground'
+import { LoginIllustration } from '../../components/LoginArt/LoginIllustration'
 import { PasswordField } from '../../components/PasswordField/PasswordField'
 import { TextField } from '../../components/TextField/TextField'
+import { useKeyboardVisible } from '../../components/useKeyboardVisible/useKeyboardVisible'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
+import { APP_TITLE } from '../../navigation/stackOptions'
 import { useAppTheme } from '../../theme/useAppTheme'
 
 // A password setup is not a failure: the server sent an e-mail, so the message is a notice and not an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
 
-// The form of the sign-in modal. Leaving it (the back arrow) and the choice of the language are in the header of its route, which
-// the stack sets: see navigation/signInHeader.tsx. It is not called after a successful sign-in either: the presenter of the auth
-// controller closes the screen then (1.6).
+// The card is as wide as the screen, up to this, so that it does not stretch over a tablet.
+export const SIGN_IN_CARD_MAX_WIDTH = 420
+
+// The form of the sign-in modal, in a card over the navy background: the name of the app, the illustration, the title, the reason,
+// the two fields and the button. Leaving it (the back arrow) and the choice of the language are in the header of its route, which
+// the stack sets: see navigation/signInHeader.tsx. The illustration is hidden while the keyboard is open, so that the fields stay in
+// view. The status bar is light, because the header above is navy in both colour schemes.
 export function SignInScreen() {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const { signIn } = useAuth()
+  const keyboardVisible = useKeyboardVisible()
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -50,124 +60,163 @@ export function SignInScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: theme.colors.background }}
+      testID="sign-in-screen"
+      style={{ flex: 1, backgroundColor: theme.colors.brand }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      <StatusBar style="light" />
+      <LoginBackground />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'center',
           padding: theme.layout.screenPadding,
-          gap: theme.layout.sectionGap,
         }}
       >
-        <View style={{ gap: theme.spacing.sm }}>
-          <Text
-            accessibilityRole="header"
-            testID="sign-in-title"
-            style={{
-              color: theme.colors.text,
-              fontFamily: theme.typography.family.bold,
-              fontSize: theme.typography.size.heading,
-              lineHeight: theme.typography.lineHeight.heading,
-            }}
-          >
-            {messages.signIn.title}
-          </Text>
-          <Text
-            testID="sign-in-reason"
-            style={{
-              color: theme.colors.textSecondary,
-              fontFamily: theme.typography.family.regular,
-              fontSize: theme.typography.size.body,
-              lineHeight: theme.typography.lineHeight.body,
-            }}
-          >
-            {messages.signIn.reason}
-          </Text>
-        </View>
-        <View style={{ gap: theme.spacing.lg }}>
-          <TextField
-            label={messages.signIn.userName}
-            value={userName}
-            onChangeText={(text) => {
-              setUserName(text)
-              setFailure(null)
-            }}
-            disabled={submitting}
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="username"
-            textContentType="username"
-            returnKeyType="next"
-            onSubmitEditing={() => passwordInput.current?.focus()}
-            testID="sign-in-user-name"
-          />
-          <PasswordField
-            label={messages.signIn.password}
-            value={password}
-            onChangeText={(text) => {
-              setPassword(text)
-              setFailure(null)
-            }}
-            showLabel={messages.signIn.showPassword}
-            hideLabel={messages.signIn.hidePassword}
-            disabled={submitting}
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="password"
-            textContentType="password"
-            returnKeyType="go"
-            onSubmitEditing={() => void submit()}
-            inputRef={passwordInput}
-            testID="sign-in-password"
-          />
-          {retry !== null ? (
+        <View
+          testID="sign-in-card"
+          style={{
+            width: '100%',
+            maxWidth: SIGN_IN_CARD_MAX_WIDTH,
+            alignSelf: 'center',
+            padding: theme.spacing.xl,
+            gap: theme.layout.sectionGap,
+            borderRadius: theme.radius.large,
+            borderWidth: theme.layout.borderWidth,
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.surface,
+            boxShadow: '0px 8px 24px rgba(0, 0, 0, 0.3)',
+          }}
+        >
+          <View style={{ alignItems: 'center', gap: theme.spacing.md }}>
             <Text
-              accessibilityLiveRegion="polite"
-              testID="sign-in-retrying"
+              testID="sign-in-brand"
+              style={{
+                color: theme.colors.primary,
+                fontFamily: theme.typography.family.bold,
+                fontSize: theme.typography.size.heading,
+                lineHeight: theme.typography.lineHeight.heading,
+                textAlign: 'center',
+              }}
+            >
+              {APP_TITLE}
+            </Text>
+            {keyboardVisible ? null : <LoginIllustration />}
+          </View>
+          <View style={{ gap: theme.spacing.sm }}>
+            <Text
+              accessibilityRole="header"
+              testID="sign-in-title"
+              style={{
+                color: theme.colors.text,
+                fontFamily: theme.typography.family.bold,
+                fontSize: theme.typography.size.title,
+                lineHeight: theme.typography.lineHeight.title,
+                textAlign: 'center',
+              }}
+            >
+              {messages.signIn.title}
+            </Text>
+            <Text
+              testID="sign-in-reason"
               style={{
                 color: theme.colors.textSecondary,
                 fontFamily: theme.typography.family.regular,
-                fontSize: theme.typography.size.bodySmall,
-                lineHeight: theme.typography.lineHeight.bodySmall,
+                fontSize: theme.typography.size.body,
+                lineHeight: theme.typography.lineHeight.body,
+                textAlign: 'center',
               }}
             >
-              {format(messages.signIn.retrying, {
-                attempt: retry.attempt,
-                maxAttempts: retry.maxAttempts,
-              })}
+              {messages.signIn.reason}
             </Text>
-          ) : null}
-          {failure !== null ? (
-            <View
-              accessibilityLiveRegion="polite"
-              testID="sign-in-message"
-              style={{
-                padding: theme.spacing.md,
-                borderRadius: theme.radius.medium,
-                backgroundColor: notice ? theme.colors.infoContainer : theme.colors.errorContainer,
+          </View>
+          <View style={{ gap: theme.spacing.lg }}>
+            <TextField
+              label={messages.signIn.userName}
+              value={userName}
+              onChangeText={(text) => {
+                setUserName(text)
+                setFailure(null)
               }}
-            >
+              disabled={submitting}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="username"
+              textContentType="username"
+              returnKeyType="next"
+              onSubmitEditing={() => passwordInput.current?.focus()}
+              testID="sign-in-user-name"
+            />
+            <PasswordField
+              label={messages.signIn.password}
+              value={password}
+              onChangeText={(text) => {
+                setPassword(text)
+                setFailure(null)
+              }}
+              showLabel={messages.signIn.showPassword}
+              hideLabel={messages.signIn.hidePassword}
+              disabled={submitting}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="password"
+              textContentType="password"
+              returnKeyType="go"
+              onSubmitEditing={() => void submit()}
+              inputRef={passwordInput}
+              testID="sign-in-password"
+            />
+            {retry !== null ? (
               <Text
+                accessibilityLiveRegion="polite"
+                testID="sign-in-retrying"
                 style={{
-                  color: theme.colors.text,
-                  fontFamily: theme.typography.family.medium,
-                  fontSize: theme.typography.size.body,
-                  lineHeight: theme.typography.lineHeight.body,
+                  color: theme.colors.textSecondary,
+                  fontFamily: theme.typography.family.regular,
+                  fontSize: theme.typography.size.bodySmall,
+                  lineHeight: theme.typography.lineHeight.bodySmall,
                 }}
               >
-                {messages.errors[failure]}
+                {format(messages.signIn.retrying, {
+                  attempt: retry.attempt,
+                  maxAttempts: retry.maxAttempts,
+                })}
               </Text>
-            </View>
-          ) : null}
+            ) : null}
+            {failure !== null ? (
+              <View
+                accessibilityLiveRegion="polite"
+                testID="sign-in-message"
+                style={{
+                  padding: theme.spacing.md,
+                  borderRadius: theme.radius.medium,
+                  backgroundColor: notice
+                    ? theme.colors.infoContainer
+                    : theme.colors.errorContainer,
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.colors.text,
+                    fontFamily: theme.typography.family.medium,
+                    fontSize: theme.typography.size.body,
+                    lineHeight: theme.typography.lineHeight.body,
+                  }}
+                >
+                  {messages.errors[failure]}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          <Button
+            label={submitting ? messages.signIn.submitting : messages.signIn.submit}
+            onPress={() => void submit()}
+            disabled={!canSubmit}
+            loading={submitting}
+            testID="sign-in-submit"
+          />
         </View>
-        <Button
-          label={submitting ? messages.signIn.submitting : messages.signIn.submit}
-          onPress={() => void submit()}
-          disabled={!canSubmit}
-          loading={submitting}
-          testID="sign-in-submit"
-        />
       </ScrollView>
     </KeyboardAvoidingView>
   )

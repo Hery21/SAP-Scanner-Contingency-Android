@@ -23,6 +23,9 @@ export const lightPalette = {
   errorContainer: '#fff0ee',
   infoContainer: '#eaf3ff',
   overlay: 'rgba(11, 18, 32, 0.4)',
+  // The navy of the sign-in background and header, and the colour of what is drawn on it. Navy in both colour schemes.
+  brand: '#002369',
+  onBrand: '#ffffff',
 } as const
 
 export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = {
@@ -49,6 +52,9 @@ export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = 
   errorContainer: '#42201e',
   infoContainer: '#182f48',
   overlay: 'rgba(0, 0, 0, 0.6)',
+  // The same as in the light palette.
+  brand: '#002369',
+  onBrand: '#ffffff',
 }
 
 export const spacing = {

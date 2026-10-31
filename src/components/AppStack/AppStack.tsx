@@ -10,7 +10,7 @@ export function AppStack() {
   return (
     <Stack screenOptions={createStackOptions(theme)}>
       <Stack.Screen name="index" options={{ title: APP_TITLE }} />
-      <Stack.Screen name="sign-in" options={createSignInScreenOptions()} />
+      <Stack.Screen name="sign-in" options={createSignInScreenOptions(theme)} />
     </Stack>
   )
 }

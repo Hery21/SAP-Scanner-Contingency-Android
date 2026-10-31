@@ -5,13 +5,15 @@ export type HeaderBackButtonProps = {
   // The name of the button for a screen reader. Nothing is written on it: the arrow is drawn.
   label: string
   onPress: () => void
+  // The colour of the arrow. The text colour of the theme when it is not given. A header that has its own colour gives its own.
+  color?: string
   // The chevron gets testID plus -chevron.
   testID?: string
 }
 
-// The back arrow of a header: a chevron that points left, drawn from Views in the text colour, in a 44 point touch target. The
-// native back button is not used: the sign-in has to cancel the write that waits for it before it leaves.
-export function HeaderBackButton({ label, onPress, testID }: HeaderBackButtonProps) {
+// The back arrow of a header: a chevron that points left, drawn from Views, in a 44 point touch target. The native back button is
+// not used: the sign-in has to cancel the write that waits for it before it leaves.
+export function HeaderBackButton({ label, onPress, color, testID }: HeaderBackButtonProps) {
   const { theme } = useAppTheme()
   const arm = theme.layout.iconMedium * 0.6
   return (
@@ -35,7 +37,7 @@ export function HeaderBackButton({ label, onPress, testID }: HeaderBackButtonPro
           height: arm,
           borderLeftWidth: theme.layout.iconStroke,
           borderBottomWidth: theme.layout.iconStroke,
-          borderColor: theme.colors.text,
+          borderColor: color ?? theme.colors.text,
           // A turned square looks too far to the left, so it is moved back a little.
           marginLeft: theme.spacing.xs,
           transform: [{ rotate: '45deg' }],
