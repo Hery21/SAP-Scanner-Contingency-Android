@@ -15,8 +15,8 @@ import { enMessages } from '../i18n/locales/en'
 import { idMessages } from '../i18n/locales/id'
 import { darkTheme, lightTheme } from '../theme/theme'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { lightPalette } from '../theme/tokens'
-import { SignInBackButton, createSignInScreenOptions } from './signInHeader'
+import { lightPalette, layout } from '../theme/tokens'
+import { SignInBackButton, createSignInScreenOptions, SignInHeaderRight } from './signInHeader'
 import { APP_TITLE } from './stackOptions'
 
 const mockRouter = { canGoBack: jest.fn(() => true), back: jest.fn(), replace: jest.fn() }
@@ -94,7 +94,7 @@ describe('createSignInScreenOptions', () => {
     expect(createSignInScreenOptions(lightTheme).headerLeft().type).toBe(SignInBackButton)
   })
   it('puts the language toggle on the right of the header', () => {
-    expect(createSignInScreenOptions(lightTheme).headerRight().type).toBe(LanguageToggle)
+    expect(createSignInScreenOptions(lightTheme).headerRight().type).toBe(SignInHeaderRight)
   })
 })
 
@@ -151,5 +151,38 @@ describe('SignInBackButton: leaving', () => {
     await waitFor(() => expect(outcomes).toEqual([{ kind: 'cancelled' }]))
     expect(mockRouter.back).toHaveBeenCalledTimes(1)
     expect(world.seen.signIn).toHaveLength(0)
+  })
+})
+describe('SignInHeaderRight: the gap', () => {
+  function renderRight(initialLanguage?: Language) {
+    render(
+      <ThemeProvider>
+        <I18nProvider initialLanguage={initialLanguage}>
+          <SignInHeaderRight />
+        </I18nProvider>
+      </ThemeProvider>,
+    )
+  }
+  it('holds the language toggle', () => {
+    renderRight()
+    expect(screen.getByTestId('sign-in-header-right')).toContainElement(
+      screen.getByTestId('language-toggle'),
+    )
+    expect(screen.UNSAFE_getByType(LanguageToggle)).toBeTruthy()
+  })
+  it('keeps the toggle away from the right edge of the screen by the screen padding, so that it lines up with the card', () => {
+    renderRight()
+    expect(styleOf(screen.getByTestId('sign-in-header-right')).marginRight).toBe(
+      layout.screenPadding,
+    )
+  })
+  it('puts the gap on its box and not on the toggle, so that the toggle stays a plain control', () => {
+    renderRight()
+    expect(styleOf(screen.getByTestId('language-toggle')).marginRight).toBeUndefined()
+  })
+  it('still offers both languages, in the language of the screen', () => {
+    renderRight('en')
+    expect(screen.getByLabelText(enMessages.language.label)).toBeTruthy()
+    expect(screen.getAllByRole('radio')).toHaveLength(2)
   })
 })
