@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-10-30
+Last updated: 2026-10-31
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 841
-- Test files: 44
+- Total tests passing: 886
+- Test files: 48
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -372,6 +372,26 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - The toggle pill is 36 points high with a 4 point hit slop, like a platform segmented control. A touch target checker on Android may still flag it.
 - Open for 1.9f: the header goes transparent over the blue background, and the back arrow and the toggle must read on it.
 - Not verified: how the header looks on the web, on the emulator or on a device (the chevron, the width of the toggle next to the title, the dark theme), whether the title fits between the arrow and the toggle on a narrow phone, and a screen reader.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 1.9f — The sign-in look — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The navy background and the illustration as svg strings, cut for a phone, from the legacy assets; the background has a flat top so that it meets the navy header without a seam | src/art/loginBackground.ts, src/art/loginIllustration.ts | a28a852 (feat), 1fea3d0 (test) |
+| LoginBackground (fills the screen, behind the rest) and LoginIllustration (60 percent of the card), both drawn with react-native-svg, hidden from a screen reader and without touches | src/components/LoginArt | a28a852 (feat), 1fea3d0 (test) |
+| useKeyboardVisible: true while the keyboard is open, from the events of the platform | src/components/useKeyboardVisible/useKeyboardVisible.ts | a28a852 (feat), 1fea3d0 (test) |
+| The brand colours brand and onBrand (navy and white), the same in both palettes | src/theme/tokens.ts | a28a852 (feat), 1fea3d0 (test) |
+| The back arrow takes a colour; the language toggle is white on the navy header | src/components/HeaderBackButton/HeaderBackButton.tsx, src/components/LanguageToggle/LanguageToggle.tsx | a28a852 (feat), 1fea3d0 (test) |
+| The sign-in header is navy with white controls, no title and no line; createSignInScreenOptions takes the theme | src/navigation/signInHeader.tsx, src/components/AppStack/AppStack.tsx | a28a852 (feat), 1fea3d0 (test) |
+| SignInScreen: the background, a card in the surface colour with the brand name, the illustration, the title, the reason, the fields and the button, a light status bar, the illustration hidden while the keyboard is open | src/screens/SignInScreen/SignInScreen.tsx | a28a852 (feat), 1fea3d0 (test) |
+| Tests | the test file of each unit, and src/screens/SignInScreen/SignInScreen.test.tsx | 1fea3d0 (test) |
+- What the owner asked for: the sign-in takes the look of the new resource page, adapted to a phone: the navy wave background, a card, the brand name HANA Contigency, the illustration, and the illustration hidden while the keyboard is open. The controls in the header must be readable on the blue.
+- The header is a solid navy, not transparent over the picture. A transparent native header needs the height of the header, and a wrong height puts the card under it. The picture has a flat top, so the two meet without a seam. The header and the picture are navy in both colour schemes; the card follows the theme.
+- The name of the app in the card is the APP_TITLE constant, not a dictionary text. The texts are the same as before, with the title and the reason centred. The header has no title any more on this screen; the title is still set for the system.
+- The illustration is hidden only while the keyboard is open, not on a short screen. The card scrolls when it is taller than the screen.
+- The tests draw the pictures with react-native-svg in Jest and check the props and the structure. They cannot say how the picture, the card, the header and the light status bar look.
+- Not verified: how it looks and sits on the web, on the emulator or on a device (the header against the picture, the card in the dark theme, the shadow, the size of the illustration on a small phone, the move when the keyboard opens, the status bar on iOS inside a modal), and a screen reader.
+- Open: the Android back button and the swipe down on iOS still leave without cancelling the waiting write (1.9b). The 19 audit findings that npm reported when react-native-svg was installed are the baseline of Phase 0.6, not new work of this phase.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 2 — App shell and bottom tabs

@@ -104,8 +104,8 @@ The app opens straight into viewing and scanning. Both work offline and need no 
 | 1.9d | Field polish: the label moves up with an animation instead of jumping, and the browser focus rectangle is gone on the web. | done |
 | 1.9e | The language switch and a theme switch (system, light, dark) as segmented controls. They are kept for Settings (Phase 2); the small menu button that held them on the sign-in page was replaced in 1.9e2. | done |
 | 1.9e2 | Header controls: a back arrow instead of the Close button, and a small language toggle (ID, EN) at the right of the sign-in header. The theme follows the phone until Settings (Phase 2). | done |
-| 1.9f | The sign-in look: the brand block (HANA Contigency), a card, the background picture and the illustration (react-native-svg), one column for a phone, as in the new resource page. The illustration is hidden while the keyboard is open. The header goes transparent over the blue, and the back arrow and the language toggle must read on it. | next |
-| 1.9b | Dismissal: a swipe or the Android back button calls cancelSignIn(); runSignIn takes the waiting request before it closes the modal; checked by hand on web and on the emulator. | not started |
+| 1.9f | The sign-in look: the brand name HANA Contigency and the illustration in a card over the navy wave background (react-native-svg), a navy header with white controls, one column for a phone, as in the new resource page. The illustration is hidden while the keyboard is open. | done |
+| 1.9b | Dismissal: a swipe or the Android back button calls cancelSignIn(); runSignIn takes the waiting request before it closes the modal; checked by hand on web and on the emulator. | next |
 
 The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
 switch in Settings, Android back-button behaviour, safe areas.
