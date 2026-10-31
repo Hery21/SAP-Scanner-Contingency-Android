@@ -13,7 +13,7 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 886
+- Total tests passing: 890
 - Test files: 48
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
@@ -392,6 +392,17 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - The tests draw the pictures with react-native-svg in Jest and check the props and the structure. They cannot say how the picture, the card, the header and the light status bar look.
 - Not verified: how it looks and sits on the web, on the emulator or on a device (the header against the picture, the card in the dark theme, the shadow, the size of the illustration on a small phone, the move when the keyboard opens, the status bar on iOS inside a modal), and a screen reader.
 - Open: the Android back button and the swipe down on iOS still leave without cancelling the waiting write (1.9b). The 19 audit findings that npm reported when react-native-svg was installed are the baseline of Phase 0.6, not new work of this phase.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 1.9f2 — Header end gap — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| SignInHeaderRight: the language toggle in a box with a right margin of the screen padding; the header options use it | src/navigation/signInHeader.tsx | 5d02ce6 (feat), 221c33c (test) |
+| Tests: the options expect the box, and the gap is the screen padding, on the box and not on the toggle | src/navigation/signInHeader.test.tsx | 221c33c (test) |
+- What the owner asked for, after looking at 1.9f: the language toggle was too close to the right edge.
+- The gap is the padding of the screen (16 points), so that the toggle lines up with the card below it. It is on the box around the toggle, so LanguageToggle stays a plain control.
+- The native header may add space of its own on a platform, and the gap is added to it. Not verified on iOS. If it is too wide there, make this one value smaller.
+- Not verified: how the gap looks on the web, on the emulator or on a device.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 2 — App shell and bottom tabs
