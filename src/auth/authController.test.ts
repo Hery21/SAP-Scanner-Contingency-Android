@@ -554,3 +554,80 @@ describe('auth controller: a modal that cannot be shown or closed', () => {
     expect(events).toEqual([])
   })
 })
+describe('auth controller: a dismissal while the modal is closing', () => {
+  // Closing the modal removes the sign-in screen, and the screen tells the controller that it was removed (cancelSignIn), as it does
+  // for the back arrow, the Android back button and a swipe down. That report must not cancel the write of a user who has just signed in.
+  it('does not cancel the write when the screen reports its own removal while the modal closes', async () => {
+    const events: string[] = []
+    let dismiss: () => void = () => undefined
+    const presenter: SignInPresenter = {
+      open: () => {
+        events.push('open')
+      },
+      close: async () => {
+        events.push('closing')
+        dismiss()
+        await flush()
+        events.push('closed')
+      },
+    }
+    const { controller, world, call } = await setup({ events, presenter })
+    dismiss = () => controller.cancelSignIn()
+    const running = controller.runWrite(call)
+    await flush()
+    await controller.signIn(credentials)
+    expect(await running).toEqual(SAVED)
+    expect(events).toEqual(['open', 'closing', 'closed', 'write token-new'])
+    expect(world.seen.write).toHaveLength(1)
+  })
+  it('lets two writes that share the modal both go ahead when the removal is reported while it closes', async () => {
+    const events: string[] = []
+    let dismiss: () => void = () => undefined
+    const presenter: SignInPresenter = {
+      open: () => {
+        events.push('open')
+      },
+      close: async () => {
+        events.push('closing')
+        dismiss()
+        await flush()
+        events.push('closed')
+      },
+    }
+    const { controller, world, call } = await setup({ events, presenter })
+    dismiss = () => controller.cancelSignIn()
+    const first = controller.runWrite(call)
+    const second = controller.runWrite(call)
+    await flush()
+    await controller.signIn(credentials)
+    expect(await first).toEqual(SAVED)
+    expect(await second).toEqual(SAVED)
+    expect(events.filter((event) => event === 'open')).toHaveLength(1)
+    expect(world.seen.write).toHaveLength(2)
+  })
+  it('still cancels the write when the user dismisses the screen before signing in', async () => {
+    const { controller, events, world, call } = await setup()
+    const running = controller.runWrite(call)
+    await flush()
+    controller.cancelSignIn()
+    expect(await running).toEqual(CANCELLED)
+    expect(events).toEqual(['open'])
+    expect(world.seen.write).toHaveLength(0)
+  })
+  it('changes nothing when the removal is reported after the write has gone ahead', async () => {
+    const { controller, call } = await setup()
+    const running = controller.runWrite(call)
+    await flush()
+    await controller.signIn(credentials)
+    expect(await running).toEqual(SAVED)
+    controller.cancelSignIn()
+    expect(controller.getState().status).toBe('signedIn')
+  })
+  it('changes nothing when the removal is reported with nothing waiting and nobody signing in', async () => {
+    const { controller, events } = await setup()
+    await controller.restore()
+    controller.cancelSignIn()
+    expect(controller.getState().status).toBe('signedOut')
+    expect(events).toEqual([])
+  })
+})
