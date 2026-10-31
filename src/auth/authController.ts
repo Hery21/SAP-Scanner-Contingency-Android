@@ -49,7 +49,8 @@ export type AuthController = {
   // Signed out here at once; the server is told afterwards, and a failure there changes nothing.
   signOut(): Promise<void>
   runWrite(call: WriteCall): Promise<WriteOutcome>
-  // For the sign-in screen: the user closed it without signing in.
+  // For the sign-in route: its screen was removed (the back arrow, the Android back button, a swipe down). It cancels the write that
+  // waits for the sign-in. It does nothing when nothing waits, and it cannot cancel a write whose user has just signed in.
   cancelSignIn(): void
 }
 
@@ -177,8 +178,12 @@ export function createAuthController(options: AuthControllerOptions): AuthContro
     // If it cannot be saved the user stays signed in until the app closes.
     await store.save(outcome.session)
     // Only a modal that this controller opened is closed by it. The sign-in screen closes the others itself.
-    if (pending !== null) await closeModal()
-    finishPending(outcome.session)
+    // The waiting request is taken before the modal closes. Closing the modal removes the sign-in screen, the screen reports its
+    // removal (cancelSignIn), and that report must not cancel the write of a user who has just signed in: it finds nothing waiting.
+    const request = pending
+    pending = null
+    if (request !== null) await closeModal()
+    request?.resolve(outcome.session)
     return outcome
   }
 
