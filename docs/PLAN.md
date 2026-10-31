@@ -106,7 +106,7 @@ The app opens straight into viewing and scanning. Both work offline and need no 
 | 1.9e2 | Header controls: a back arrow instead of the Close button, and a small language toggle (ID, EN) at the right of the sign-in header. The theme follows the phone until Settings (Phase 2). | done |
 | 1.9f | The sign-in look: the brand name HANA Contigency and the illustration in a card over the navy wave background (react-native-svg), a navy header with white controls, one column for a phone, as in the new resource page. The illustration is hidden while the keyboard is open. | done |
 | 1.9f2 | A gap at the right end of the sign-in header, so that the language toggle does not touch the edge of the screen. | done |
-| 1.9b | Dismissal: a swipe or the Android back button calls cancelSignIn(); runSignIn takes the waiting request before it closes the modal; checked by hand on web and on the emulator. | next |
+| 1.9b | Dismissal: a swipe or the Android back button calls cancelSignIn(); runSignIn takes the waiting request before it closes the modal; checked by hand on web and on the emulator. | done |
 
 The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
 switch in Settings, Android back-button behaviour, safe areas.

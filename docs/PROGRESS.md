@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 890
-- Test files: 48
+- Total tests passing: 901
+- Test files: 49
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -403,6 +403,19 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 - The gap is the padding of the screen (16 points), so that the toggle lines up with the card below it. It is on the box around the toggle, so LanguageToggle stays a plain control.
 - The native header may add space of its own on a platform, and the gap is added to it. Not verified on iOS. If it is too wide there, make this one value smaller.
 - Not verified: how the gap looks on the web, on the emulator or on a device.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 1.9b — Dismissal — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| useCancelSignInOnDismiss: listens to beforeRemove on the screen it is used in and calls cancelSignIn(); the sign-in route uses it | src/navigation/useCancelSignInOnDismiss.ts, src/app/sign-in.tsx | 5a30dd5 (feat), b930c30 (test) |
+| runSignIn takes the waiting request before it closes the modal | src/auth/authController.ts | 5a30dd5 (feat), b930c30 (test) |
+| Tests: five controller tests for the dismissal, and a new file that runs the route with a fake navigation | src/auth/authController.test.ts, src/navigation/signInDismissal.test.tsx | b930c30 (test) |
+- What was missing: only the back arrow told the controller that the sign-in was left. The Android back button, a swipe down and the back button of a browser left the write waiting for ever. The route now tells the controller whenever its screen is removed, whatever the way.
+- A bug that the new listener would have made, found before it was written: closing the modal after a sign-in removes the screen, the screen reports its removal, and that report cancelled the write of a user who had just signed in. Reproduced with the real controller (the answer was cancelled, and nothing was sent). The controller now takes the waiting request before it closes the modal, so the report finds nothing to cancel.
+- The back arrow still calls cancelSignIn() itself. That is a second call for the same write, and it does nothing when nothing waits. The tests of the arrow render without a navigator and need it.
+- Believed, not checked: beforeRemove comes when the removal happens, not while a finger is on the screen, so a swipe that is let go halfway does not cancel the write.
+- Not verified: the by-hand check that the plan row asks for, on the web and on the emulator: (1) start a write with nobody signed in, press the Android back button, and the write must be cancelled with nothing sent; (2) the same with a swipe down on iOS, if an iOS build exists; (3) start a write, sign in, and the write must go ahead once, with the modal closed; (4) the back button of the browser on the web. The tests use a fake navigation, so they cannot say what the real one reports.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 2 — App shell and bottom tabs
