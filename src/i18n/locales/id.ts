@@ -10,6 +10,14 @@ export const idMessages: Messages = {
     light: 'Terang',
     dark: 'Gelap',
   },
+  tabs: {
+    data: 'Data',
+    scan: 'Pindai',
+    settings: 'Pengaturan',
+  },
+  scan: {
+    placeholder: 'Pemindai hadir di tahap berikutnya.',
+  },
   home: {
     signedInAs: 'Masuk sebagai {name}',
     notSignedIn: 'Belum masuk',

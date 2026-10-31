@@ -10,6 +10,14 @@ export const enMessages: Messages = {
     light: 'Light',
     dark: 'Dark',
   },
+  tabs: {
+    data: 'Records',
+    scan: 'Scan',
+    settings: 'Settings',
+  },
+  scan: {
+    placeholder: 'The scanner comes in a later phase.',
+  },
   home: {
     signedInAs: 'Signed in as {name}',
     notSignedIn: 'Not signed in',

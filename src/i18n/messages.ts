@@ -15,6 +15,16 @@ export type Messages = {
     light: string
     dark: string
   }
+  tabs: {
+    // The name of each tab, under its icon and in the header of its screen.
+    data: string
+    scan: string
+    settings: string
+  }
+  scan: {
+    // The scan screen is a placeholder until the scanner phase.
+    placeholder: string
+  }
   home: {
     // Placeholder name. The home page is empty for now: it says who is signed in.
     signedInAs: string

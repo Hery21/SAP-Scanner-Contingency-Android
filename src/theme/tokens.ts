@@ -120,6 +120,11 @@ export const layout = {
   floatingFieldHeight: 56,
   borderWidth: 1,
   iconStroke: 2,
+  // The bottom tab bar, and the round Scan button that is raised out of it. The icon in that button is larger than the others.
+  tabBarHeight: 56,
+  scanButtonSize: 48,
+  scanButtonRaise: 20,
+  iconXLarge: 28,
 } as const
 
 export const elevation = {
