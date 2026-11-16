@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 1283
-- Test files: 76
+- Total tests passing: 1341
+- Test files: 82
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -549,7 +549,27 @@ Status: units 3.0, 3.1 and 3.2 are done: the scan screen takes the codes that a 
 
 ### Phase 4 — Scanned data as cards
 
-Status: not started.
+Status: unit 4.0 is done: the Data tab shows the scans of this run of the app as cards, in memory. Loading and error states, and opening a card (4.1), need the scans in storage (Phase 5) and the scan record (Q4).
+
+#### 4.0 — The scans as cards — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| scanStore: every scan of this run of the app, newest first, up to 200, with subscribe; one store for the app and createScanStore for a test | src/scan/scanStore.ts | c0f71a8 (feat), 1046405 (test) |
+| useScans: the scans of a store as state of a component (useSyncExternalStore) | src/scan/useScans.ts | c0f71a8 (feat), 1046405 (test) |
+| ScanCard: one scan as a card, the code and the time, read as one thing by a screen reader | src/components/ScanCard/ScanCard.tsx | c0f71a8 (feat), 1046405 (test) |
+| ScanCardList: a title, a note, the cards (a FlatList, newest first) and an empty text | src/components/ScanCardList/ScanCardList.tsx | c0f71a8 (feat), 1046405 (test) |
+| The scan screen puts each scan into the store (a prop store, the store of the app by default); the Data tab shows the list below its development block | src/screens/ScanScreen/ScanScreen.tsx, src/screens/HomeScreen/HomeScreen.tsx | c0f71a8 (feat), 1046405 (test) |
+| Three texts in both languages | src/i18n | c0f71a8 (feat) |
+| A section about the Data tab | src/scan/README.md | c0f71a8 (feat) |
+| Tests | the test file of each unit | 1046405 (test) |
+- What this is: the first part of Phase 4. It does not need the three open parts of Q4 (what one scan record holds, who wins when the server and the device disagree, when it syncs): those decide Phase 5, where the scans are stored. When the scans come from storage, the list gets a source that can load and fail, and the card gets more fields. The card and the list stay.
+- The Data tab is the old home page with the list added below its development block. The signed-in line and the development buttons are still there. The list fills the rest of the screen and scrolls.
+- The store keeps 200 scans, newest first, in memory, and is lost when the app closes. The list says so (a note under its title). The same code scanned twice is two cards. A scan keeps its number, and a number is never used twice, also after the oldest scans were forgotten.
+- The scan screen keeps its own list of the last ten (3.0). The store is a second place for the scans, and Phase 5 makes it the only one.
+- A card shows the code and the time (HH:mm:ss), no date: the list is one run of the app.
+- No loading state, no error state and no opening of a card yet: nothing loads or fails while the scans are in memory, and what a record holds is Q4.
+- Not verified: how the list and the cards look and scroll on the web, on the emulator and on a device, in both colour schemes and both languages, with a few scans and with 200; that the FlatList draws the first cards in the test renderer (it draws the first ten at the start, and the tests use fewer); and that the list scrolls under the signed-in line and the development buttons on a small phone. The old tests of the home page were not edited and were not run against the list here.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 5 — Offline storage and sync
 

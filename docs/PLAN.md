@@ -130,7 +130,12 @@ Hardware scanner, keyboard wedge (Q1 answered). No camera permission is needed.
 
 ### Phase 4 — Scanned data as cards (outline; Q4)
 
-A card component, the list with loading, empty and error states, opening a record. Cards, not a table.
+Cards, not a table.
+
+| Unit | What | Status |
+| --- | --- | --- |
+| 4.0 | The Data tab shows the scans of this run of the app as cards (a card, a list with an empty state, one store that the scan screen puts each scan into). In memory only. | done |
+| 4.1 | Loading and error states, and opening a card. Needs the scans in storage (Phase 5) and the scan record (Q4). | not started |
 
 ### Phase 5 — Offline storage and sync (outline; Q4)
 
