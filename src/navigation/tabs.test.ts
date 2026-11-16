@@ -30,10 +30,9 @@ describe('the tabs', () => {
     expect(idMessages.tabs[label].trim()).not.toBe('')
     expect(enMessages.tabs[label].trim()).not.toBe('')
   })
-  it('has a different text in each language for every tab, as the dictionaries require', () => {
-    for (const tab of TABS) {
-      expect(idMessages.tabs[tab.label]).not.toBe(enMessages.tabs[tab.label])
-    }
+  it('says Data in both languages for the first tab, as decided with the owner', () => {
+    expect(idMessages.tabs.data).toBe('Data')
+    expect(enMessages.tabs.data).toBe('Data')
   })
   it('finds a tab by the name of its route, and nothing for another name', () => {
     expect(tabOf('settings')?.icon).toBe('settings')

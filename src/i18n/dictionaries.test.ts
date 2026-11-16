@@ -29,6 +29,10 @@ function placeholdersOf(message: string): string[] {
 const flatId = flatten(idMessages)
 const flatEn = flatten(enMessages)
 const KEYS = Object.keys(flatId).sort()
+// The texts that are the same in both languages ON PURPOSE: a word that both languages write alike. A text that is the same in both
+// languages is otherwise a text that was not translated, and the test below fails on it. Every entry is a decision of the owner, so the
+// list is short, and the last test of this file keeps it honest. tabs.data: the first tab says Data in both languages (Phase 2.0a).
+const SAME_IN_BOTH_LANGUAGES = ['tabs.data']
 // Every code that the client can report: what the contract lists, and the four that the device raises.
 const CODES = [...ERROR_CODES, ...CLIENT_ERROR_CODES]
 
@@ -60,7 +64,7 @@ describe('dictionaries: both languages say the same things', () => {
     expect(placeholdersOf(enText(key))).toEqual(placeholdersOf(idText(key)))
   })
 
-  it.each(KEYS)(
+  it.each(KEYS.filter((key) => !SAME_IN_BOTH_LANGUAGES.includes(key)))(
     '%s is not the same text in both languages, which would be a text that was not translated',
     (key) => {
       expect(enText(key)).not.toBe(idText(key))
@@ -98,5 +102,15 @@ describe('dictionaries: which dictionary belongs to which language', () => {
   it('maps Indonesian and English to their own dictionaries', () => {
     expect(MESSAGES.id).toBe(idMessages)
     expect(MESSAGES.en).toBe(enMessages)
+  })
+})
+describe('dictionaries: the texts that are the same in both languages on purpose', () => {
+  it('has a list that is short, and that is written down in the test', () => {
+    expect(SAME_IN_BOTH_LANGUAGES.length).toBeGreaterThan(0)
+    expect(new Set(SAME_IN_BOTH_LANGUAGES).size).toBe(SAME_IN_BOTH_LANGUAGES.length)
+  })
+  it.each(SAME_IN_BOTH_LANGUAGES)('%s exists, and is the same text in both languages', (key) => {
+    expect(KEYS).toContain(key)
+    expect(enText(key)).toBe(idText(key))
   })
 })
