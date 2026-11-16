@@ -16,6 +16,7 @@ import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { darkPalette, lightPalette } from '../../theme/tokens'
 import { HomeScreen } from './HomeScreen'
+import type { ApiMode } from '../../config/apiMode/resolveApiMode'
 
 // The name and the user name of the contract success example, which sessionOf reads.
 const DISPLAY_NAME = 'Example Operator'
@@ -25,6 +26,7 @@ type Options = {
   stored?: Session
   presenter?: SignInPresenter
   showDevTools?: boolean
+  apiMode?: ApiMode
   initialLanguage?: Language
   children?: ReactNode
 }
@@ -38,7 +40,7 @@ async function renderHome(options: Options = {}) {
       <I18nProvider initialLanguage={options.initialLanguage}>
         <AuthProvider store={store} deps={world.deps} presenter={options.presenter} now={() => NOW}>
           <ThemeToggle />
-          <HomeScreen showDevTools={options.showDevTools} />
+          <HomeScreen showDevTools={options.showDevTools} apiMode={options.apiMode} />
           {options.children}
         </AuthProvider>
       </I18nProvider>
@@ -144,5 +146,42 @@ describe('HomeScreen: the development buttons', () => {
     await screen.findByTestId('home-user')
     expect(screen.getByText(enMessages.home.devWrite)).toBeTruthy()
     expect(screen.getByText(enMessages.home.devSignOut)).toBeTruthy()
+  })
+})
+describe('HomeScreen: which API it talks to', () => {
+  const line = () => screen.getByTestId('home-api-mode')
+  it('says that the mock is in use, and that no backend is, in Indonesian at first', async () => {
+    await renderHome({ showDevTools: true, apiMode: 'mock' })
+    await screen.findByText(idMessages.home.notSignedIn)
+    expect(line().props.children).toBe(idMessages.home.devApiMock)
+  })
+  it('says that the backend is in use when the mode is live', async () => {
+    await renderHome({ showDevTools: true, apiMode: 'live' })
+    await screen.findByText(idMessages.home.notSignedIn)
+    expect(line().props.children).toBe(idMessages.home.devApiLive)
+  })
+  it('says it in English when the language is English', async () => {
+    await renderHome({ showDevTools: true, apiMode: 'mock', initialLanguage: 'en' })
+    await screen.findByText(enMessages.home.notSignedIn)
+    expect(line().props.children).toBe(enMessages.home.devApiMock)
+  })
+  it('is part of the development block: it is not shown when the block is hidden', async () => {
+    await renderHome({ showDevTools: false, apiMode: 'mock' })
+    await screen.findByText(idMessages.home.notSignedIn)
+    expect(screen.queryByTestId('home-api-mode')).toBeNull()
+  })
+  it('reads the setting when it is not told the mode, and shows one of the two lines', async () => {
+    await renderHome({ showDevTools: true })
+    await screen.findByText(idMessages.home.notSignedIn)
+    expect([idMessages.home.devApiMock, idMessages.home.devApiLive]).toContain(
+      line().props.children,
+    )
+  })
+  it('is written in the secondary text colour, in light and in dark', async () => {
+    await renderHome({ showDevTools: true, apiMode: 'mock' })
+    await screen.findByText(idMessages.home.notSignedIn)
+    expect(styleOf(line()).color).toBe(lightPalette.textSecondary)
+    fireEvent.press(screen.getByText(TOGGLE_THEME))
+    expect(styleOf(line()).color).toBe(darkPalette.textSecondary)
   })
 })

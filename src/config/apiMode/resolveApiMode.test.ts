@@ -1,0 +1,32 @@
+import { resolveApiMode } from './resolveApiMode'
+
+const inDevelopment = (rawMode: string | undefined) =>
+  resolveApiMode({ rawMode, development: true })
+const inRelease = (rawMode: string | undefined) => resolveApiMode({ rawMode, development: false })
+
+describe('resolveApiMode: in development', () => {
+  it.each(['mock', 'MOCK', 'Mock', ' mock ', '\tmock\n'])('is mock for %p', (raw) => {
+    expect(inDevelopment(raw)).toBe('mock')
+  })
+  it.each(['live', 'LIVE', ' live '])('is live for %p', (raw) => {
+    expect(inDevelopment(raw)).toBe('live')
+  })
+  it('is live when nothing is set, so that a build that forgot the setting talks to the real backend', () => {
+    expect(inDevelopment(undefined)).toBe('live')
+  })
+  it.each(['', ' ', 'moc', 'mocks', 'mock2', 'true', '1', 'yes', 'no', 'fake'])(
+    'is live for a value that is not mock: %p',
+    (raw) => {
+      expect(inDevelopment(raw)).toBe('live')
+    },
+  )
+})
+
+describe('resolveApiMode: in a release build', () => {
+  it.each([undefined, 'mock', 'MOCK', ' mock ', 'live', '', 'nonsense'])(
+    'is live whatever the value is: %p',
+    (raw) => {
+      expect(inRelease(raw)).toBe('live')
+    },
+  )
+})
