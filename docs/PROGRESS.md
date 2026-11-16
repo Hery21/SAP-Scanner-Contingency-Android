@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 1000
-- Test files: 59
+- Total tests passing: 1100
+- Test files: 64
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -455,6 +455,28 @@ Status: not started.
 - What the owner asked for: Data in both languages for the first tab. In 2.0 it was Records in English only because the dictionary test rejects a text that is the same in both languages.
 - The rule is unchanged for every other text: it must still differ between the languages. The allow list is short, one entry is one decision of the owner, and the last test of the file fails if an entry is missing or has stopped being the same in both languages.
 - Not verified: the first tab on the emulator in English. The checks by hand of 2.0 are still open.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 2.0b — The API mode — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The rule: mock only in development and only for the value mock; everything else, and every release build, is live. The reader of EXPO_PUBLIC_API_MODE | src/config/apiMode | c3a73ec (feat), 016fa71 (test) |
+| The mock API inside the app: the scenarios (the table of the mock server), the answers built from the contract examples, a fetch that answers sign-in and sign-out and honours the abort of the client | src/api/mock | c3a73ec (feat), 016fa71 (test) |
+| The dependencies for each mode; the providers use them. In live mode it is the very same defaultApiDeps object as before, so defaultDeps.ts and its tests were not touched | src/api/apiDeps.ts, src/components/AppProviders/AppProviders.tsx | c3a73ec (feat), 016fa71 (test) |
+| A line in the development block of the home page that says which API is in use, and its two texts in both languages | src/screens/HomeScreen, src/i18n | c3a73ec (feat), 016fa71 (test) |
+| The development default is mock | .env.development | c3a73ec (feat), 016fa71 (test) |
+| How it works, how to switch, the user names, how to add a scenario, how to go live | src/api/README.md, tools/mock-api/README.md, README.md (when it exists) | c3a73ec (feat), 016fa71 (test) |
+| Tests, and a helper for the tests of the mock | the test file of each unit, src/api/mock/mockTestSupport.ts | 016fa71 (test) |
+- What the owner asked for: the backend is not ready, so a setting in the env says whether the app uses it. Without it the app answers from JSON by itself. Development defaults to mock. The knowledge goes into the README files for the other developer.
+- Why in the app and not a server: nothing has to run on the computer, and a scanner device that cannot reach localhost works too. The mock server of 1.2 stays for real HTTP on the web and the emulator. The three ways are compared in src/api/README.md.
+- Not set means live, so a build that forgot the setting does what the app did before. A release build is always live, whatever the env says, and a test keeps .env, .env.production and .env.example from setting mock.
+- The mock scenarios are a second table, copied from tools/mock-api/scenarios.mjs because that file uses Node modules. A test keeps the user names and the contract examples equal in both, and another answers every scenario, so a changed contract fails in the tests and not in the app. Nothing is checked when the module loads, so a contract that lost an example cannot stop an app that does not use the mock.
+- The mock honours the abort of the client, so the slow scenario makes the client time out after 15 seconds and retry, as against a server that is too slow. A test checks that no timer is left behind.
+- The mock code is still inside a release bundle. It is never used there. Keeping it out needs a conditional require, which the lint rules may forbid, so it was not tried.
+- A consequence: the mock works only in a development build, so an APK built for release always needs a backend. A development build on the scanner still gets its JavaScript from Metro, which the device must reach (over USB: adb reverse tcp:8081 tcp:8081). Not tried on the scanner.
+- Only sign-in and sign-out are mocked, because that is all the contract has. The upload of scans (Phase 5) needs its own replies.
+- .env.example was not changed: the author of this plan had not seen it. The README says to use .env.local for another value on one machine. The README.md at the root is changed only when it exists: a small script added the section and was removed again, and the run said which.
+- Not verified: the app on the web, on the emulator or on the scanner in mock mode (sign in as operator, as locked, as slow); that Expo reads EXPO_PUBLIC_API_MODE from .env.development after npx expo start --clear; and that a release build ignores mock.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 3 — Scanner

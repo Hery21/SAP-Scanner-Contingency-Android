@@ -115,6 +115,7 @@ switch in Settings, Android back-button behaviour, safe areas.
 | --- | --- | --- |
 | 2.0 | The app shell: bottom tabs drawn by our own tab bar (the first tab, Scan raised in the middle as a round button, Settings) with icons drawn from paths; the old home page as the first tab; a Scan placeholder; the Settings screen with the language and theme switches; the Android back button goes to the first tab; the bottom safe area. | done |
 | 2.0a | The first tab says Data in both languages. The dictionary test has a short allow list of texts that are the same in both languages on purpose. | done |
+| 2.0b | The API mode: EXPO_PUBLIC_API_MODE is mock or live. In development it is mock by default, and the app answers sign-in and sign-out by itself from the contract examples, so it runs without a backend. A release build is always live. The README files say how. | done |
 
 ### Phase 3 — Scanner (outline; Q1)
 
