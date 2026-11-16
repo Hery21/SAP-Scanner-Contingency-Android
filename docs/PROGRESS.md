@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-10-31
+Last updated: 2026-11-16
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -13,7 +13,7 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 999
+- Total tests passing: 1000
 - Test files: 59
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
@@ -436,7 +436,7 @@ Status: not started.
 - What Phase 2 asked for, all in this unit: bottom tabs with Scan in the middle and a larger icon, placeholder screens, the theme switch in Settings, the Android back button, safe areas. The Settings screen also has the language switch, which the language switch comment had promised it.
 - Our own tab bar, not the default bar with a custom button. The raised button has to be inside the bounds of the bar for Android to give it touches, and a bar of our own makes that certain: the button is a sibling of the row of tabs, drawn over it, inside the bar. The strip above the row is the colour of the screen, so it looks like part of the page. The bar does not use the descriptors of the navigator: the text and the icon of a tab come from navigation/tabs.ts and the dictionary.
 - The bottom inset comes from useSafeAreaInsets. The documentation of the tab navigator lists only state, descriptors and navigation for a custom bar, so the inset is not assumed to be passed in.
-- The first tab says Data in Indonesian and Records in English, because the dictionary test rejects a text that is the same in both languages, and Data is. To have Data in both, add it to the allow list of that test.
+- The first tab said Data in Indonesian and Records in English, because the dictionary test rejects a text that is the same in both languages. Changed in 2.0a: it says Data in both, and the dictionary test has an allow list for it.
 - The Android back button goes to the first tab, and from there leaves the app (backBehavior firstRoute, the default, set on purpose and tested). The sign-in modal is unchanged: the back button closes it, and 1.9b cancels the waiting write.
 - The home page is the first tab as it was, with its two development buttons. The cards of Phase 4 replace it. The Settings screen has no account or sign-out row: not asked for.
 - The tests use a fake navigator and a fake safe area. They prove what the bar and the navigators are given and what a press does, not how the bar looks.
@@ -444,6 +444,17 @@ Status: not started.
 - Not verified: iOS (the bar and the inset). tsc is the first check that the props of the tab bar fit what the navigator passes: if it says they do not, the fix is in the shape of TabBarProps.
 - The first run of this plan stopped at the type check on one line of an earlier unit: leaveSignIn.ts (1.9a) passed the plain path '/' to router.replace, which compiled only while the route types that Expo generates listed '/'. Those types are an untracked file that the development server writes, and they were out of step with src/app (no '/', and a test file listed as a route). Why is not proven; a development server running while the plan moved the home page is the likely cause. The path is now cast to Href, as the presenter does, so the code compiles whatever the generated types list. Stop npx expo start while a plan runs, and start it again afterwards with --clear.
 - The second and third runs of this plan stopped at lint, on four errors in two of the tests that it writes (AppStack.test.tsx and AppTabs.test.tsx): an import() type annotation (typeof import('react')) and an unnamed component (Stack.Screen = () => null) in the fake navigator. The fake now reads the children of the navigator with a plain concat, which needs no React, and the fake screen is a named function. What the two tests check did not change. ESLint was not run where the plan was written, so the runner's own check found these.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 2.0a — Data in both languages — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The first tab says Data in English, as in Indonesian | src/i18n/locales/en.ts | e4abd1a (feat) |
+| The allow list of texts that are the same in both languages on purpose (tabs.data), and a test that keeps it honest: every entry exists and is really the same text in both languages | src/i18n/dictionaries.test.ts | 95f434a (test) |
+| The test that every tab differs between the languages is replaced by a test that the first tab says Data in both | src/navigation/tabs.test.ts | 95f434a (test) |
+- What the owner asked for: Data in both languages for the first tab. In 2.0 it was Records in English only because the dictionary test rejects a text that is the same in both languages.
+- The rule is unchanged for every other text: it must still differ between the languages. The allow list is short, one entry is one decision of the owner, and the last test of the file fails if an entry is missing or has stopped being the same in both languages.
+- Not verified: the first tab on the emulator in English. The checks by hand of 2.0 are still open.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 3 — Scanner
