@@ -16,7 +16,12 @@ export const enMessages: Messages = {
     settings: 'Settings',
   },
   scan: {
-    placeholder: 'The scanner comes in a later phase.',
+    inputLabel: 'Scanned code',
+    ready: 'Ready to scan. Press the scan button on the device.',
+    notReady: 'Not ready. Tap here to scan.',
+    lastScan: 'Last scan',
+    nothingYet: 'Nothing scanned yet.',
+    recent: 'Earlier scans',
   },
   home: {
     signedInAs: 'Signed in as {name}',

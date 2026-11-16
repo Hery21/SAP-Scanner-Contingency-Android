@@ -16,7 +16,12 @@ export const idMessages: Messages = {
     settings: 'Pengaturan',
   },
   scan: {
-    placeholder: 'Pemindai hadir di tahap berikutnya.',
+    inputLabel: 'Kode hasil pindai',
+    ready: 'Siap memindai. Tekan tombol pindai pada perangkat.',
+    notReady: 'Belum siap. Ketuk di sini untuk memindai.',
+    lastScan: 'Pindaian terakhir',
+    nothingYet: 'Belum ada yang dipindai.',
+    recent: 'Pindaian sebelumnya',
   },
   home: {
     signedInAs: 'Masuk sebagai {name}',

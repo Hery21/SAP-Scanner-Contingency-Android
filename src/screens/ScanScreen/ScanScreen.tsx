@@ -1,34 +1,119 @@
-import { Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
+import { ScanInput } from '../../components/ScanInput/ScanInput'
 import { useI18n } from '../../i18n/useI18n'
+import { formatScanTime } from '../../scan/recentScans'
+import { useFocusWhenScreenFocused } from '../../scan/useFocusWhenScreenFocused'
+import { useRecentScans } from '../../scan/useRecentScans'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-// The scan tab, a placeholder until the scanner phase (Phase 3).
-export function ScanScreen() {
+export type ScanScreenProps = {
+  // What time it is. A test gives its own.
+  now?: () => number
+}
+
+// The scan tab. A hardware scanner types each code into the field and presses Enter (src/scan/README.md). The screen shows the last scan and
+// the earlier ones. The scans are only in memory: storing them is Phase 5, and what to do about a duplicate is open question Q4.
+export function ScanScreen({ now = Date.now }: ScanScreenProps) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
+  const inputRef = useFocusWhenScreenFocused()
+  const { scans, add } = useRecentScans(now)
+  const last = scans[0]
+  const earlier = scans.slice(1)
+  const card = {
+    padding: theme.spacing.lg,
+    gap: theme.spacing.md,
+    borderRadius: theme.radius.large,
+    borderWidth: theme.layout.borderWidth,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+  }
+  const heading = {
+    color: theme.colors.textSecondary,
+    fontFamily: theme.typography.family.medium,
+    fontSize: theme.typography.size.bodySmall,
+    lineHeight: theme.typography.lineHeight.bodySmall,
+  }
+  const time = {
+    color: theme.colors.textSecondary,
+    fontFamily: theme.typography.family.regular,
+    fontSize: theme.typography.size.bodySmall,
+    lineHeight: theme.typography.lineHeight.bodySmall,
+  }
   return (
-    <View
-      testID="scan-screen"
-      style={{
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: theme.layout.screenPadding,
-        backgroundColor: theme.colors.background,
-      }}
-    >
-      <Text
-        testID="scan-placeholder"
-        style={{
-          color: theme.colors.textSecondary,
-          fontFamily: theme.typography.family.regular,
-          fontSize: theme.typography.size.body,
-          lineHeight: theme.typography.lineHeight.body,
-          textAlign: 'center',
+    <View testID="scan-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <ScrollView
+        keyboardShouldPersistTaps="always"
+        contentContainerStyle={{
+          padding: theme.layout.screenPadding,
+          gap: theme.layout.sectionGap,
         }}
       >
-        {messages.scan.placeholder}
-      </Text>
+        <ScanInput onScan={add} inputRef={inputRef} />
+        {last === undefined ? (
+          <Text
+            testID="scan-empty"
+            style={{
+              color: theme.colors.textSecondary,
+              fontFamily: theme.typography.family.regular,
+              fontSize: theme.typography.size.body,
+              lineHeight: theme.typography.lineHeight.body,
+              textAlign: 'center',
+            }}
+          >
+            {messages.scan.nothingYet}
+          </Text>
+        ) : (
+          <View testID="scan-last-card" style={card}>
+            <Text style={heading}>{messages.scan.lastScan}</Text>
+            <Text
+              testID="scan-last-code"
+              accessibilityLiveRegion="polite"
+              style={{
+                color: theme.colors.text,
+                fontFamily: theme.typography.family.bold,
+                fontSize: theme.typography.size.heading,
+                lineHeight: theme.typography.lineHeight.heading,
+              }}
+            >
+              {last.code}
+            </Text>
+            <Text testID="scan-last-time" style={time}>
+              {formatScanTime(last.scannedAt)}
+            </Text>
+          </View>
+        )}
+        {earlier.length === 0 ? null : (
+          <View testID="scan-recent" style={card}>
+            <Text style={heading}>{messages.scan.recent}</Text>
+            {earlier.map((entry) => (
+              <View
+                key={entry.id}
+                testID={'scan-recent-row-' + entry.id}
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: theme.spacing.md,
+                }}
+              >
+                <Text
+                  style={{
+                    flex: 1,
+                    color: theme.colors.text,
+                    fontFamily: theme.typography.family.medium,
+                    fontSize: theme.typography.size.body,
+                    lineHeight: theme.typography.lineHeight.body,
+                  }}
+                >
+                  {entry.code}
+                </Text>
+                <Text style={time}>{formatScanTime(entry.scannedAt)}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </ScrollView>
     </View>
   )
 }

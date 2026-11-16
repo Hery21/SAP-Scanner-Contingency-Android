@@ -22,8 +22,15 @@ export type Messages = {
     settings: string
   }
   scan: {
-    // The scan screen is a placeholder until the scanner phase.
-    placeholder: string
+    // The scan screen: the field that the hardware scanner types into, and the scans that came in.
+    // The name of the scan field for a screen reader.
+    inputLabel: string
+    // The line under the field: the field has the focus, so a scan will be taken, or it has not, so a press on the field is needed.
+    ready: string
+    notReady: string
+    lastScan: string
+    nothingYet: string
+    recent: string
   }
   home: {
     // Placeholder name. The home page is empty for now: it says who is signed in.
