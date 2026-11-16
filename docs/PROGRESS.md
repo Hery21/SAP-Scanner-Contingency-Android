@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 1229
-- Test files: 72
+- Total tests passing: 1283
+- Test files: 76
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -481,7 +481,7 @@ Status: not started.
 
 ### Phase 3 — Scanner
 
-Status: units 3.0 and 3.1 are done: the scan screen takes the codes that a hardware scanner types, shows them, and vibrates for each scan; expo-camera is gone. Duplicate handling (3.2) waits for Q4. Open: the native rebuild with a look at the manifest (3.1), and the checks on the real scanner.
+Status: units 3.0, 3.1 and 3.2 are done: the scan screen takes the codes that a hardware scanner types, shows them, vibrates for each scan, and warns with a pop-up when a code was scanned before (the scan is taken all the same). expo-camera is gone. Open: the rest of Q4 (3.3), the native rebuild with a look at the manifest (3.1), and the checks on the real scanner.
 
 #### 3.0 — The scan input — done
 | Unit | Location | Commits |
@@ -524,6 +524,27 @@ Status: units 3.0 and 3.1 are done: the scan screen takes the codes that a hardw
 - The edits of app.json are two small text edits and not a rewrite, so the rest of the file is as it was.
 - The plan does not rebuild the native app. Stop npx expo start, then from the short path as in Phase 0.5: npx expo prebuild --platform android --clean --no-install, then cd android and .\gradlew.bat :app:assembleDebug --no-daemon --stacktrace (Gradle takes the folder you are in as the project: from the project root it says that the directory does not contain a Gradle build). Then look at the manifest, which prebuild makes: Select-String -Path android\app\src\main\AndroidManifest.xml -Pattern "uses-permission". A manifest that was made BEFORE this plan ran still has CAMERA and RECORD_AUDIO, and proves nothing about it: run prebuild again after the plan. It must have INTERNET and VIBRATE, and neither CAMERA nor RECORD_AUDIO. If INTERNET is missing, a release build cannot reach the backend, and the explicit permissions list is the cause.
 - Not verified: the rebuild and the manifest (above); that the device vibrates when a scan is taken, on the real scanner (the device is not here; some rugged devices have no vibrator, and then nothing happens, by design); and that expo-doctor has no complaint about the removal.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 3.2 — Duplicate scan warning — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| rememberScan: the time of the earlier scan of a code, or null when it is new; codes compared exactly; the history is changed | src/scan/scanHistory.ts | 7150a8f (feat), 53ecf01 (test) |
+| useScanHistory: the history of one screen in a ref, and a remember function that does not change | src/scan/useScanHistory.ts | 7150a8f (feat), 53ecf01 (test) |
+| DuplicateScanDialog: a Modal with a card (warning mark, title, the code, the time of the earlier scan, one button); closes with the button or the back button, not with a press next to it | src/components/DuplicateScanDialog/DuplicateScanDialog.tsx | 7150a8f (feat), 53ecf01 (test) |
+| The scan screen asks the history, adds the scan, gives the pulse, then opens the pop-up for a repeat; closing the pop-up focuses the field again | src/screens/ScanScreen/ScanScreen.tsx | 7150a8f (feat), 53ecf01 (test) |
+| Three texts in both languages | src/i18n | 7150a8f (feat) |
+| The README of the scan folder: a section on duplicates, and the row in what is not done | src/scan/README.md | 7150a8f (feat) |
+| Tests | the test file of each unit | 53ecf01 (test) |
+- What the owner decided, as the answer to part of Q4: the same barcode can be scanned twice, and a pop-up warns about it. A repeat is not refused: it is added to the list and it vibrates like any scan, and then the pop-up says that the code was scanned before and when.
+- What counts as a repeat: the same code, compared exactly, scanned earlier in this run of the app, also when it has left the list of the last ten. ab and AB are two codes, 007 and 7 are two codes. The memory is lost when the app closes. What a duplicate is across days or across users needs stored scans and the server (Phase 5). The history has no limit: a run holds the codes of one shift.
+- The time in the pop-up is the time of the most recent earlier scan of that code.
+- The pop-up stays open until its button or the back button of Android is pressed. A press next to it does not close it, so a stray press cannot dismiss a warning, and a scan that comes in meanwhile does not close it. If another repeat comes in while it is open, it shows that code. It has no animation, and the Modal of React Native draws it, so it covers the tab bar.
+- The Modal is passed visible explicitly: the Modal of the test renderer draws its content only then.
+- The history is kept in a ref made inside the hook and not taken as a parameter, for the reason that 3.0 found with the React Compiler lint (a ref that comes in as a parameter looks like an ordinary object to the compiler).
+- Q4 is partly answered. Still open, and now unit 3.3: what one scan record holds, who wins when the server and the device disagree, and when it syncs.
+- Not verified: that the pop-up looks right and covers the screen on the emulator and on the scanner, in both colour schemes and both languages; that closing it gives the field its focus back (no test: the field of the test renderer cannot be asked whether it was focused); and what the scanner does while the pop-up is open. The scan field has no focus then, so a code that the scanner types goes nowhere, and what the Enter key of the scanner does to the pop-up is not known. Check on the device: scan a code twice, and then scan a third code with the pop-up open.
+- Not verified in the code: the Indonesian texts have not been read by a native speaker, and the old test of 3.0 that scans the same code twice (its name still says that duplicates are not decided) was not run against the pop-up here. If it fails because the pop-up hides the screen, its lookups need includeHiddenElements.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 4 — Scanned data as cards

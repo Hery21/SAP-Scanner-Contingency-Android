@@ -41,7 +41,7 @@ Decision: keep Expo Router. This app needs a login gate and bottom tabs from the
 | Q1 | Answered: a dedicated hardware scanner on a recent Android. It types each code into the focused field and ends it with Enter (the keyboard wedge), and the app reads it from a text field (unit 3.0). The camera and Android intents are not used. The exact device models are still open: the settings are checked on the device when it arrives. | - |
 | Q2 | Answered in 1.0: the API is contract-first (api/openapi.yaml). Sign-in is a bearer token and is needed only to write; reading and scanning need no session. The remaining backend decisions are in api/README.md, Open items. | - |
 | Q3 | Answered in 0.4: display name HANA Contigency, slug css-hana_contigency-mobile, URL scheme hana-contigency, Android package com.rapp.hana_contigency. The iOS bundle id is deferred. | - |
-| Q4  | What is one scan record (fields), can the same barcode be scanned twice, who wins when the server and the device disagree, when does it sync (on scan, on a timer, on a button)?                                                | Phases 4 and 5.                                                                       |
+| Q4 | Partly answered: the same barcode can be scanned twice, with a pop-up warning (unit 3.2). Still open: what one scan record holds (its fields), who wins when the server and the device disagree, and when it syncs (a Sync button was mentioned earlier). | Phases 4 and 5. |
 | Q5 | Answered: English and Indonesian, starting in Indonesian (unit 1.7). | - |
 
 ### Phase 0 — Foundations
@@ -125,7 +125,8 @@ Hardware scanner, keyboard wedge (Q1 answered). No camera permission is needed.
 | --- | --- | --- |
 | 3.0 | The scan screen takes the codes that the scanner types (a focused field, the soft keyboard hidden, Enter ends a code), cleans them, and shows the last scan and the earlier ones. The scans are in memory only. | done |
 | 3.1 | A short vibration when a scan is taken (the permission to vibrate is in app.json), and expo-camera removed: the package, its plugin and its permission text. Needs a native rebuild. | done |
-| 3.2 | Duplicate handling, and what one scan record is. Waits for Q4. | not started |
+| 3.2 | The same barcode can be scanned twice. The scan is taken, and a pop-up warns that the code was scanned before, with the time of the earlier scan. Only the codes of this run of the app are remembered. | done |
+| 3.3 | What one scan record holds, who wins when the server and the device disagree, and what a duplicate is once scans are stored. Waits for the rest of Q4. | not started |
 
 ### Phase 4 — Scanned data as cards (outline; Q4)
 
