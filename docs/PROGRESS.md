@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 1100
-- Test files: 64
+- Total tests passing: 1202
+- Test files: 69
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -482,6 +482,29 @@ Status: not started.
 ### Phase 3 — Scanner
 
 Status: not started. Blocked on the scanner question in docs/PLAN.md, "Open questions".
+
+#### 3.0 — The scan input — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| cleanScan: removes the white space and control characters at the two ends of a code, and nothing inside it | src/scan/scanCode.ts | a3eb1c0 (feat), cbb952e (test) |
+| The list of the last ten scans, newest first, the time of a scan, and the hook that holds them | src/scan/recentScans.ts, src/scan/useRecentScans.ts | a3eb1c0 (feat), cbb952e (test) |
+| useFocusWhenScreenFocused: makes the reference of the field and focuses it each time the tab is opened | src/scan/useFocusWhenScreenFocused.ts | a3eb1c0 (feat), cbb952e (test) |
+| ScanInput: the field that the scanner types into, with the soft keyboard hidden, the focus kept after Enter, and a line that says whether it is ready | src/components/ScanInput/ScanInput.tsx | a3eb1c0 (feat), cbb952e (test) |
+| ScanScreen: the field, the last scan, the earlier scans; the placeholder of 2.0 is gone | src/screens/ScanScreen/ScanScreen.tsx | a3eb1c0 (feat), cbb952e (test) |
+| Six texts in both languages replace the placeholder text | src/i18n | a3eb1c0 (feat) |
+| How the scanner has to be set, how the app takes a scan, what is not done, how to try it | src/scan/README.md | a3eb1c0 (feat) |
+| Tests | the test file of each unit | cbb952e (test) |
+- What the owner decided: a dedicated hardware scanner on a recent Android, no camera. The device is not there yet. The keyboard wedge was recommended and not objected to: the scanner types the code into the focused field and presses Enter. The app needs no native code and no permission, and it can be tried with the keyboard of a computer on the web and on the emulator.
+- Why the wedge and not an Android intent: an intent needs a native receiver and a development build, and its action names depend on the vendor. If the device handles the wedge badly, intent can replace the field behind cleanScan and the list, which do not change.
+- The soft keyboard is hidden on the scan field, so a person cannot type a code by hand on the phone. The scanner is the way in; the keyboard of a computer works on the web and the emulator. If hand entry is wanted, add a switch.
+- What is inside a code is never touched, only its two ends. A GS1 barcode holds a control character (the group separator) on purpose.
+- The same code scanned twice is two scans. What to do about a duplicate is Q4. The ten last scans are in memory and are lost when the app closes: storing a scan is Phase 5.
+- No vibration or sound yet. The scanner beeps by itself. Vibration needs android.permission.VIBRATE in the manifest, and a missing permission is an exception from the native side. app.json was not seen by this plan, so vibration and the removal of expo-camera are the next unit (3.1), which needs app.json and a native rebuild.
+- The field is focused when the screen comes into focus, not after a delay. If it is not focused when the tab opens on the device, a short delay in useFocusWhenScreenFocused.ts is the fix.
+- Not verified: everything on a real scanner (the device is not here). On the web and on the emulator, by hand: (1) open the Scan tab, the dot is green and the line says ready; (2) type a code and press Enter: it shows as the last scan with the time; (3) type a second code: the first moves to the earlier scans; (4) open another tab and come back: the field is focused again; (5) press next to the field after the focus is lost: the focus comes back; (6) both colour schemes and both languages. On the scanner: (7) the scanner is set to the keyboard wedge with an Enter after each code, as in src/scan/README.md; (8) scan a barcode and the code is right, without a prefix or a suffix; (9) scan fast, several codes in a row, and none is lost or joined; (10) no soft keyboard appears; (11) a scan of a long code and of a code with a space or a dash.
+- Not verified in the code: that submitBehavior submit (RN 0.73 and later) and showSoftInputOnFocus behave on the scanner as on the emulator. If typecheck rejects submitBehavior, the replacement is blurOnSubmit false.
+- The hook that focuses the field makes the reference itself (useRef) and returns it, and does not take one as a parameter. The first run of this plan stopped at lint (react-hooks/preserve-manual-memoization, a rule of the React Compiler): a reference that comes in as a parameter looks like an ordinary object to the compiler, so it inferred field.current as the dependency of the useCallback while the list said [field]. A value that the hook makes with useRef is a known reference, and the empty list is complete. The tests of that run had passed, 678 of them. The compiler lint itself was not run where the plan was written.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 4 — Scanned data as cards
 

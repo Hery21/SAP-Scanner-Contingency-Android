@@ -38,7 +38,7 @@ Decision: keep Expo Router. This app needs a login gate and bottom tabs from the
 
 | #   | Question                                                                                                                                                                                                                        | Blocks                                                                                |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Q1  | Scanning: a dedicated hardware scanner (Zebra, Honeywell... which reads barcodes through a keyboard "wedge" or an Android intent) or the phone camera? Which device models and Android/iOS versions?                            | Phase 3. Decides whether expo-camera stays and whether a development build is needed. |
+| Q1 | Answered: a dedicated hardware scanner on a recent Android. It types each code into the focused field and ends it with Enter (the keyboard wedge), and the app reads it from a text field (unit 3.0). The camera and Android intents are not used. The exact device models are still open: the settings are checked on the device when it arrives. | - |
 | Q2 | Answered in 1.0: the API is contract-first (api/openapi.yaml). Sign-in is a bearer token and is needed only to write; reading and scanning need no session. The remaining backend decisions are in api/README.md, Open items. | - |
 | Q3 | Answered in 0.4: display name HANA Contigency, slug css-hana_contigency-mobile, URL scheme hana-contigency, Android package com.rapp.hana_contigency. The iOS bundle id is deferred. | - |
 | Q4  | What is one scan record (fields), can the same barcode be scanned twice, who wins when the server and the device disagree, when does it sync (on scan, on a timer, on a button)?                                                | Phases 4 and 5.                                                                       |
@@ -119,8 +119,13 @@ switch in Settings, Android back-button behaviour, safe areas.
 
 ### Phase 3 — Scanner (outline; Q1)
 
-Permission handling, the scan screen, a scan result, duplicate handling (Q4), feedback (vibration, sound). Camera or
-hardware-wedge, as Q1 decides.
+Hardware scanner, keyboard wedge (Q1 answered). No camera permission is needed.
+
+| Unit | What | Status |
+| --- | --- | --- |
+| 3.0 | The scan screen takes the codes that the scanner types (a focused field, the soft keyboard hidden, Enter ends a code), cleans them, and shows the last scan and the earlier ones. The scans are in memory only. | done |
+| 3.1 | Feedback (vibration, with the manifest permission checked) and the removal of expo-camera, which needs app.json and a native rebuild. | not started |
+| 3.2 | Duplicate handling, and what one scan record is. Waits for Q4. | not started |
 
 ### Phase 4 — Scanned data as cards (outline; Q4)
 
