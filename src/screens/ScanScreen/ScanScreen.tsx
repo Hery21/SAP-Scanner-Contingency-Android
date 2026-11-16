@@ -9,17 +9,24 @@ import { scanFeedback } from '../../scan/scanFeedback'
 import { DuplicateScanDialog } from '../../components/DuplicateScanDialog/DuplicateScanDialog'
 import { useScanHistory } from '../../scan/useScanHistory'
 import { useState } from 'react'
+import { scanStore } from '../../scan/scanStore'
 
 export type ScanScreenProps = {
   // What time it is. A test gives its own.
   now?: () => number
   // What the device does when a scan is taken. The short vibration is the default. A test gives its own.
   feedback?: () => void
+  // Where every scan is kept, for the Data tab. The store of the app is the default. A test gives its own.
+  store?: typeof scanStore
 }
 
 // The scan tab. A hardware scanner types each code into the field and presses Enter (src/scan/README.md). The screen shows the last scan and
 // the earlier ones. The scans are only in memory: storing them is Phase 5, and what to do about a duplicate is open question Q4.
-export function ScanScreen({ now = Date.now, feedback = scanFeedback }: ScanScreenProps) {
+export function ScanScreen({
+  now = Date.now,
+  feedback = scanFeedback,
+  store = scanStore,
+}: ScanScreenProps) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const inputRef = useFocusWhenScreenFocused()
@@ -38,6 +45,7 @@ export function ScanScreen({ now = Date.now, feedback = scanFeedback }: ScanScre
     // A code that was scanned before in this run of the app is taken like any other, and a warning says so (unit 3.2).
     const earlierAt = remember(code, now())
     add(code)
+    store.add(code, now())
     feedback()
     if (earlierAt !== null) setDuplicate({ code, earlierAt })
   }

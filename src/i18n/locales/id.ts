@@ -26,6 +26,11 @@ export const idMessages: Messages = {
     duplicateBody: 'Kode ini sudah dipindai pada {time}. Pindaian ini tetap ditambahkan.',
     duplicateDismiss: 'Mengerti',
   },
+  data: {
+    scansTitle: 'Pindaian di sesi ini',
+    scansEmpty: 'Belum ada pindaian. Pindai barcode dan hasilnya muncul di sini.',
+    scansNote: 'Daftar ini hilang saat aplikasi ditutup.',
+  },
   home: {
     signedInAs: 'Masuk sebagai {name}',
     notSignedIn: 'Belum masuk',

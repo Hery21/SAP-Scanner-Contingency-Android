@@ -36,6 +36,13 @@ export type Messages = {
     duplicateBody: string
     duplicateDismiss: string
   }
+  data: {
+    // The Data tab: the scans of this run of the app, as cards.
+    scansTitle: string
+    scansEmpty: string
+    // Says that the list is lost when the app closes, until the scans are stored (Phase 5).
+    scansNote: string
+  }
   home: {
     // Placeholder name. The home page is empty for now: it says who is signed in.
     signedInAs: string

@@ -55,6 +55,16 @@ that the scan was added as well, and has one button (**Mengerti** or **Got it**)
 - The scan field has no focus while the pop-up is open, so a code that the scanner types then goes nowhere. Close the pop-up first.
 - The code is in `src/scan/scanHistory.ts` (the rule), `useScanHistory.ts` (the memory of the screen) and
   `src/components/DuplicateScanDialog` (the pop-up).
+## The Data tab
+
+The first tab shows the scans as **cards**, newest first: the code and the time of each. Every scan that is taken goes into one store for the app
+(`src/scan/scanStore.ts`), and the list follows it. The same code scanned twice is two cards.
+
+- The store keeps the last 200 scans, **in memory**. They are lost when the app closes, and the list says so. Storing them on the device is Phase 5.
+- The scan tab still shows its own last ten. The store is a second place for the scans, and Phase 5 makes it the only one.
+- There is no loading state and no error state yet, because the scans are in memory: nothing loads and nothing fails. They come with storage.
+- A card cannot be opened yet. What a scan record holds is open question Q4, so there is nothing more to show.
+- The list is `src/components/ScanCardList` and the card `src/components/ScanCard`.
 ## Feedback
 
 - Each scan that is taken gives **one short vibration** (60 ms, `SCAN_PULSE_MS` in `scanFeedback.ts`). The scanner beeps by itself, so the

@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { readApiMode } from '../../config/apiMode/apiMode'
 import type { ApiMode } from '../../config/apiMode/resolveApiMode'
+import { ScanCardList } from '../../components/ScanCardList/ScanCardList'
 
 export type HomeScreenProps = {
   // The two buttons below exist in development only. They go when the real screens come.
@@ -85,6 +86,7 @@ export function HomeScreen({ showDevTools = __DEV__, apiMode = readApiMode() }: 
           ) : null}
         </View>
       ) : null}
+      <ScanCardList />
     </View>
   )
 }

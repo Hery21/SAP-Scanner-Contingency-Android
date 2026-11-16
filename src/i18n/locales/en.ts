@@ -26,6 +26,11 @@ export const enMessages: Messages = {
     duplicateBody: 'This code was already scanned at {time}. This scan was added as well.',
     duplicateDismiss: 'Got it',
   },
+  data: {
+    scansTitle: 'Scans in this session',
+    scansEmpty: 'No scans yet. Scan a barcode and it appears here.',
+    scansNote: 'This list is lost when the app closes.',
+  },
   home: {
     signedInAs: 'Signed in as {name}',
     notSignedIn: 'Not signed in',
