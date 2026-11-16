@@ -41,20 +41,61 @@ What the vendors write about it:
   code is never touched, because a code can hold a control character on purpose (the group separator of a GS1 barcode).
 - The screen shows the last scan and the ones before it, ten in all, newest first.
 
+## Feedback
+
+- Each scan that is taken gives **one short vibration** (60 ms, `SCAN_PULSE_MS` in `scanFeedback.ts`). The scanner beeps by itself, so the
+  vibration is for a place where a beep is not heard. An Enter with nothing before it is not a scan, and gives nothing.
+- A device that cannot vibrate is ignored. The vibration can never stop a scan.
+- It needs the permission `android.permission.VIBRATE`, which is listed in `app.json` under `android.permissions`. React Native says that
+  Android apps should request it in the manifest (https://reactnative.dev/docs/vibration). **Without it Android throws on the native side, which
+  JavaScript cannot catch, and the app closes** on the first scan. `src/config/nativeConfig/nativeConfig.test.ts` keeps the permission and the
+  vibration together.
+- There is no switch to turn the vibration off yet.
+
+## The camera
+
+The camera is not used, and `expo-camera` was removed in unit 3.1. Its plugin was what asked Android for the camera and the microphone
+(Expo's permissions guide names it as the source of the audio recording permission), so the app asks for neither now.
+
+## After a change to app.json or to a native package
+
+The native project is generated from `app.json`, and a change to it only reaches a device after a rebuild. Stop `npx expo start` first, and
+build from the short path as in Phase 0.5:
+
+```
+npx expo prebuild --platform android --clean --no-install
+cd android
+.\gradlew.bat :app:assembleDebug --no-daemon --stacktrace
+cd ..
+```
+
+Gradle takes the folder that you are in as the project, so it has to be run **from inside `android`**. Run from the project root it stops with
+"Directory ... does not contain a Gradle build".
+
+Then look at the permissions of the manifest that was generated (the manifest is made by `prebuild`, so this can be done before the build):
+
+```
+Select-String -Path android\app\src\main\AndroidManifest.xml -Pattern "uses-permission" | ForEach-Object { $_.Line.Trim() }
+```
+
+It must have `INTERNET` and `VIBRATE`, and it must have neither `CAMERA` nor `RECORD_AUDIO`. If `INTERNET` is missing, the app cannot reach
+the backend in a release build: Expo's guide does not say for SDK 57 whether listing `android.permissions` keeps the default ones, so look.
+
 ## What is not done
 
 | Not done | Why | Where it is decided |
 | --- | --- | --- |
 | The same code scanned twice is two scans | Whether that is allowed, and what to do about it, is not decided | Open question Q4 in docs/PLAN.md |
 | The scans are only in memory | A scan has to be stored on the device before anything is sent | Phase 5 |
-| No vibration or sound | The scanner beeps by itself. Vibration needs the VIBRATE permission in the manifest | A later unit, with app.json |
-| The camera is not used | The scanner is hardware. expo-camera is still installed | A later unit removes it |
+| No sound of its own, and no pulse for a rejected scan | The scanner beeps by itself | When someone asks |
+| No switch for the vibration | Not asked for | Settings could get one |
 | Intent output | The wedge needs no native code | If a device handles the wedge badly |
 
 ## Trying it on a device
 
 1. Open the scan tab. The line under the field says it is ready, and the dot is green.
-2. Scan a barcode. The code appears as the last scan, with the time.
+2. Scan a barcode. The code appears as the last scan, with the time, and the device gives a short pulse.
 3. If nothing happens, check in this order: the scanner is set to the keyboard wedge with an Enter after each code; the dot is green (tap the
    field if not); the scan tab is the one that is open.
 4. If the code appears but is wrong, look for a prefix or a suffix in the scanner settings.
+5. If the code appears but there is no pulse, the device may have no vibrator, or the build is older than unit 3.1: rebuild as above.

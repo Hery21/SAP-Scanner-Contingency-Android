@@ -5,19 +5,28 @@ import { formatScanTime } from '../../scan/recentScans'
 import { useFocusWhenScreenFocused } from '../../scan/useFocusWhenScreenFocused'
 import { useRecentScans } from '../../scan/useRecentScans'
 import { useAppTheme } from '../../theme/useAppTheme'
+import { scanFeedback } from '../../scan/scanFeedback'
 
 export type ScanScreenProps = {
   // What time it is. A test gives its own.
   now?: () => number
+  // What the device does when a scan is taken. The short vibration is the default. A test gives its own.
+  feedback?: () => void
 }
 
 // The scan tab. A hardware scanner types each code into the field and presses Enter (src/scan/README.md). The screen shows the last scan and
 // the earlier ones. The scans are only in memory: storing them is Phase 5, and what to do about a duplicate is open question Q4.
-export function ScanScreen({ now = Date.now }: ScanScreenProps) {
+export function ScanScreen({ now = Date.now, feedback = scanFeedback }: ScanScreenProps) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const inputRef = useFocusWhenScreenFocused()
   const { scans, add } = useRecentScans(now)
+  // A scan that the field reports is added to the list, and then the device gives its pulse. The field reports nothing for an Enter with
+  // nothing before it, so that gives no pulse. The pulse cannot throw (scanFeedback), so it cannot stop a scan.
+  function takeScan(code: string) {
+    add(code)
+    feedback()
+  }
   const last = scans[0]
   const earlier = scans.slice(1)
   const card = {
@@ -49,7 +58,7 @@ export function ScanScreen({ now = Date.now }: ScanScreenProps) {
           gap: theme.layout.sectionGap,
         }}
       >
-        <ScanInput onScan={add} inputRef={inputRef} />
+        <ScanInput onScan={takeScan} inputRef={inputRef} />
         {last === undefined ? (
           <Text
             testID="scan-empty"
