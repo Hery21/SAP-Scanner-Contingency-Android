@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 1202
-- Test files: 69
+- Total tests passing: 1229
+- Test files: 72
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -481,7 +481,7 @@ Status: not started.
 
 ### Phase 3 — Scanner
 
-Status: not started. Blocked on the scanner question in docs/PLAN.md, "Open questions".
+Status: units 3.0 and 3.1 are done: the scan screen takes the codes that a hardware scanner types, shows them, and vibrates for each scan; expo-camera is gone. Duplicate handling (3.2) waits for Q4. Open: the native rebuild with a look at the manifest (3.1), and the checks on the real scanner.
 
 #### 3.0 — The scan input — done
 | Unit | Location | Commits |
@@ -504,6 +504,26 @@ Status: not started. Blocked on the scanner question in docs/PLAN.md, "Open ques
 - Not verified: everything on a real scanner (the device is not here). On the web and on the emulator, by hand: (1) open the Scan tab, the dot is green and the line says ready; (2) type a code and press Enter: it shows as the last scan with the time; (3) type a second code: the first moves to the earlier scans; (4) open another tab and come back: the field is focused again; (5) press next to the field after the focus is lost: the focus comes back; (6) both colour schemes and both languages. On the scanner: (7) the scanner is set to the keyboard wedge with an Enter after each code, as in src/scan/README.md; (8) scan a barcode and the code is right, without a prefix or a suffix; (9) scan fast, several codes in a row, and none is lost or joined; (10) no soft keyboard appears; (11) a scan of a long code and of a code with a space or a dash.
 - Not verified in the code: that submitBehavior submit (RN 0.73 and later) and showSoftInputOnFocus behave on the scanner as on the emulator. If typecheck rejects submitBehavior, the replacement is blurOnSubmit false.
 - The hook that focuses the field makes the reference itself (useRef) and returns it, and does not take one as a parameter. The first run of this plan stopped at lint (react-hooks/preserve-manual-memoization, a rule of the React Compiler): a reference that comes in as a parameter looks like an ordinary object to the compiler, so it inferred field.current as the dependency of the useCallback while the list said [field]. A value that the hook makes with useRef is a known reference, and the empty list is complete. The tests of that run had passed, 678 of them. The compiler lint itself was not run where the plan was written.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 3.1 — Scan feedback and no camera — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| scanFeedback: one short vibration (60 ms) for a scan that is taken; a device that cannot vibrate is ignored | src/scan/scanFeedback.ts | d55c029 (feat), d1390a1 (test) |
+| The scan screen gives the pulse after it adds a scan; a prop feedback, the pulse by default | src/screens/ScanScreen/ScanScreen.tsx | d55c029 (feat), d1390a1 (test) |
+| The permission to vibrate in app.json, and the camera plugin with its permission text removed | app.json | d55c029 (feat), d1390a1 (test) |
+| expo-camera uninstalled | package.json, package-lock.json | d55c029 (feat), d1390a1 (test) |
+| The README of the scan folder: the feedback, the camera that is gone, the rebuild and the look at the manifest | src/scan/README.md | d55c029 (feat) |
+| Tests: the feedback, the screen with it (its own file, because the 3.0 test file was reformatted by prettier), and app.json, package.json, the lock file and the sources | src/scan/scanFeedback.test.ts, src/screens/ScanScreen/ScanScreen.feedback.test.tsx, src/config/nativeConfig/nativeConfig.test.ts | d1390a1 (test) |
+- What was left for this unit by 3.0: the vibration, and the removal of expo-camera, because both need app.json and a native rebuild.
+- The permission is explicit. React Native says that Android apps should request android.permission.VIBRATE in the manifest. A call without it makes Android throw on the native side, which JavaScript cannot catch, so the app would close on the first scan. A test keeps every use of Vibration together with the permission in app.json.
+- Whether the default Expo template already has VIBRATE was not checked for SDK 57. An explicit entry is harmless if it does. An old Expo issue (2020) said that listing android.permissions by hand stopped the automatic ones; the current guide says the key adds permissions. Not proven for SDK 57: after the rebuild the generated manifest has to be looked at (below).
+- Removing expo-camera removes the camera and the audio recording permissions: Expo's permissions guide names expo-camera as the source of the audio recording permission. The README of the scan folder had said that a later unit removes it.
+- One pulse for a scan that is taken, and nothing for anything else. An Enter with nothing before it is not a scan: the field reports nothing, so there is no pulse. The scanner beeps by itself, so no sound and no second pattern for a rejected scan. There is no switch to turn the vibration off.
+- The vibration is passed in (createScanFeedback), so a test needs no device, and the default cannot throw: a failure of the vibration, or a device without a vibrator, is ignored.
+- The edits of app.json are two small text edits and not a rewrite, so the rest of the file is as it was.
+- The plan does not rebuild the native app. Stop npx expo start, then from the short path as in Phase 0.5: npx expo prebuild --platform android --clean --no-install, then cd android and .\gradlew.bat :app:assembleDebug --no-daemon --stacktrace (Gradle takes the folder you are in as the project: from the project root it says that the directory does not contain a Gradle build). Then look at the manifest, which prebuild makes: Select-String -Path android\app\src\main\AndroidManifest.xml -Pattern "uses-permission". A manifest that was made BEFORE this plan ran still has CAMERA and RECORD_AUDIO, and proves nothing about it: run prebuild again after the plan. It must have INTERNET and VIBRATE, and neither CAMERA nor RECORD_AUDIO. If INTERNET is missing, a release build cannot reach the backend, and the explicit permissions list is the cause.
+- Not verified: the rebuild and the manifest (above); that the device vibrates when a scan is taken, on the real scanner (the device is not here; some rugged devices have no vibrator, and then nothing happens, by design); and that expo-doctor has no complaint about the removal.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 4 — Scanned data as cards

@@ -124,7 +124,7 @@ Hardware scanner, keyboard wedge (Q1 answered). No camera permission is needed.
 | Unit | What | Status |
 | --- | --- | --- |
 | 3.0 | The scan screen takes the codes that the scanner types (a focused field, the soft keyboard hidden, Enter ends a code), cleans them, and shows the last scan and the earlier ones. The scans are in memory only. | done |
-| 3.1 | Feedback (vibration, with the manifest permission checked) and the removal of expo-camera, which needs app.json and a native rebuild. | not started |
+| 3.1 | A short vibration when a scan is taken (the permission to vibrate is in app.json), and expo-camera removed: the package, its plugin and its permission text. Needs a native rebuild. | done |
 | 3.2 | Duplicate handling, and what one scan record is. Waits for Q4. | not started |
 
 ### Phase 4 — Scanned data as cards (outline; Q4)
