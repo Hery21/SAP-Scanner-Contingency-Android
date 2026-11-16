@@ -5,10 +5,14 @@ import { Button } from '../../components/Button/Button'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
+import { readApiMode } from '../../config/apiMode/apiMode'
+import type { ApiMode } from '../../config/apiMode/resolveApiMode'
 
 export type HomeScreenProps = {
   // The two buttons below exist in development only. They go when the real screens come.
   showDevTools?: boolean
+  // Which API the development line says is in use. Without it, the page reads EXPO_PUBLIC_API_MODE.
+  apiMode?: ApiMode
 }
 
 // A write that sends nothing. It only makes the app ask for a sign-in when nobody is signed in.
@@ -17,7 +21,7 @@ function writeThatSendsNothing(): Promise<ApiResult> {
 }
 
 // The empty home page for now: it says who is signed in.
-export function HomeScreen({ showDevTools = __DEV__ }: HomeScreenProps) {
+export function HomeScreen({ showDevTools = __DEV__, apiMode = readApiMode() }: HomeScreenProps) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const { status, session, runWrite, signOut } = useAuth()
@@ -54,6 +58,17 @@ export function HomeScreen({ showDevTools = __DEV__ }: HomeScreenProps) {
       ) : null}
       {showDevTools ? (
         <View style={{ gap: theme.spacing.md }}>
+          <Text
+            testID="home-api-mode"
+            style={{
+              color: theme.colors.textSecondary,
+              fontFamily: theme.typography.family.regular,
+              fontSize: theme.typography.size.bodySmall,
+              lineHeight: theme.typography.lineHeight.bodySmall,
+            }}
+          >
+            {apiMode === 'mock' ? messages.home.devApiMock : messages.home.devApiLive}
+          </Text>
           <Button
             label={messages.home.devWrite}
             onPress={() => void runWrite(writeThatSendsNothing)}

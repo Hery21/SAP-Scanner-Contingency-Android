@@ -57,3 +57,9 @@ A request without a user name or a password is answered 400 VALIDATION_ERROR. Si
 
 A new error example in api/components/examples must be reachable from a scenario, or a test fails. Add the scenario in
 `scenarios.mjs` and a row to the table above. A test also fails if a scenario is missing from this table.
+## The mock API inside the app
+
+The app can also answer sign-in and sign-out **by itself**, with no server. It is the default in development, because the backend is not
+ready: `EXPO_PUBLIC_API_MODE=mock` in `.env.development`. It has the same user names as this server. Use it first, and use this server when
+you want real HTTP (the web and the emulator). On a real device, such as a scanner, the mock in the app is the easy way. See
+`src/api/README.md` for how to switch, what the user names do, and how to add a scenario.

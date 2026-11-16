@@ -32,6 +32,9 @@ export type Messages = {
     // The labels of two buttons that exist in development only.
     devWrite: string
     devSignOut: string
+    // One line of the development block: which API this development build talks to.
+    devApiMock: string
+    devApiLive: string
   }
   signIn: {
     title: string

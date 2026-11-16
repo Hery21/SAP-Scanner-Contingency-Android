@@ -23,6 +23,8 @@ export const enMessages: Messages = {
     notSignedIn: 'Not signed in',
     devWrite: 'Test a write (development only)',
     devSignOut: 'Sign out (development only)',
+    devApiMock: 'API: mock, no backend is used (development only)',
+    devApiLive: 'API: live, the backend at EXPO_PUBLIC_API_URL (development only)',
   },
   signIn: {
     title: 'Sign in',

@@ -23,6 +23,8 @@ export const idMessages: Messages = {
     notSignedIn: 'Belum masuk',
     devWrite: 'Uji kirim data (hanya untuk pengembangan)',
     devSignOut: 'Keluar (hanya untuk pengembangan)',
+    devApiMock: 'API: tiruan, tanpa backend (hanya untuk pengembangan)',
+    devApiLive: 'API: langsung, backend di EXPO_PUBLIC_API_URL (hanya untuk pengembangan)',
   },
   signIn: {
     title: 'Masuk',
