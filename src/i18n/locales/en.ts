@@ -11,7 +11,7 @@ export const enMessages: Messages = {
     dark: 'Dark',
   },
   tabs: {
-    data: 'Records',
+    data: 'Data',
     scan: 'Scan',
     settings: 'Settings',
   },
