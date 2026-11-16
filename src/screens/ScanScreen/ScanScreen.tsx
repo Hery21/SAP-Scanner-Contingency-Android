@@ -6,6 +6,9 @@ import { useFocusWhenScreenFocused } from '../../scan/useFocusWhenScreenFocused'
 import { useRecentScans } from '../../scan/useRecentScans'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { scanFeedback } from '../../scan/scanFeedback'
+import { DuplicateScanDialog } from '../../components/DuplicateScanDialog/DuplicateScanDialog'
+import { useScanHistory } from '../../scan/useScanHistory'
+import { useState } from 'react'
 
 export type ScanScreenProps = {
   // What time it is. A test gives its own.
@@ -21,11 +24,22 @@ export function ScanScreen({ now = Date.now, feedback = scanFeedback }: ScanScre
   const { messages } = useI18n()
   const inputRef = useFocusWhenScreenFocused()
   const { scans, add } = useRecentScans(now)
+  const { remember } = useScanHistory()
+  // The code that is shown in the pop-up and the time of its earlier scan, or null while there is no pop-up.
+  const [duplicate, setDuplicate] = useState<{ code: string; earlierAt: number } | null>(null)
+  // Closing the pop-up gives the focus back to the scan field: a scanner types into whatever has the focus.
+  function dismissDuplicate() {
+    setDuplicate(null)
+    inputRef.current?.focus()
+  }
   // A scan that the field reports is added to the list, and then the device gives its pulse. The field reports nothing for an Enter with
   // nothing before it, so that gives no pulse. The pulse cannot throw (scanFeedback), so it cannot stop a scan.
   function takeScan(code: string) {
+    // A code that was scanned before in this run of the app is taken like any other, and a warning says so (unit 3.2).
+    const earlierAt = remember(code, now())
     add(code)
     feedback()
+    if (earlierAt !== null) setDuplicate({ code, earlierAt })
   }
   const last = scans[0]
   const earlier = scans.slice(1)
@@ -123,6 +137,12 @@ export function ScanScreen({ now = Date.now, feedback = scanFeedback }: ScanScre
           </View>
         )}
       </ScrollView>
+      <DuplicateScanDialog
+        visible={duplicate !== null}
+        code={duplicate === null ? '' : duplicate.code}
+        earlierTime={duplicate === null ? '' : formatScanTime(duplicate.earlierAt)}
+        onDismiss={dismissDuplicate}
+      />
     </View>
   )
 }

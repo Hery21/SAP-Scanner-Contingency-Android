@@ -41,6 +41,20 @@ What the vendors write about it:
   code is never touched, because a code can hold a control character on purpose (the group separator of a GS1 barcode).
 - The screen shows the last scan and the ones before it, ten in all, newest first.
 
+## Duplicates
+
+The same barcode **can be scanned twice**. A repeated code is not refused: it is taken like any other scan, it is added to the list, and it
+gives its short vibration. A **pop-up warns** that the code was scanned before. It shows the code and the time of the earlier scan, says
+that the scan was added as well, and has one button (**Mengerti** or **Got it**). The scan field gets the focus back when it is closed.
+
+- A code counts as scanned before if it was scanned **in this run of the app**, also when it has left the list of the last ten scans.
+  The memory is lost when the app closes. Storing scans, and what a duplicate is across days, is Phase 5.
+- Codes are compared exactly as `cleanScan` leaves them. `ab` and `AB`, `007` and `7` are different codes.
+- The pop-up stays open until its button is pressed, or the back button of Android is. A press next to it does not close it, and another scan
+  that comes in meanwhile does not close it either.
+- The scan field has no focus while the pop-up is open, so a code that the scanner types then goes nowhere. Close the pop-up first.
+- The code is in `src/scan/scanHistory.ts` (the rule), `useScanHistory.ts` (the memory of the screen) and
+  `src/components/DuplicateScanDialog` (the pop-up).
 ## Feedback
 
 - Each scan that is taken gives **one short vibration** (60 ms, `SCAN_PULSE_MS` in `scanFeedback.ts`). The scanner beeps by itself, so the
@@ -85,7 +99,7 @@ the backend in a release build: Expo's guide does not say for SDK 57 whether lis
 
 | Not done | Why | Where it is decided |
 | --- | --- | --- |
-| The same code scanned twice is two scans | Whether that is allowed, and what to do about it, is not decided | Open question Q4 in docs/PLAN.md |
+| What a duplicate is across days | Only the codes of this run of the app are remembered. A code scanned yesterday is not known until scans are stored | Phase 5 |
 | The scans are only in memory | A scan has to be stored on the device before anything is sent | Phase 5 |
 | No sound of its own, and no pulse for a rejected scan | The scanner beeps by itself | When someone asks |
 | No switch for the vibration | Not asked for | Settings could get one |

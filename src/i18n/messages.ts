@@ -31,6 +31,10 @@ export type Messages = {
     lastScan: string
     nothingYet: string
     recent: string
+    // The pop-up that warns that a code was scanned before. duplicateBody has the placeholder time: the time of the earlier scan.
+    duplicateTitle: string
+    duplicateBody: string
+    duplicateDismiss: string
   }
   home: {
     // Placeholder name. The home page is empty for now: it says who is signed in.

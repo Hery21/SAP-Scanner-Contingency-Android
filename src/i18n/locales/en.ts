@@ -22,6 +22,9 @@ export const enMessages: Messages = {
     lastScan: 'Last scan',
     nothingYet: 'Nothing scanned yet.',
     recent: 'Earlier scans',
+    duplicateTitle: 'Already scanned',
+    duplicateBody: 'This code was already scanned at {time}. This scan was added as well.',
+    duplicateDismiss: 'Got it',
   },
   home: {
     signedInAs: 'Signed in as {name}',

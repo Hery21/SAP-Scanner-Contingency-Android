@@ -22,6 +22,9 @@ export const idMessages: Messages = {
     lastScan: 'Pindaian terakhir',
     nothingYet: 'Belum ada yang dipindai.',
     recent: 'Pindaian sebelumnya',
+    duplicateTitle: 'Sudah dipindai',
+    duplicateBody: 'Kode ini sudah dipindai pada {time}. Pindaian ini tetap ditambahkan.',
+    duplicateDismiss: 'Mengerti',
   },
   home: {
     signedInAs: 'Masuk sebagai {name}',
