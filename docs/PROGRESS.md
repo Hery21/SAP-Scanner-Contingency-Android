@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2071
-- Test files: 105
+- Total tests passing: 2369
+- Test files: 118
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -658,6 +658,27 @@ Status: unit 6.0 is done: the version, the release signing, the checks and the b
 - After this plan: tag the commit of the contract, once, as api/README.md asks: `git tag -a api-v0.2.0 -m "API contract 0.2.0" 78cf4e1`.
 - Not verified, because the environment where this plan was written had no jest, no Redocly and no network: the tests were run there with a small runner of its own (about 1,300 of them, with the same describe, it and expect calls), the contract was checked with a script of its own (every reference, every example against its schema, the conventions of api/README.md), and the code was broken 71 ways to see that the tests notice (all were caught, after five weaknesses in the tests were fixed). jest, Redocly (npm run api:lint runs in this plan), the full lint rules and Prettier were not run there. Nothing was tried on a device. No screen uses these calls yet (7.3).
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass, and npm run api:lint passes.
+
+#### 7.2 — The field components — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The decisions of a field as pure functions: the choices of a dropdown, which fields are locked, the keyboard, and when an error is shown (on blur and on submit) | src/spec/formModel.ts | 79548c6 (feat), a20fc89 (test) |
+| SelectField: a dropdown for a phone, with a sheet from the bottom | src/components/SelectField | 79548c6 (feat), a20fc89 (test) |
+| FormField: one field drawn from its spec (text, password or dropdown), in the language of the moment | src/components/FormField | 79548c6 (feat), a20fc89 (test) |
+| ScanField: the barcode field, which waits for a complete form and says why | src/components/ScanField | 79548c6 (feat), a20fc89 (test) |
+| TextField: a keyboard type and a blur callback | src/components/TextField | 79548c6 (feat), a20fc89 (test) |
+| The development preview of a form, its route, and the button on the Data tab | src/screens/FormPreviewScreen, src/app/form-preview.tsx, src/app/(tabs)/index.tsx, DevToolsCard, HomeScreen | 79548c6 (feat), a20fc89 (test) |
+| Texts in both languages: the form group, and the label of the preview button | src/i18n | 79548c6 (feat) |
+- What changes on screen: the Data tab has a third button in the development card, Form preview. It opens a screen that draws the form of a PRD screen from its spec. Units 7.0 and 7.1 changed nothing on a screen on purpose: they were the data, the rules and the API.
+- WH Code and WH Location are filled from the signed-in user (or a sample user when nobody is signed in) and are locked, with a line that says where they come from. They are not faded: a faded value is hard to read.
+- Errors are shown when a field is left (a dropdown: when its list closes) and when the form is checked. Not on a form that was just opened.
+- A typed number is text with the number keyboard, so that 00123 keeps its zeros. TextField got a keyboard type and a blur callback for this, and nothing else changed in it.
+- The scan field is the existing ScanInput once the form is complete. Before that it is a box that says why a scan cannot be taken. The checks at the server (material, batch) and the rule that scanning waits for them are unit 7.3: here a form is complete when it has no error of its own.
+- The Special Grade list in the preview is made up (SG1 to SG3). The real list comes from the server (the client of 7.1 has it).
+- shortcut: the list of a dropdown is a ScrollView and not a FlatList. The lists of the PRD have a few dozen choices at most.
+- Not verified, because the environment where this plan was written has no React Native, no jest and no device: the logic was run there (formModel, 42 tests) and broken 23 ways, all caught. The components were drawn with a stand-in for React Native and read with a small stand-in for the testing library (static: labels, colours, roles, ids, both languages), which ran 169 tests of the static files, and the components, the preview and the texts were broken 53 ways, all but three caught (the three need a press: a locked field that opens, a preview that is not reset when another screen is chosen, and a preview without the sample grades). The files named interaction (pressing, typing, closing the list, the back button, the check, switching screens) were NOT run anywhere. jest, the real renderer, the real lint rules (the React Compiler rules too) and Prettier of the project were not run. How it looks and feels on the emulator and on the scanner is not checked: the sheet, the tick, the keyboard that opens over the form, the colours in the dark theme.
+- Do by hand on the emulator: (1) Data tab, Form preview; (2) fill Loading IWI and see the scan field open; (3) leave Trans ID empty and see its error; (4) press Check the form; (5) open the Plant list, choose, close with the back button of Android; (6) the number keyboard on Quantity and SLoc; (7) switch to Loading LCR Container; (8) Indonesian and English, light and dark; (9) the text at the largest size of the phone.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Deferred and known gaps
 
