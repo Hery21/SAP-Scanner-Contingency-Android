@@ -1,0 +1,38 @@
+{
+  "request": {
+    "summary": "The batches of an IWI",
+    "value": {
+      "whCode": "A01",
+      "plant": "5100",
+      "sloc": "1201",
+      "sourceStorage": "MKW",
+      "iwiNo": "17",
+      "material": "1000234"
+    }
+  },
+  "threeBatches": {
+    "summary": "Three batches",
+    "value": {
+      "batches": [
+        {
+          "batch": "B001",
+          "quantity": 1000
+        },
+        {
+          "batch": "B002",
+          "quantity": 1000
+        },
+        {
+          "batch": "B003",
+          "quantity": 1000
+        }
+      ]
+    }
+  },
+  "noBatches": {
+    "summary": "The IWI has no batch for that material",
+    "value": {
+      "batches": []
+    }
+  }
+}

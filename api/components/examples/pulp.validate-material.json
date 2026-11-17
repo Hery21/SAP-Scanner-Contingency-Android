@@ -1,0 +1,22 @@
+{
+  "request": {
+    "summary": "A material of the warehouse",
+    "value": {
+      "whCode": "A01",
+      "plant": "5100",
+      "material": "1000234"
+    }
+  },
+  "valid": {
+    "summary": "The value passes",
+    "value": {
+      "valid": true
+    }
+  },
+  "notValid": {
+    "summary": "The value does not pass",
+    "value": {
+      "valid": false
+    }
+  }
+}

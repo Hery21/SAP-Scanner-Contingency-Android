@@ -32,6 +32,8 @@ listed is answered like a wrong password.
 | `operator` | 200, signed in with the role Operator |
 | `admin` | 200, signed in with two roles |
 | `noroles` | 200, signed in with no roles |
+| `otherwh` | 200, signed in with warehouse B02 |
+| `noloading` | 200, signed in with the Loading flag false |
 | `slow` | 200 after the `--slow-ms` delay, to test the timeout |
 | `invalid` | 401 INVALID_CREDENTIALS |
 | `locked` | 403 ACCOUNT_LOCKED |
@@ -45,6 +47,9 @@ listed is answered like a wrong password.
 | `legacy` | 201 in the shape of the old signInMobile, which the app must refuse |
 
 A request without a user name or a password is answered 400 VALIDATION_ERROR. Sign-out always answers 204.
+
+The sign-in answer carries the profile of the user (`whCode`, `whLoc`, `loading`). This server answers sign-in and sign-out only: the calls of the Pulp loading screens
+are answered by the mock inside the app (`src/api/README.md`).
 
 ## Also
 

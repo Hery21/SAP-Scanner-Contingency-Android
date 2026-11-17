@@ -1,0 +1,10 @@
+type: object
+description: |
+  The answer of a check. A value that is not valid is an ANSWER, not an error: the status is 200 and valid is false.
+  Only a real failure is a 4xx or a 5xx. The app writes its own text for a value that is not valid (Material not found, Batch not in inventory, and so on).
+required:
+  - valid
+properties:
+  valid:
+    type: boolean
+    description: True when the value passes the check.

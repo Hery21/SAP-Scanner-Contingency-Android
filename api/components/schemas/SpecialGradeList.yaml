@@ -1,0 +1,21 @@
+type: object
+description: The choices of the Special Grade dropdown, from the SpecialGrade table.
+required:
+  - items
+properties:
+  items:
+    type: array
+    description: The special grades, in the order that the app shows them. Possibly empty.
+    items:
+      type: object
+      required:
+        - value
+        - label
+      properties:
+        value:
+          type: string
+          minLength: 1
+          description: What the app sends back in the specialGrade field of a loading.
+        label:
+          type: string
+          description: What the operator reads.

@@ -1,0 +1,41 @@
+post:
+  tags:
+    - Pulp
+  operationId: listIwiBatches
+  summary: List the batches of an IWI
+  description: |
+    Used by Loading LCR Container, which does not scan: the batches come from the IWI (PRD B.3.3, C and D.3).
+    They are the FGInventory rows with LastDocID equal to the IWI number and the other conditions of the check of the IWI, so they are the rows that the
+    posting will update. An IWI with no batch for the material is an empty list and not an error.
+    The same user rules as the checks: the whCode of the token, and WHCode A01 with Loading true.
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/IwiBatchesRequest.yaml
+        examples:
+          request:
+            $ref: ../components/examples/pulp.iwi-batches.json#/request
+  responses:
+    '200':
+      description: The batches. The list may be empty.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/IwiBatchList.yaml
+          examples:
+            threeBatches:
+              $ref: ../components/examples/pulp.iwi-batches.json#/threeBatches
+            noBatches:
+              $ref: ../components/examples/pulp.iwi-batches.json#/noBatches
+    '400':
+      $ref: ../components/responses/BadRequest.yaml
+    '401':
+      $ref: ../components/responses/Unauthorized.yaml
+    '403':
+      $ref: ../components/responses/Forbidden.yaml
+    '500':
+      $ref: ../components/responses/InternalError.yaml

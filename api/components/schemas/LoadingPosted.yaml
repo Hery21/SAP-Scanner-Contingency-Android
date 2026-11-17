@@ -1,0 +1,14 @@
+type: object
+description: The document that a posting made.
+required:
+  - docId
+  - postedAt
+properties:
+  docId:
+    type: string
+    minLength: 1
+    description: The number of the document (MasterLoading.DocId). The app shows it to the operator as it is.
+  postedAt:
+    type: string
+    format: date-time
+    description: When the document was made, in server time (UTC).

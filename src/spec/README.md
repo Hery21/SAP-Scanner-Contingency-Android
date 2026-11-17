@@ -63,8 +63,7 @@ A new kind (a date, a photo) is one new member of `FieldDef`, one component, and
 ## Not here yet
 
 - No React component. Unit 7.2 (fields) and 7.3 (the screen) draw these specs.
-- The server checks (`material`, `materialInIwi`, `iwi`, `batch`, `batchesByIwi`) and the post (`/api/v1/pulp/loadings`) are a proposal for the backend. They are in
-  the API contract in unit 7.1, and the mock answers them.
+- The server checks (`material`, `materialInIwi`, `iwi`, `batch`, `batchesByIwi`) and the post (`/api/v1/pulp/loadings`) are in the API contract (`api/openapi.yaml`, 0.2.0), and the client for them is `src/pulp` (unit 7.1). The mock inside the app answers them (`src/api/README.md`). The backend is built from the contract, by the same team, after the mobile app.
 - Login is unit 7.5, and the navigation (a login gate, the menu screen, one dynamic route) is unit 7.4.
 - APR, APR SMG, APY, BIN TO BIN and IHP are not in the PRD extract. Each is one spec file for each screen under it.
 

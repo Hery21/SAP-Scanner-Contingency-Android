@@ -1,0 +1,23 @@
+get:
+  tags:
+    - Master
+  operationId: listSpecialGrades
+  summary: List the special grades
+  description: |
+    The entries of the SpecialGrade table, for the Special Grade dropdown of the loading screens. The app reads the list once when a form opens.
+  security:
+    - bearerAuth: []
+  responses:
+    '200':
+      description: The special grades. The list may be empty.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/SpecialGradeList.yaml
+          examples:
+            success:
+              $ref: ../components/examples/master.special-grades.json#/success
+    '401':
+      $ref: ../components/responses/Unauthorized.yaml
+    '500':
+      $ref: ../components/responses/InternalError.yaml

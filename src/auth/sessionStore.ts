@@ -21,7 +21,7 @@ export type SessionStore = {
 }
 
 // Bump it when the stored shape changes. An older value is then removed and the operator signs in again.
-export const STORAGE_VERSION = 1
+export const STORAGE_VERSION = 2
 
 // A token that expires in the next minute is treated as expired, so it is not sent just to be refused on the way.
 export const EXPIRY_MARGIN_MS = 60000
@@ -44,6 +44,9 @@ function serialize(session: Session): string {
         userName: session.user.userName,
         name: session.user.name,
         roles: [...session.user.roles],
+        whCode: session.user.whCode,
+        whLoc: session.user.whLoc,
+        loading: session.user.loading,
       },
     },
   })

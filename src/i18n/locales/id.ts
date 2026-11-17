@@ -68,6 +68,8 @@ export const idMessages: Messages = {
     FORBIDDEN: 'Anda tidak memiliki izin untuk melakukan ini.',
     AUTH_PROVIDER_UNAVAILABLE:
       'Layanan pemeriksaan kata sandi perusahaan tidak merespons. Coba lagi sebentar lagi.',
+    BATCH_CONFLICT: 'Beberapa batch tidak dapat dimuat lagi. Pindai batch lain.',
+    IDEMPOTENCY_KEY_REUSED: 'Penyimpanan ini sudah pernah dikirim dengan data lain. Coba lagi.',
     INTERNAL_ERROR: 'Terjadi kesalahan di server. Coba lagi nanti.',
     API_NOT_CONFIGURED: 'Alamat server belum diatur di aplikasi.',
     NETWORK_ERROR: 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',

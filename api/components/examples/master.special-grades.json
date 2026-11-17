@@ -1,0 +1,21 @@
+{
+  "success": {
+    "summary": "Three special grades",
+    "value": {
+      "items": [
+        {
+          "value": "SG1",
+          "label": "SG1"
+        },
+        {
+          "value": "SG2",
+          "label": "SG2 - Export"
+        },
+        {
+          "value": "SG3",
+          "label": "SG3"
+        }
+      ]
+    }
+  }
+}

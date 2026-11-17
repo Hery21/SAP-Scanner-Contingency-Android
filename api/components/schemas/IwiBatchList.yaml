@@ -1,0 +1,21 @@
+type: object
+description: The batches of an IWI, as a later posting will update them.
+required:
+  - batches
+properties:
+  batches:
+    type: array
+    description: Possibly empty. An empty list is not an error.
+    items:
+      type: object
+      required:
+        - batch
+      properties:
+        batch:
+          type: string
+          minLength: 1
+          description: The batch number.
+        quantity:
+          type: number
+          minimum: 0
+          description: The quantity of the batch, when the backend has one.

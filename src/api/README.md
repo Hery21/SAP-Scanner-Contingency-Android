@@ -36,6 +36,8 @@ contract examples (`api/components/examples`), so the mock cannot drift from the
 | `operator` | Signs in, role Operator, a token that lasts one day |
 | `admin` | Signs in as Example Administrator, roles Administrator and Operator |
 | `noroles` | Signs in, no roles |
+| `otherwh` | Signs in, warehouse B02: the Pulp menu is not shown to this user, and a Pulp call gets 403 |
+| `noloading` | Signs in, warehouse A01, but the Loading flag is false: no Pulp menu, and a Pulp call gets 403 |
 | `slow` | Signs in, but the answer takes 20 seconds: longer than one attempt of the client, so it times out and retries |
 | `invalid` | Wrong user name or password |
 | `locked` | Account locked |
@@ -98,7 +100,24 @@ Use the mock in the app first. Use the mock server when you want to see real HTT
 2. Restart with `npx expo start --clear`.
 3. A release build needs an https address in `.env.production`, which does not exist yet.
 
+## The Pulp calls
+
+The mock answers the calls of the Pulp loading screens too (`src/api/mock/pulpMock.ts`), with made-up data, from the contract examples. It does what the backend has
+to do: the token says who is asking, and a call without a known token is 401.
+
+- Only a user with warehouse A01 and Loading true may use the Pulp calls. `operator`, `admin`, `noroles` and `slow` may. `otherwh` and `noloading` get 403.
+- A call that names another `whCode` than the one of the token is 403.
+- Valid materials: 1000234, 1000235 and 1000500. Valid batches: B001 to B200, except B999. Valid IWI numbers: 17 and 18, and both hold the material 1000234.
+- IWI 17 has 3 batches (B001 to B003) and IWI 18 has 12 (B101 to B112). Another IWI, or another material, has none.
+- The special grades are SG1, SG2 and SG3.
+- A scanned or typed value of `NETDOWN` makes the mock fail like a lost connection, and `SLOW` makes it answer after the slow time (20 seconds), so that a screen
+  can be tried against both.
+- A posting is made once for each `Idempotency-Key`: the same key and body is answered 200 with the same document, and another body with the same key is 409.
+  A posting is checked against the screen that it is for: its fields, and its batches (one for each unit of the Quantity, each once). A Trans ID of `CONFLICT`
+  makes the mock answer 409 BATCH_CONFLICT naming the first batch.
+- The number of a document is the prefix of the loading type (IWI, LCR or LCRC), the plant, and a running number, for example IWI5100-000001.
+
 ## What it does not cover
 
-Only sign-in and sign-out, because that is all the contract has. The upload of scans (Phase 5) needs its own replies in the mock when the
-contract has them.
+The upload of scans (Phase 5) needs its own replies in the mock when the contract has them. The mock server of `npm run mock:api` answers only sign-in and sign-out for
+now: the Pulp calls are answered by the mock in the app.

@@ -40,6 +40,8 @@ export const SCENARIOS = [
     roles: ['Administrator', 'Operator'],
   },
   { userName: 'noroles', outcome: 'success', roles: [] },
+  { userName: 'otherwh', outcome: 'success', roles: ['Operator'], whCode: 'B02', whLoc: 'L09' },
+  { userName: 'noloading', outcome: 'success', roles: ['Operator'], loading: false },
   { userName: 'slow', outcome: 'success', roles: ['Operator'], slow: true },
   { userName: 'invalid', outcome: 'problem', source: 'sign-in', example: 'invalidCredentials' },
   { userName: 'locked', outcome: 'problem', source: 'sign-in', example: 'accountLocked' },
@@ -111,6 +113,9 @@ function successReply(scenario, userName, slowMs, now) {
       userName: userName.toLowerCase(),
       name: scenario.name ?? example.user.name,
       roles: scenario.roles,
+      whCode: scenario.whCode ?? example.user.whCode,
+      whLoc: scenario.whLoc ?? example.user.whLoc,
+      loading: scenario.loading ?? example.user.loading,
     },
   }
   return {

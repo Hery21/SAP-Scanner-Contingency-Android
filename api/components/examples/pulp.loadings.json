@@ -1,0 +1,94 @@
+{
+  "iwi": {
+    "summary": "Loading IWI",
+    "value": {
+      "loadingType": 1,
+      "header": {
+        "whCode": "A01",
+        "whLoc": "L01",
+        "plant": "5100",
+        "sloc": "1201",
+        "transId": "B 9123 XY",
+        "quantity": "3",
+        "material": "1000234",
+        "specialGrade": "SG1",
+        "sourceStorage": "MKW",
+        "destStorage": "PFW",
+        "printer": "KC19"
+      },
+      "batches": ["B001", "B002", "B003"]
+    }
+  },
+  "lcrBreakbulk": {
+    "summary": "Loading LCR Breakbulk",
+    "value": {
+      "loadingType": 2,
+      "header": {
+        "whCode": "A01",
+        "whLoc": "L01",
+        "plant": "5103",
+        "sloc": "1201",
+        "transId": "B 1 AB",
+        "deliverTo": "PT Maju",
+        "sourceStorage": "PFC",
+        "specialGrade": "SG2",
+        "odNumber": "0080012",
+        "odItem": "10",
+        "quantity": "2",
+        "notaNo": "N-77",
+        "material": "1000500"
+      },
+      "batches": ["B010", "B011"]
+    }
+  },
+  "lcrContainer": {
+    "summary": "Loading LCR Container",
+    "value": {
+      "loadingType": 3,
+      "header": {
+        "whCode": "A01",
+        "whLoc": "L01",
+        "plant": "5120",
+        "sloc": "1201",
+        "portId": "IDKRC",
+        "transId": "B 5 CD",
+        "containerId": "00123",
+        "containerType": "999999940",
+        "sealNo": "S-9",
+        "deliverTo": "Port",
+        "sourceStorage": "MKW",
+        "iwiNo": "17",
+        "odNumber": "80013",
+        "odItem": "20",
+        "material": "1000234"
+      },
+      "batches": ["B001", "B002", "B003"]
+    }
+  },
+  "posted": {
+    "summary": "The document was made",
+    "value": {
+      "docId": "IWI5100-000001",
+      "postedAt": "2026-11-17T09:12:30.000Z"
+    }
+  },
+  "batchConflict": {
+    "summary": "A batch can no longer be loaded",
+    "value": {
+      "title": "Batch conflict",
+      "status": 409,
+      "detail": "1 of 3 batches can no longer be loaded.",
+      "code": "BATCH_CONFLICT",
+      "batches": ["B002"]
+    }
+  },
+  "idempotencyKeyReused": {
+    "summary": "The same key came with other data",
+    "value": {
+      "title": "Idempotency key reused",
+      "status": 409,
+      "detail": "The idempotency key was used for another request.",
+      "code": "IDEMPOTENCY_KEY_REUSED"
+    }
+  }
+}

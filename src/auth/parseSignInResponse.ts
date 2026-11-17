@@ -5,6 +5,10 @@ export type SessionUser = {
   userName: string
   name: string
   roles: string[]
+  // From MasterUser: the warehouse code and location (empty text when the user has none), and whether the user may do the loading transactions.
+  whCode: string
+  whLoc: string
+  loading: boolean
 }
 
 export type Session = {
@@ -44,13 +48,15 @@ function isDateTime(value: unknown): value is string {
 
 function readUser(value: unknown): SessionUser | null {
   if (!isRecord(value)) return null
-  const { employeeId, userName, name, roles } = value
+  const { employeeId, userName, name, roles, whCode, whLoc, loading } = value
   if (!isNonEmptyString(employeeId) || !isNonEmptyString(userName)) return null
   if (typeof name !== 'string') return null
+  if (typeof whCode !== 'string' || typeof whLoc !== 'string') return null
+  if (typeof loading !== 'boolean') return null
   if (!Array.isArray(roles) || !roles.every((role): role is string => typeof role === 'string')) {
     return null
   }
-  return { employeeId, userName, name, roles: [...roles] }
+  return { employeeId, userName, name, roles: [...roles], whCode, whLoc, loading }
 }
 
 // Builds a new object from the known fields only, so nothing else from the response is kept.

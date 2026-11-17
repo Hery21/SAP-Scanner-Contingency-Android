@@ -1,0 +1,25 @@
+{
+  "request": {
+    "summary": "A material in an IWI",
+    "value": {
+      "whCode": "A01",
+      "plant": "5100",
+      "sloc": "1201",
+      "sourceStorage": "MKW",
+      "iwiNo": "17",
+      "material": "1000234"
+    }
+  },
+  "valid": {
+    "summary": "The value passes",
+    "value": {
+      "valid": true
+    }
+  },
+  "notValid": {
+    "summary": "The value does not pass",
+    "value": {
+      "valid": false
+    }
+  }
+}

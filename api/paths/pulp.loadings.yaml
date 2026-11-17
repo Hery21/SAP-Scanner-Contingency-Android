@@ -1,0 +1,89 @@
+post:
+  tags:
+    - Pulp
+  operationId: postLoading
+  summary: Post a loading
+  description: |
+    Posts one loading: Loading IWI, Loading LCR Breakbulk or Loading LCR Container (loadingType 1, 2 or 3). This is one transaction.
+    Rules for the backend:
+    - The user is the one of the token. The whCode of the header must be the WHCode of the token, and the user must have WHCode A01 and Loading true. Any other
+      user gets 403.
+    - The Idempotency-Key makes the call safe to repeat. The backend keeps the key, the user and a hash of the body for 24 hours, together with the answer. The same
+      key with the same body is answered with 200 and the stored answer, and posts nothing. The same key with another body is 409 IDEMPOTENCY_KEY_REUSED.
+      The app makes one key when the operator is asked to save, and keeps it until the call is answered, so a Save that is pressed twice, or sent again
+      after a timeout, makes one document.
+    - Every batch is checked again at the moment of posting. A batch that is no longer loadable (another operator loaded it meanwhile) makes the whole posting
+      fail with 409 BATCH_CONFLICT, nothing is posted, and the batches that cannot be loaded are in the answer.
+    - Loading IWI and Loading LCR Breakbulk: insert the row in MasterLoading, then update FGInventory for the batches (Status to Loaded, LastDocID to the new DocId)
+      where the batch is still not loaded (Status is NULL, "blank" in the web view). The number of updated rows must be the number of batches. If it is not,
+      roll back and answer 409 BATCH_CONFLICT.
+    - Loading LCR Container: insert the row in MasterLoading, then set LastDocID to the new DocId for the rows that have the IWI number as LastDocID.
+      The rows that this updates must be exactly the batches of the request, or roll back and answer 409 BATCH_CONFLICT.
+    - DocStatus is A. UpdUser, UpdDate and UpdTime are the user, the date and the time of the SERVER, not of the phone.
+    - The number of the document is made by the backend. The PRD says a prefix and the plant (IWI5100), which is the same for every loading of a plant, so
+      the backend adds a running number. The app shows what it gets.
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      required: true
+      description: A new random UUID for each document. The same key is sent again when the same call is repeated.
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/LoadingRequest.yaml
+        examples:
+          iwi:
+            $ref: ../components/examples/pulp.loadings.json#/iwi
+          lcrBreakbulk:
+            $ref: ../components/examples/pulp.loadings.json#/lcrBreakbulk
+          lcrContainer:
+            $ref: ../components/examples/pulp.loadings.json#/lcrContainer
+  responses:
+    '200':
+      description: The same key and the same body were posted before. This is the stored answer, and nothing was posted again.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/LoadingPosted.yaml
+          examples:
+            posted:
+              $ref: ../components/examples/pulp.loadings.json#/posted
+    '201':
+      description: The document was made.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/LoadingPosted.yaml
+          examples:
+            posted:
+              $ref: ../components/examples/pulp.loadings.json#/posted
+    '400':
+      $ref: ../components/responses/BadRequest.yaml
+    '401':
+      $ref: ../components/responses/Unauthorized.yaml
+    '403':
+      $ref: ../components/responses/Forbidden.yaml
+    '409':
+      description: |
+        Nothing was posted. BATCH_CONFLICT: a batch can no longer be loaded, and the batches are named. The app takes them off the list and asks the operator to scan
+        others. IDEMPOTENCY_KEY_REUSED: the same key came with another body, and the app makes a new key.
+      content:
+        application/problem+json:
+          schema:
+            anyOf:
+              - $ref: ../components/schemas/BatchConflictProblem.yaml
+              - $ref: ../components/schemas/ProblemDetails.yaml
+          examples:
+            batchConflict:
+              $ref: ../components/examples/pulp.loadings.json#/batchConflict
+            idempotencyKeyReused:
+              $ref: ../components/examples/pulp.loadings.json#/idempotencyKeyReused
+    '500':
+      $ref: ../components/responses/InternalError.yaml

@@ -78,6 +78,9 @@ function successReply(
       userName: userName.toLowerCase(),
       name: scenario.name ?? user.name,
       roles: [...scenario.roles],
+      whCode: scenario.whCode ?? user.whCode,
+      whLoc: scenario.whLoc ?? user.whLoc,
+      loading: scenario.loading ?? user.loading,
     },
   }
   return {

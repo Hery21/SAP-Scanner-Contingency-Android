@@ -1,0 +1,20 @@
+type: object
+description: The values that the check needs. Every value is text, so that 007 stays 007.
+additionalProperties: false
+required:
+  - whCode
+  - plant
+  - material
+properties:
+  whCode:
+    type: string
+    minLength: 1
+    description: The warehouse code. It must be the warehouse code of the signed-in user.
+  plant:
+    type: string
+    minLength: 1
+    description: The plant.
+  material:
+    type: string
+    minLength: 1
+    description: The material number.

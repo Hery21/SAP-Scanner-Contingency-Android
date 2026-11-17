@@ -7,6 +7,10 @@ export type MockScenario =
       readonly outcome: 'success'
       readonly roles: readonly string[]
       readonly name?: string
+      // The profile of the user (MasterUser). The contract example gives A01, L01 and true when a scenario does not say.
+      readonly whCode?: string
+      readonly whLoc?: string
+      readonly loading?: boolean
       // The answer takes a long time, so that the client gives up and tries again.
       readonly slow?: boolean
     }
@@ -29,6 +33,8 @@ export const MOCK_SCENARIOS: readonly MockScenario[] = [
     roles: ['Administrator', 'Operator'],
   },
   { userName: 'noroles', outcome: 'success', roles: [] },
+  { userName: 'otherwh', outcome: 'success', roles: ['Operator'], whCode: 'B02', whLoc: 'L09' },
+  { userName: 'noloading', outcome: 'success', roles: ['Operator'], loading: false },
   { userName: 'slow', outcome: 'success', roles: ['Operator'], slow: true },
   { userName: 'invalid', outcome: 'problem', source: 'sign-in', example: 'invalidCredentials' },
   { userName: 'locked', outcome: 'problem', source: 'sign-in', example: 'accountLocked' },

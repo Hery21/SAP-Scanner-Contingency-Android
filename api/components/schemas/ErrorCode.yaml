@@ -15,6 +15,8 @@ enum:
   - TOKEN_EXPIRED
   - FORBIDDEN
   - AUTH_PROVIDER_UNAVAILABLE
+  - BATCH_CONFLICT
+  - IDEMPOTENCY_KEY_REUSED
   - INTERNAL_ERROR
 x-enumDescriptions:
   VALIDATION_ERROR: A required field is missing or a value has the wrong format.
@@ -28,4 +30,6 @@ x-enumDescriptions:
   TOKEN_EXPIRED: The access token has expired.
   FORBIDDEN: The user is signed in but may not do this.
   AUTH_PROVIDER_UNAVAILABLE: The directory service that checks company passwords did not answer in time.
+  BATCH_CONFLICT: At least one batch of a posting can no longer be loaded. Nothing was posted, and the batches are named in the answer.
+  IDEMPOTENCY_KEY_REUSED: The idempotency key of a posting was used before for another request.
   INTERNAL_ERROR: An unexpected server error.

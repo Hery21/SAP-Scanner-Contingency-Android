@@ -26,6 +26,12 @@ export type ApiRequest = {
   path: string
   body?: unknown
   accessToken?: string
+  // Extra headers, such as Idempotency-Key. They cannot replace Accept, Content-Type or Authorization.
+  headers?: Readonly<Record<string, string>>
+  // How long one attempt may take. The timeout of the client (deps.timeoutMs) when it is not given.
+  timeoutMs?: number
+  // How many attempts at most. 1 is for a call that must not be repeated by itself, such as a check at a scan. Never more than MAX_ATTEMPTS.
+  maxAttempts?: number
   // Called before each retry, so a screen can show "trying again". A call that throws is ignored.
   onRetry?: (info: RetryInfo) => void
 }
@@ -36,7 +42,10 @@ export type ApiResult =
   { ok: true; status: number; body: unknown } | { ok: false; error: ApiFailure }
 
 function buildHeaders(request: ApiRequest): Record<string, string> {
-  const headers: Record<string, string> = { Accept: 'application/json, application/problem+json' }
+  const headers: Record<string, string> = {
+    ...request.headers,
+    Accept: 'application/json, application/problem+json',
+  }
   if (request.body !== undefined) headers['Content-Type'] = 'application/json'
   if (request.accessToken !== undefined && request.accessToken !== '') {
     headers.Authorization = 'Bearer ' + request.accessToken
@@ -53,6 +62,13 @@ function notifyRetry(request: ApiRequest, info: RetryInfo): void {
 }
 
 // The answer after the last attempt. It never throws.
+// How many attempts a request makes: what it asks for, but at least 1 and never more than the retry policy allows.
+export function attemptsFor(request: Pick<ApiRequest, 'maxAttempts'>): number {
+  const asked = request.maxAttempts
+  if (asked === undefined || !Number.isFinite(asked)) return MAX_ATTEMPTS
+  return Math.min(MAX_ATTEMPTS, Math.max(1, Math.floor(asked)))
+}
+
 export async function performCall(deps: ApiClientDeps, request: ApiRequest): Promise<CallOutcome> {
   const base = deps.readBaseUrl()
   if (!base.ok) return { kind: 'unconfigured' }
@@ -60,6 +76,7 @@ export async function performCall(deps: ApiClientDeps, request: ApiRequest): Pro
   const url = base.baseUrl + (request.path.startsWith('/') ? '' : '/') + request.path
   const headers = buildHeaders(request)
   const body = request.body === undefined ? undefined : JSON.stringify(request.body)
+  const maxAttempts = attemptsFor(request)
 
   for (let attempt = 1; ; attempt += 1) {
     const outcome = await sendOnce({
@@ -67,11 +84,11 @@ export async function performCall(deps: ApiClientDeps, request: ApiRequest): Pro
       method: request.method,
       headers,
       ...(body === undefined ? {} : { body }),
-      timeoutMs: deps.timeoutMs,
+      timeoutMs: request.timeoutMs ?? deps.timeoutMs,
       fetchImpl: deps.fetchImpl,
     })
-    if (!isRetryable(outcome) || attempt >= MAX_ATTEMPTS) return outcome
-    notifyRetry(request, { attempt: attempt + 1, maxAttempts: MAX_ATTEMPTS })
+    if (!isRetryable(outcome) || attempt >= maxAttempts) return outcome
+    notifyRetry(request, { attempt: attempt + 1, maxAttempts })
     await deps.sleep(retryDelayMs(attempt))
   }
 }
@@ -81,7 +98,7 @@ export function failureOf(outcome: Exclude<CallOutcome, { kind: 'response' }>): 
   return { code: outcome.kind === 'timeout' ? 'TIMEOUT' : 'NETWORK_ERROR', status: null }
 }
 
-function readProblemCode(body: unknown): ErrorCode | null {
+export function readProblemCode(body: unknown): ErrorCode | null {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return null
   const { code } = body as { code?: unknown }
   return isErrorCode(code) ? code : null

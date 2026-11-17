@@ -1,0 +1,25 @@
+{
+  "request": {
+    "summary": "A scanned batch",
+    "value": {
+      "whCode": "A01",
+      "plant": "5100",
+      "sloc": "1201",
+      "material": "1000234",
+      "specialGrade": "SG1",
+      "batch": "B001"
+    }
+  },
+  "valid": {
+    "summary": "The value passes",
+    "value": {
+      "valid": true
+    }
+  },
+  "notValid": {
+    "summary": "The value does not pass",
+    "value": {
+      "valid": false
+    }
+  }
+}

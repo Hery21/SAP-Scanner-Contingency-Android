@@ -3,8 +3,8 @@
 This folder is the contract between the mobile app and the backend. It is written first: the backend and the app are
 built to match it, and every change to the API starts here.
 
-Status: draft 0.1.0. It covers sign-in and sign-out. Scan records and sync are added when question Q4 in
-docs/PLAN.md is answered.
+Status: draft 0.2.0. It covers sign-in and sign-out, and the Pulp loading screens: the checks, the lists and the posting (Phase 7). Scan records and
+sync are added when question Q4 in docs/PLAN.md is answered.
 
 ## Layout
 
@@ -54,12 +54,15 @@ endpoints do not copy that.
 
 ## Sessions
 
-- Reading data needs no token. Writing data, including sync, needs `Authorization: Bearer <accessToken>`.
+- Reading data that does not depend on who the user is needs no token. Writing data, and reading data that depends on the user's warehouse (the Pulp
+  checks and lists), needs `Authorization: Bearer <accessToken>`.
 - The access token is valid for 24 hours. The app does not read it; it uses `expiresAt`.
 - A user has one active session. A new sign-in replaces the older token. Mobile accounts are separate from web
   accounts, so this does not sign anyone out of the web app.
 - A write answered with 401 makes the app open sign-in and retry the write once. A write answered with 403 shows a "not
   permitted" message and is not retried. The server decides who may write; the app does not hide actions by role.
+- The Pulp reads are treated like a write by the app: a 401 opens the sign-in, and the read is asked again once. The sign-in answer carries the profile of
+  the user (`whCode`, `whLoc`, `loading`), and the app uses it only to decide which menus to show. **The server decides** who may do what, from the token.
 
 ## Versioning
 
@@ -114,6 +117,25 @@ These map the contract onto the existing `AuthenticationController`.
 - The new sign-out handler always answers 204.
 - Remove the old `signInMobile` when the app no longer calls it.
 
+## Notes for the backend: the Pulp loadings
+
+The details are in the path files under `paths/pulp.*.yaml`. The rules that matter most:
+
+- **The user is the one of the token.** A request that names another `whCode` gets 403. A user without `WHCode = A01` and `Loading = X` gets 403 on every Pulp call. The
+  app also hides the menus, but the app is not the control.
+- **"Not valid" is an answer.** A check that finds nothing is `200 { "valid": false }`. Only a real failure is a 4xx or a 5xx. The app must tell "this batch is not in
+  inventory" from "the server could not be reached".
+- **The checks are made at every scan**, from a person with a scanner in the hand. One lookup on `FGInventory` by WHCode, Plant, SLoc, Material and Batch, and one
+  by LastDocID, should have an index. The app asks once, with a timeout of about 8 seconds, and never repeats a check by itself.
+- **Posting is one transaction and is idempotent.** The `Idempotency-Key` is kept with the user and a hash of the body for 24 hours. The same key and body is answered
+  `200` with the stored answer, and posts nothing. The same key with another body is `409 IDEMPOTENCY_KEY_REUSED`.
+- **Posting checks every batch again.** Two operators can scan the same batch, and both checks pass while its Status is still NULL. The update that sets Loaded must
+  find every batch still unloaded, or the whole posting rolls back with `409 BATCH_CONFLICT` and the batches that failed.
+- **`loading` is a flag.** `MasterUser.Loading` is `X` for a user who may load; the API says `true`, as the conventions ask for every flag.
+- **The audit fields and the document number are the server's.** `UpdUser`, `UpdDate` and `UpdTime` are the user and the clock of the server, not of the phone. The PRD
+  says the number is a prefix and the plant (`IWI5100`), which would be the same for every loading of a plant, so the backend adds a running number, and the
+  app shows what it gets.
+
 ## Open items
 
 1. `operatorGroup`: the old mobile sign-in returned it for operators and its shape is not known here. It is left out of
@@ -123,3 +145,9 @@ These map the contract onto the existing `AuthenticationController`.
 4. Lockout: the contract says "the same rule as the web sign-in". Write the numbers here when they are confirmed.
 5. Cross-origin calls from the web development origin must be allowed by the backend (development only).
 6. Decided in 1.1: the contract lives in the mobile repository and the backend copies it from a tag (see Using the contract from the backend repository).
+7. Decided in 7.1: every check runs on the server, at the moment of the scan, and the backend is built by the same team after the mobile app. The mock in the app
+   answers until then (src/api/README.md).
+8. Decided by the owner: a blank `FGInventory.Status` is NULL (the web view shows it as "blank"). Still to confirm: the exact text of "Loaded", and its case.
+9. The document number: the PRD says a prefix and the plant. The contract has the backend add a running number. To confirm with the System Analyst.
+10. The batch check of the PRD does not use the source storage type, although the form has it. The contract follows the PRD. To confirm with the System Analyst.
+11. The special grades are the same for every plant and every user. If they are not, the list needs the plant as a parameter.

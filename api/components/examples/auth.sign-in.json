@@ -13,7 +13,10 @@
         "employeeId": "EMP_EXAMPLE_0001",
         "userName": "operator",
         "name": "Example Operator",
-        "roles": ["Operator"]
+        "roles": ["Operator"],
+        "whCode": "A01",
+        "whLoc": "L01",
+        "loading": true
       }
     }
   },

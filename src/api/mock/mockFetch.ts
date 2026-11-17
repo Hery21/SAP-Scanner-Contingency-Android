@@ -2,6 +2,7 @@ import { SIGN_IN_PATH, SIGN_OUT_PATH } from '../../auth/authClient'
 import type { FetchLike } from '../sendOnce'
 import { replyForSignIn, validationReply, type MockReply } from './mockReplies'
 import { findScenario } from './mockScenarios'
+import { createPulpMock, type MockUser } from './pulpMock'
 
 // How long the slow scenario takes. The mock server uses 20 seconds too: longer than one attempt of the client (15 seconds), so the
 // client gives up and tries again.
@@ -55,26 +56,66 @@ function respond(reply: MockReply) {
   return { status: reply.status, text: () => Promise.resolve(reply.body) }
 }
 
-// A fetch that answers by itself, for the API client of the app. It knows sign-in and sign-out, which is all that the contract has.
-// A path that it does not know is a 404.
+// The path of a URL, without the address. A regular expression and not URL: the URL of React Native does not implement all of it.
+function pathOf(url: string): string {
+  return url.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/?#]*/i, '').replace(/[?#].*$/, '')
+}
+
+// The user that a sign-in made a token for, from the body that the client got: the profile is what the Pulp calls are checked against.
+function userOfSignIn(body: string): { token: string; user: MockUser } | null {
+  try {
+    const parsed: unknown = JSON.parse(body)
+    if (typeof parsed !== 'object' || parsed === null) return null
+    const { accessToken, user } = parsed as { accessToken?: unknown; user?: unknown }
+    if (typeof accessToken !== 'string' || typeof user !== 'object' || user === null) return null
+    const { whCode, loading } = user as { whCode?: unknown; loading?: unknown }
+    if (typeof whCode !== 'string') return null
+    return { token: accessToken, user: { whCode, loading: loading === true } }
+  } catch {
+    return null
+  }
+}
+
+function tokenOf(headers: Readonly<Record<string, string>>): string | null {
+  const found = headers.Authorization ?? headers.authorization ?? ''
+  return found.startsWith('Bearer ') ? found.slice('Bearer '.length) : null
+}
+
+// A fetch that answers by itself, for the API client of the app. It knows sign-in and sign-out, and the Pulp calls of the contract (pulpMock.ts). A path that it
+// does not know is a 404.
 export function createMockFetch(options: MockFetchOptions = {}): FetchLike {
   const now = options.now ?? Date.now
   const slowMs = options.slowMs ?? MOCK_SLOW_MS
   let issued = 0
+  const pulp = createPulpMock({ now, slowMs })
+  // The tokens that this fetch has issued, and who each was issued to.
+  const users = new Map<string, MockUser>()
   return async (url, init) => {
     if (url.endsWith(SIGN_OUT_PATH)) return respond({ status: 204, body: '', delayMs: 0 })
-    if (!url.endsWith(SIGN_IN_PATH)) return respond({ status: 404, body: '', delayMs: 0 })
-    const userName = readUserName(init.body)
-    issued += 1
-    const reply =
-      userName === null
-        ? validationReply()
-        : replyForSignIn(findScenario(userName), userName, {
-            slowMs,
-            now: now(),
-            token: 'mock-access-token-' + issued,
-          })
-    await wait(reply.delayMs, init.signal)
-    return respond(reply)
+    if (url.endsWith(SIGN_IN_PATH)) {
+      const userName = readUserName(init.body)
+      issued += 1
+      const reply =
+        userName === null
+          ? validationReply()
+          : replyForSignIn(findScenario(userName), userName, {
+              slowMs,
+              now: now(),
+              token: 'mock-access-token-' + issued,
+            })
+      const signedIn = reply.status === 200 ? userOfSignIn(reply.body) : null
+      if (signedIn !== null) users.set(signedIn.token, signedIn.user)
+      await wait(reply.delayMs, init.signal)
+      return respond(reply)
+    }
+    const token = tokenOf(init.headers)
+    const answer = pulp.answer(
+      { method: init.method, path: pathOf(url), headers: init.headers, body: init.body },
+      token === null ? null : (users.get(token) ?? null),
+    )
+    if (answer === 'network-down') throw new TypeError('Network request failed')
+    if (answer === null) return respond({ status: 404, body: '', delayMs: 0 })
+    await wait(answer.delayMs, init.signal)
+    return respond(answer)
   }
 }

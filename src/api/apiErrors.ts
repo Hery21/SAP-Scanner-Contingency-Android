@@ -17,6 +17,8 @@ export type ApiErrorCode = ErrorCode | ClientErrorCode
 export type ApiFailure = {
   code: ApiErrorCode
   status: number | null
+  // Only BATCH_CONFLICT carries it: the batches that can no longer be loaded. Nothing else of the body of an answer is kept.
+  batches?: readonly string[]
 }
 
 // For a call that sends a token: a 401 means no token, a bad token or an expired one, so the user has to sign in.

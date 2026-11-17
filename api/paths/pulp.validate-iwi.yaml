@@ -1,0 +1,41 @@
+post:
+  tags:
+    - Pulp
+  operationId: validateIwi
+  summary: Check that an IWI number is valid
+  description: |
+    FGInventory has rows with LastDocID equal to the IWI number, for the WHCode, Plant, SLoc and StrgType, and their Status is Loaded (PRD B.3.3, D.1).
+    Not valid is an answer: 200 with valid false (the app says "IWI No. not valid"). Only the user's own warehouse may be asked about (the whCode must be the WHCode of the token),
+    and only a user with WHCode A01 and Loading true may use the Pulp transactions. Any other user gets 403.
+    The app asks once, with a short timeout, and does not repeat the call by itself: a person is waiting at a scanner.
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/IwiCheckRequest.yaml
+        examples:
+          request:
+            $ref: ../components/examples/pulp.validate-iwi.json#/request
+  responses:
+    '200':
+      description: The answer. valid is true or false.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ValidationResult.yaml
+          examples:
+            valid:
+              $ref: ../components/examples/pulp.validate-iwi.json#/valid
+            notValid:
+              $ref: ../components/examples/pulp.validate-iwi.json#/notValid
+    '400':
+      $ref: ../components/responses/BadRequest.yaml
+    '401':
+      $ref: ../components/responses/Unauthorized.yaml
+    '403':
+      $ref: ../components/responses/Forbidden.yaml
+    '500':
+      $ref: ../components/responses/InternalError.yaml

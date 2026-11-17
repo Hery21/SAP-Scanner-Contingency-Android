@@ -5,6 +5,9 @@ required:
   - userName
   - name
   - roles
+  - whCode
+  - whLoc
+  - loading
 properties:
   employeeId:
     type: string
@@ -20,3 +23,12 @@ properties:
     description: Role names. Always an array, possibly empty.
     items:
       type: string
+  whCode:
+    type: string
+    description: The warehouse code of the user (MasterUser.WHCode). Empty text when the user has none.
+  whLoc:
+    type: string
+    description: The warehouse location of the user (MasterUser.WHLoc). Empty text when the user has none.
+  loading:
+    type: boolean
+    description: True when the user may do the loading transactions (MasterUser.Loading is X). It is a flag, so it is true or false and never X.

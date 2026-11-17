@@ -3,6 +3,21 @@
 Changes to the contract, newest first. The format follows Keep a Changelog. Versions follow Semantic Versioning, as
 described under Versioning in README.md.
 
+## [0.2.0] - draft
+
+### Added
+
+- The Pulp loading screens (Phase 7): `GET /api/v1/master/special-grades`, the four checks `POST /api/v1/pulp/validate-material`, `validate-batch`, `validate-iwi` and
+  `validate-material-in-iwi`, `POST /api/v1/pulp/iwi-batches`, and `POST /api/v1/pulp/loadings` (one transaction, safe to repeat with an `Idempotency-Key`).
+- The error codes `BATCH_CONFLICT` and `IDEMPOTENCY_KEY_REUSED`.
+- The sign-in answer carries the profile of the user: `whCode`, `whLoc` and `loading` (a boolean) in `user`.
+
+### Changed
+
+- `user` of the sign-in answer has three more required members. A client of 0.1.0 ignores them, so this does not break it. A server of 0.1.0 does not send them, and the
+  app of 0.2.0 refuses its answer.
+- Reading data that depends on the user's warehouse needs the bearer token, like a write.
+
 ## [0.1.0] - draft
 
 ### Added

@@ -68,6 +68,8 @@ export const enMessages: Messages = {
     FORBIDDEN: 'You are not permitted to do this.',
     AUTH_PROVIDER_UNAVAILABLE:
       'The company password service did not respond. Please try again shortly.',
+    BATCH_CONFLICT: 'Some batches can no longer be loaded. Scan other batches.',
+    IDEMPOTENCY_KEY_REUSED: 'This save was already sent with other data. Please try again.',
     INTERNAL_ERROR: 'The server had a problem. Please try again later.',
     API_NOT_CONFIGURED: 'The server address is not set in the app.',
     NETWORK_ERROR: 'Cannot reach the server. Check your internet connection.',
