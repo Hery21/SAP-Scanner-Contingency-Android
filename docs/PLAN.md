@@ -153,6 +153,21 @@ Versioning, release signing, a release APK, how the APK reaches the devices.
 | 6.0 | The release: a versionCode, release signing with our own upload key (the key is in the gradle.properties of the user, and a script puts the signing back after every prebuild), a check before the build, one command that builds the APK and looks at its signature, and the runbook (docs/release/README.md). | done |
 | 6.1 | How the APK reaches the devices (adb, a file share, or the mobile device management of the company), and the first real release on the scanner. Waits for the owner. | not started |
 
+#### Phase 7 — The screens of the PRD (outline)
+
+Login, Home, a menu for each category and the screens under it, all drawn from one spec file for each screen (src/spec/README.md). The legacy stock-take stays required and becomes one menu node that opens a screen of its own.
+
+| Unit | What | Status |
+| --- | --- | --- |
+| 7.0 | The spec core: the vocabulary, the field library, the rules, the three Pulp screens and the registry. Pure code, checked against the PRD. | done |
+| 7.1 | The API contract and the mock: the user profile (whCode, whLoc, loading), five checks, one post. Needs open questions Q3 and Q4. | not started |
+| 7.2 | The field components: FormField, SelectField, ScanField. | not started |
+| 7.3 | SpecScreen: the header, the fields, the server checks, the scanned batches, the Save / Cancel sheet, the post. | not started |
+| 7.4 | Navigation: the login gate, the menu screen, one dynamic route, menu access, Settings on Home. Replaces the bottom tabs (Q1). | not started |
+| 7.5 | Login to the PRD: the limits, the inline errors on blur and on submit, the show / hide eye. | not started |
+| 7.6 | The other categories (APR, APR SMG, APY, BIN TO BIN, IHP): one spec file for each screen. Needs their PRD sections. | not started |
+| 7.7 | A draft: the form and the scanned batches kept on the device. Needs Q7. | not started |
+
 ### Rules for every unit (the checklist a plan must satisfy)
 
 1. The tests come from the unit's test list, are written first, and are seen failing (`run` with `expectFail`) before the code.

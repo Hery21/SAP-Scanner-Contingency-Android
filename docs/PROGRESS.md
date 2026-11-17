@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 1488
-- Test files: 90
+- Total tests passing: 1762
+- Test files: 96
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -614,6 +614,26 @@ Status: unit 6.0 is done: the version, the release signing, the checks and the b
 - .env.production is not committed (Phase 1.3 made git ignore it), so every computer that builds a release needs its own copy. It holds only the public address of the backend. The check refuses the placeholder, an address that is not https, an address of this computer, a variable that is not EXPO_PUBLIC_, and the mock mode (a release ignores it and is always live).
 - Not decided, and written as such in the runbook: how the APK reaches the devices. The ways are adb over USB, a file share with the operator tapping the APK, and the mobile device management of the company (for example Zebra StageNow, SOTI or Intune). It needs an answer from the owner. That is unit 6.1.
 - Not verified, because the environment where this plan was written had no Android SDK, no jest and no keystore: (1) the real build.gradle of Expo SDK 57: the patch is written against the template of React Native 0.71 and later and refuses anything else; (2) a real prebuild, a real assembleRelease, and a real apksigner; the build script was exercised only with stand-ins for those three; (3) that the release JavaScript bundle reads .env.production (Expo loads it when NODE_ENV is production): after the first release, install it and sign in: it must reach the https address; (4) how the commands are quoted on Windows when a path has a space in it; (5) installing and updating the APK on the scanner. The icon, the adaptive icon and the splash image are still the Expo placeholders (Phase 0.4), and the package name should be confirmed before the first APK is handed out (Phase 0.4).
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 7.0 — The spec core — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The vocabulary of a screen (ScreenSpec, FieldDef, ScanList, MenuNode), and the field library: 19 fields of the PRD, each defined once | src/spec/types.ts, src/spec/fields.ts | 41a2b1d (feat), 0540e47 (test) |
+| The rules as pure functions: errors, initial values, the signature of a server check, what blocks the list, how a scan is accepted, what is posted, the menu a user sees, and the path of a menu | src/spec/engine.ts | 41a2b1d (feat), 0540e47 (test) |
+| The three Pulp screens, one file each, and the registry with the menu tree | src/modules/pulp/*.screen.ts, src/modules/registry.ts | 41a2b1d (feat), 0540e47 (test) |
+| The README: how to add a screen, the rules, the PRD inconsistencies, the questions | src/spec/README.md | 41a2b1d (feat) |
+| Tests, and the PRD expectations that the specs are compared with | src/spec/*.test.ts, src/modules/**/*.test.ts, src/modules/pulp/prdExpectations.ts | 0540e47 (test) |
+- What was asked: the PRD screens all look the same (login, Home, a submenu, then a screen with fields and a table of scanned items), so build reusable pages and fields, with one file for each menu, like the resource-page project. This unit is the data and the rules. The screens that draw it are 7.2 and 7.3.
+- The finding behind it: the PRD describes its 44 fields in 9 ways, and they are 3 kinds (text, dropdown, barcode field). 13 of the 23 field names are on more than one loading form, and every field is mandatory. So a field is defined once, and a menu is a list of references to it.
+- One route for every menu: Expo Router has dynamic routes, so nothing is generated (unit 7.4). Adding a menu is one *.screen.ts file and three lines in the registry.
+- A server check that passed is only good for the values that it was asked about: changing the Plant after the Material was accepted asks again. This is the signature of a check, and the same idea drops the scanned batches when the fields that they were checked against change.
+- The same batch twice is refused. The PRD does not say so, and without it the operator reaches the Quantity with fewer physical batches.
+- A typed number (SLoc, Container ID, OD Number, IWI No.) is text with a numeric keyboard, so that 00123 keeps its zeros. This settles the open question of the PRD about leading zeros.
+- The PRD does not agree with itself in ten places (WH Location, Destination Storage Type, the SLoc condition, Printer, the Batch field on LCR Container, the columns, two messages, Quantity, Nota No). The README says what is used for each, so that the System Analyst can change it.
+- The specs are compared with the PRD, and not with themselves: src/modules/pulp/prdExpectations.ts is copied by hand from the field tables. The comparison is itself tested with 16 deliberate mistakes in copies of the real specs.
+- The names of the server checks and the post path are a proposal for the backend (unit 7.1). Open questions for the System Analyst (Q1 to Q10) are in src/spec/README.md. None of them blocks this unit.
+- Not verified, because the environment where this plan was written had no jest: the suite was run there with a small runner of its own, with the same describe, it and expect calls, and the code was broken 62 ways to see that the tests notice (all were caught but one change that does not change behaviour). jest, the lint rules and Prettier were not run. No React component exists yet, so how a screen looks, the focus after a scan and the dropdown on a small phone are untested.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Deferred and known gaps
