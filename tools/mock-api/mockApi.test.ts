@@ -346,3 +346,33 @@ describe('mock API: cross-origin calls from the web development origin', () => {
     expect(headerText(reply, 'access-control-allow-origin')).toBe('*')
   })
 })
+
+describe('mock API: the profile of the user', () => {
+  it('gives the operator warehouse A01, location L01 and the right to load', async () => {
+    const result = parsed(await signIn('operator'))
+    if (!result.ok) throw new Error('expected a session')
+    expect(result.session.user).toMatchObject({ whCode: 'A01', whLoc: 'L01', loading: true })
+  })
+  it('gives otherwh another warehouse, and noloading no right to load', async () => {
+    const other = parsed(await signIn('otherwh'))
+    const plain = parsed(await signIn('noloading'))
+    if (!other.ok || !plain.ok) throw new Error('expected two sessions')
+    expect(other.session.user).toMatchObject({ whCode: 'B02', whLoc: 'L09', loading: true })
+    expect(plain.session.user).toMatchObject({ whCode: 'A01', whLoc: 'L01', loading: false })
+  })
+  it('gives every user that signs in a profile, because the parser refuses an answer without one', async () => {
+    const names = scenarios
+      .filter((scenario) => scenario.outcome === 'success')
+      .map((scenario) => scenario.userName)
+    expect(names.length).toBeGreaterThanOrEqual(6)
+    for (const name of names) {
+      const result = parsed(await signIn(name))
+      expect({ name, ok: result.ok }).toEqual({ name, ok: true })
+    }
+  })
+  it('sends the loading flag as true or false, never as the X of MasterUser', async () => {
+    const reply = await signIn('operator')
+    const user = (JSON.parse(reply.text) as { user: { loading: unknown } }).user
+    expect(user.loading).toBe(true)
+  })
+})

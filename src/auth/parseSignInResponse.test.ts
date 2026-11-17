@@ -64,9 +64,12 @@ describe('parseSignInResponse: a successful sign-in', () => {
     expect(Object.keys(result.session).sort()).toEqual(['accessToken', 'expiresAt', 'user'])
     expect(Object.keys(result.session.user).sort()).toEqual([
       'employeeId',
+      'loading',
       'name',
       'roles',
       'userName',
+      'whCode',
+      'whLoc',
     ])
     expect(JSON.stringify(result)).not.toContain('must-not-be-copied')
   })
