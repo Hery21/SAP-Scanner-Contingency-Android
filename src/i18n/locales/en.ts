@@ -34,10 +34,12 @@ export const enMessages: Messages = {
   home: {
     signedInAs: 'Signed in as {name}',
     notSignedIn: 'Not signed in',
-    devWrite: 'Test a write (development only)',
-    devSignOut: 'Sign out (development only)',
-    devApiMock: 'API: mock, no backend is used (development only)',
-    devApiLive: 'API: live, the backend at EXPO_PUBLIC_API_URL (development only)',
+    devBadge: 'Dev only',
+    devTitle: 'Development tools',
+    devWrite: 'Test a write',
+    devSignOut: 'Sign out',
+    devApiMock: 'Mock API, no backend',
+    devApiLive: 'Live API (EXPO_PUBLIC_API_URL)',
   },
   signIn: {
     title: 'Sign in',

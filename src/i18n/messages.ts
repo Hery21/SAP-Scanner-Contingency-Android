@@ -53,6 +53,9 @@ export type Messages = {
     // One line of the development block: which API this development build talks to.
     devApiMock: string
     devApiLive: string
+    // The development tools card: a small badge, and its title. The explanation is said once here, and not in each label.
+    devBadge: string
+    devTitle: string
   }
   signIn: {
     title: string

@@ -36,8 +36,9 @@ export function Button({
       onPress={inactive ? undefined : onPress}
       testID={testID}
       style={({ pressed }) => ({
-        minHeight: theme.layout.touchTargetMinimum,
-        height: theme.layout.buttonHeight,
+        // A minimum, not a fixed height: a label that wraps to two lines grows the button. A label of one line is as tall as before.
+        minHeight: theme.layout.buttonHeight,
+        paddingVertical: theme.spacing.sm,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -65,6 +66,8 @@ export function Button({
       <Text
         style={{
           color: textColor,
+          flexShrink: 1,
+          textAlign: 'center',
           fontFamily: theme.typography.family.semibold,
           fontSize: theme.typography.size.bodyLarge,
           lineHeight: theme.typography.lineHeight.bodyLarge,

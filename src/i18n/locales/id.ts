@@ -34,10 +34,12 @@ export const idMessages: Messages = {
   home: {
     signedInAs: 'Masuk sebagai {name}',
     notSignedIn: 'Belum masuk',
-    devWrite: 'Uji kirim data (hanya untuk pengembangan)',
-    devSignOut: 'Keluar (hanya untuk pengembangan)',
-    devApiMock: 'API: tiruan, tanpa backend (hanya untuk pengembangan)',
-    devApiLive: 'API: langsung, backend di EXPO_PUBLIC_API_URL (hanya untuk pengembangan)',
+    devBadge: 'Khusus dev',
+    devTitle: 'Alat pengembangan',
+    devWrite: 'Uji kirim data',
+    devSignOut: 'Keluar',
+    devApiMock: 'API tiruan, tanpa backend',
+    devApiLive: 'API langsung (EXPO_PUBLIC_API_URL)',
   },
   signIn: {
     title: 'Masuk',

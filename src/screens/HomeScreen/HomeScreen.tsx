@@ -1,18 +1,18 @@
 import { Text, View } from 'react-native'
 import type { ApiResult } from '../../api/callApi'
 import { useAuth } from '../../auth/useAuth'
-import { Button } from '../../components/Button/Button'
+import { DevToolsCard } from '../../components/DevToolsCard/DevToolsCard'
+import { ScanCardList } from '../../components/ScanCardList/ScanCardList'
+import { readApiMode } from '../../config/apiMode/apiMode'
+import type { ApiMode } from '../../config/apiMode/resolveApiMode'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
-import { readApiMode } from '../../config/apiMode/apiMode'
-import type { ApiMode } from '../../config/apiMode/resolveApiMode'
-import { ScanCardList } from '../../components/ScanCardList/ScanCardList'
 
 export type HomeScreenProps = {
-  // The two buttons below exist in development only. They go when the real screens come.
+  // The development tools exist in development only. They go when the real screens come.
   showDevTools?: boolean
-  // Which API the development line says is in use. Without it, the page reads EXPO_PUBLIC_API_MODE.
+  // Which API the development card says is in use. Without it, the page reads EXPO_PUBLIC_API_MODE.
   apiMode?: ApiMode
 }
 
@@ -21,7 +21,7 @@ function writeThatSendsNothing(): Promise<ApiResult> {
   return Promise.resolve({ ok: true, status: 204, body: undefined })
 }
 
-// The empty home page for now: it says who is signed in.
+// The Data tab: who is signed in, the development tools (a card, in development only), and the scans of this run of the app as cards.
 export function HomeScreen({ showDevTools = __DEV__, apiMode = readApiMode() }: HomeScreenProps) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
@@ -58,33 +58,12 @@ export function HomeScreen({ showDevTools = __DEV__, apiMode = readApiMode() }: 
         </Text>
       ) : null}
       {showDevTools ? (
-        <View style={{ gap: theme.spacing.md }}>
-          <Text
-            testID="home-api-mode"
-            style={{
-              color: theme.colors.textSecondary,
-              fontFamily: theme.typography.family.regular,
-              fontSize: theme.typography.size.bodySmall,
-              lineHeight: theme.typography.lineHeight.bodySmall,
-            }}
-          >
-            {apiMode === 'mock' ? messages.home.devApiMock : messages.home.devApiLive}
-          </Text>
-          <Button
-            label={messages.home.devWrite}
-            onPress={() => void runWrite(writeThatSendsNothing)}
-            variant="secondary"
-            testID="home-dev-write"
-          />
-          {status === 'signedIn' ? (
-            <Button
-              label={messages.home.devSignOut}
-              onPress={() => void signOut()}
-              variant="secondary"
-              testID="home-dev-sign-out"
-            />
-          ) : null}
-        </View>
+        <DevToolsCard
+          apiMode={apiMode}
+          signedIn={status === 'signedIn'}
+          onWrite={() => void runWrite(writeThatSendsNothing)}
+          onSignOut={() => void signOut()}
+        />
       ) : null}
       <ScanCardList />
     </View>
