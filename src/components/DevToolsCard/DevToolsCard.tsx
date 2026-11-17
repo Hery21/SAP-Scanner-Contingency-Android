@@ -11,13 +11,21 @@ export type DevToolsCardProps = {
   signedIn: boolean
   onWrite: () => void
   onSignOut: () => void
+  // Opens the preview of a form. The button is there only when this is given.
+  onPreview?: () => void
 }
 
 // Everything that exists in development only, in one card: a small badge that says so, a title, the line that says which API is used (with a dot:
 // amber for the mock, green for the real backend), and the buttons, one under the other and as wide as the card. The explanation is said once,
 // by the badge and the title, so a label can be a verb of a few words and fit on one line. It goes when the real screens come.
 // The ids: dev-tools, dev-tools-badge, dev-tools-title, dev-tools-status-dot, home-api-mode, home-dev-write and home-dev-sign-out.
-export function DevToolsCard({ apiMode, signedIn, onWrite, onSignOut }: DevToolsCardProps) {
+export function DevToolsCard({
+  apiMode,
+  signedIn,
+  onWrite,
+  onSignOut,
+  onPreview,
+}: DevToolsCardProps) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const mock = apiMode === 'mock'
@@ -105,6 +113,14 @@ export function DevToolsCard({ apiMode, signedIn, onWrite, onSignOut }: DevTools
           variant="secondary"
           testID="home-dev-write"
         />
+        {onPreview === undefined ? null : (
+          <Button
+            label={messages.home.devPreview}
+            onPress={onPreview}
+            variant="secondary"
+            testID="home-dev-preview"
+          />
+        )}
         {signedIn ? (
           <Button
             label={messages.home.devSignOut}

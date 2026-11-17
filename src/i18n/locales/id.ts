@@ -40,6 +40,22 @@ export const idMessages: Messages = {
     devSignOut: 'Keluar',
     devApiMock: 'API tiruan, tanpa backend',
     devApiLive: 'API langsung (EXPO_PUBLIC_API_URL)',
+    devPreview: 'Pratinjau formulir',
+  },
+  form: {
+    choose: 'Pilih',
+    chooseTitle: 'Pilih {field}',
+    close: 'Tutup',
+    fromAccount: 'Dari akun Anda',
+    selected: 'Terpilih',
+    noOptions: 'Tidak ada pilihan.',
+    scanLocked: 'Lengkapi formulir sebelum memindai.',
+    previewTitle: 'Pratinjau formulir',
+    previewIntro:
+      'Formulir {screen}, digambar dari spesifikasinya. Hanya untuk pengembangan: tidak ada yang dikirim.',
+    previewCheck: 'Periksa formulir',
+    previewOk: 'Formulir sudah lengkap.',
+    previewProblems: '{count} kolom perlu diperbaiki.',
   },
   signIn: {
     title: 'Masuk',

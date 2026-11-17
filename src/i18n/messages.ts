@@ -56,6 +56,28 @@ export type Messages = {
     // The development tools card: a small badge, and its title. The explanation is said once here, and not in each label.
     devBadge: string
     devTitle: string
+    // The development button that opens the preview of a form (Phase 7.2).
+    devPreview: string
+  }
+  form: {
+    // The form fields of the PRD screens (Phase 7). The label of a field comes from its spec, and not from here.
+    // The text of an empty dropdown, and the title of the list that opens (placeholder field: the label of the field).
+    choose: string
+    chooseTitle: string
+    close: string
+    // Under a field that is filled from the account of the signed-in user and cannot be changed.
+    fromAccount: string
+    // What a screen reader says for the chosen choice, and when a dropdown has no choice to give.
+    selected: string
+    noOptions: string
+    // Instead of the scan field, while the form above it is not complete.
+    scanLocked: string
+    // The development preview of a form. Placeholders: screen (the name of the screen), count (the number of fields with an error).
+    previewTitle: string
+    previewIntro: string
+    previewCheck: string
+    previewOk: string
+    previewProblems: string
   }
   signIn: {
     title: string

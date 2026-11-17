@@ -14,6 +14,8 @@ export type HomeScreenProps = {
   showDevTools?: boolean
   // Which API the development card says is in use. Without it, the page reads EXPO_PUBLIC_API_MODE.
   apiMode?: ApiMode
+  // Opens the preview of a form, from the development card. Without it there is no such button.
+  onPreview?: () => void
 }
 
 // A write that sends nothing. It only makes the app ask for a sign-in when nobody is signed in.
@@ -22,7 +24,11 @@ function writeThatSendsNothing(): Promise<ApiResult> {
 }
 
 // The Data tab: who is signed in, the development tools (a card, in development only), and the scans of this run of the app as cards.
-export function HomeScreen({ showDevTools = __DEV__, apiMode = readApiMode() }: HomeScreenProps) {
+export function HomeScreen({
+  showDevTools = __DEV__,
+  apiMode = readApiMode(),
+  onPreview,
+}: HomeScreenProps) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const { status, session, runWrite, signOut } = useAuth()
@@ -63,6 +69,7 @@ export function HomeScreen({ showDevTools = __DEV__, apiMode = readApiMode() }: 
           signedIn={status === 'signedIn'}
           onWrite={() => void runWrite(writeThatSendsNothing)}
           onSignOut={() => void signOut()}
+          onPreview={onPreview}
         />
       ) : null}
       <ScanCardList />

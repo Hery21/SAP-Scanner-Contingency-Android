@@ -17,7 +17,11 @@ export type TextFieldProps = {
   autoCorrect?: boolean
   textContentType?: TextInputProps['textContentType']
   returnKeyType?: TextInputProps['returnKeyType']
+  // The keyboard that opens. A number that is typed is still text, so that 00123 keeps its zeros.
+  keyboardType?: TextInputProps['keyboardType']
   onSubmitEditing?: () => void
+  // Called when the field loses the focus, so that a form can check it then.
+  onBlur?: () => void
   inputRef?: Ref<TextInput>
   // Shown at the right end of the box, inside the border. The password toggle is one.
   endAdornment?: ReactNode
@@ -40,7 +44,9 @@ export function TextField({
   autoCorrect,
   textContentType,
   returnKeyType,
+  keyboardType,
   onSubmitEditing,
+  onBlur,
   inputRef,
   endAdornment,
   testID,
@@ -94,9 +100,13 @@ export function TextField({
           autoCorrect={autoCorrect}
           textContentType={textContentType}
           returnKeyType={returnKeyType}
+          keyboardType={keyboardType}
           onSubmitEditing={onSubmitEditing}
           onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onBlur={() => {
+            setFocused(false)
+            onBlur?.()
+          }}
           testID={testID}
           style={{
             flex: 1,
