@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 1384
-- Test files: 85
+- Total tests passing: 1488
+- Test files: 90
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -595,7 +595,26 @@ Status: not started.
 
 ### Phase 6 — Release
 
-Status: not started.
+Status: unit 6.0 is done: the version, the release signing, the checks and the build script, and the runbook. Open: the first real release (it needs the upload key: docs/release/README.md, step 1) and how the APK reaches the devices (6.1).
+
+#### 6.0 — The release — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| android.versionCode in app.json; four npm scripts (release:bump, release:check, release:sign, release:android); *.keystore and *.jks ignored by git | app.json, package.json, .gitignore | 426ff53 (feat), ca3c563 (test) |
+| bump-version: raises the version and the versionCode, and keeps package.json equal; text edits, so the formatting is untouched; refuses anything odd and writes nothing | tools/release/bump-version.mjs | 426ff53 (feat), ca3c563 (test) |
+| patch-signing: adds a release signing config to the generated build.gradle, from the HANA_UPLOAD_* properties of the user, and points the release build type at it; refuses a build.gradle that is not shaped as expected; safe to run twice | tools/release/patch-signing.mjs | 426ff53 (feat), ca3c563 (test) |
+| check-release: the version, .env.production, the key; never prints a password | tools/release/check-release.mjs | 426ff53 (feat), ca3c563 (test) |
+| build-android: check, prebuild --clean, patch, assembleRelease inside android/, then the size, the SHA-256 and the signature; stops when the APK is signed with the debug key | tools/release/build-android.mjs, tools/release/shared.mjs | 426ff53 (feat), ca3c563 (test) |
+| The runbook, and the example of .env.production | docs/release/README.md, docs/release/env.production.example | 426ff53 (feat), ca3c563 (test) |
+| Tests: they run the scripts for real, in folders that they make and remove | tools/release/*.test.ts, tools/release/releaseTestSupport.ts | ca3c563 (test) |
+- Why this was needed: app.json had no versionCode, which Android compares to decide whether an APK is an update. And the Android project that prebuild generates signs the release build with the DEBUG key, which is the same on every machine, so an APK like that must not be handed out. Expo's guide for a local release build says to edit android/app/build.gradle and android/gradle.properties by hand, and both are deleted by prebuild --clean. So the key is in the gradle.properties of the user (nothing secret is in the repository) and a script puts the signing back after every prebuild.
+- The key is the one thing that cannot be recovered. If it is lost, an APK signed with another key cannot update the installed app: the old app has to be uninstalled first, and that deletes its data (once Phase 5 stores scans on the device, the scans that were not sent). The runbook says to back it up twice before the first release.
+- The patch refuses a build.gradle that is not shaped as expected and says that no release must be built, so a release is never silently signed with the debug key. Expo may change the template with an SDK: if it does, the message says so and nothing is patched.
+- The version is raised by a script that edits text. A rewrite with JSON.stringify would spread the inline list of permissions in app.json over several lines, and then prettier --check would fail on it.
+- .env.production is not committed (Phase 1.3 made git ignore it), so every computer that builds a release needs its own copy. It holds only the public address of the backend. The check refuses the placeholder, an address that is not https, an address of this computer, a variable that is not EXPO_PUBLIC_, and the mock mode (a release ignores it and is always live).
+- Not decided, and written as such in the runbook: how the APK reaches the devices. The ways are adb over USB, a file share with the operator tapping the APK, and the mobile device management of the company (for example Zebra StageNow, SOTI or Intune). It needs an answer from the owner. That is unit 6.1.
+- Not verified, because the environment where this plan was written had no Android SDK, no jest and no keystore: (1) the real build.gradle of Expo SDK 57: the patch is written against the template of React Native 0.71 and later and refuses anything else; (2) a real prebuild, a real assembleRelease, and a real apksigner; the build script was exercised only with stand-ins for those three; (3) that the release JavaScript bundle reads .env.production (Expo loads it when NODE_ENV is production): after the first release, install it and sign in: it must reach the https address; (4) how the commands are quoted on Windows when a path has a space in it; (5) installing and updating the APK on the scanner. The icon, the adaptive icon and the splash image are still the Expo placeholders (Phase 0.4), and the package name should be confirmed before the first APK is handed out (Phase 0.4).
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Deferred and known gaps
 

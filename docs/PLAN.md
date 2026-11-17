@@ -148,6 +148,11 @@ preference a place to be stored.
 
 Versioning, release signing, a release APK, how the APK reaches the devices.
 
+| Unit | What | Status |
+| --- | --- | --- |
+| 6.0 | The release: a versionCode, release signing with our own upload key (the key is in the gradle.properties of the user, and a script puts the signing back after every prebuild), a check before the build, one command that builds the APK and looks at its signature, and the runbook (docs/release/README.md). | done |
+| 6.1 | How the APK reaches the devices (adb, a file share, or the mobile device management of the company), and the first real release on the scanner. Waits for the owner. | not started |
+
 ### Rules for every unit (the checklist a plan must satisfy)
 
 1. The tests come from the unit's test list, are written first, and are seen failing (`run` with `expectFail`) before the code.
