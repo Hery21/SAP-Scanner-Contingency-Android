@@ -160,7 +160,7 @@ Login, Home, a menu for each category and the screens under it, all drawn from o
 | Unit | What | Status |
 | --- | --- | --- |
 | 7.0 | The spec core: the vocabulary, the field library, the rules, the three Pulp screens and the registry. Pure code, checked against the PRD. | done |
-| 7.1 | The API contract and the mock: the user profile (whCode, whLoc, loading), five checks, one post. Needs open questions Q3 and Q4. | not started |
+| 7.1 | The API contract 0.2.0 and the mock: the profile of the user in the sign-in answer, the special grades, four checks, the batches of an IWI and the posting (idempotent), the client for them (src/pulp), and the mock in the app. | done |
 | 7.2 | The field components: FormField, SelectField, ScanField. | not started |
 | 7.3 | SpecScreen: the header, the fields, the server checks, the scanned batches, the Save / Cancel sheet, the post. | not started |
 | 7.4 | Navigation: the login gate, the menu screen, one dynamic route, menu access, Settings on Home. Replaces the bottom tabs (Q1). | not started |

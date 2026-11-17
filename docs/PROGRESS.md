@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 1762
-- Test files: 96
+- Total tests passing: 2071
+- Test files: 105
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -635,6 +635,29 @@ Status: unit 6.0 is done: the version, the release signing, the checks and the b
 - The names of the server checks and the post path are a proposal for the backend (unit 7.1). Open questions for the System Analyst (Q1 to Q10) are in src/spec/README.md. None of them blocks this unit.
 - Not verified, because the environment where this plan was written had no jest: the suite was run there with a small runner of its own, with the same describe, it and expect calls, and the code was broken 62 ways to see that the tests notice (all were caught but one change that does not change behaviour). jest, the lint rules and Prettier were not run. No React component exists yet, so how a screen looks, the focus after a scan and the dropdown on a small phone are untested.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 7.1 — The API contract, the client and the mock — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Contract 0.2.0: the special grades, four checks, the batches of an IWI and the posting (one transaction, safe to repeat); the profile of the user in the sign-in answer; the codes BATCH_CONFLICT and IDEMPOTENCY_KEY_REUSED. The three loading headers are written from the screens of 7.0 | api/ | 78cf4e1 (feat), b6274ad (test) |
+| The client of the loading screens: callCheck, callSpecialGrades, callPostLoading, a reader for each answer, and the idempotency key | src/pulp | 78cf4e1 (feat), b6274ad (test) |
+| A call of the API client can have extra headers, its own timeout and its own number of attempts | src/api/callApi.ts, src/api/apiErrors.ts | 78cf4e1 (feat), b6274ad (test) |
+| The session holds the profile of the user (whCode, whLoc, loading), the stored shape is version 2, and userProfileOf gives the profile that the specs use | src/auth, src/spec/userProfile.ts | 78cf4e1 (feat), b6274ad (test) |
+| The mock in the app answers all of it and does what the backend has to do; two new users, otherwh and noloading | src/api/mock, tools/mock-api/scenarios.mjs | 78cf4e1 (feat), b6274ad (test) |
+| Tests | the test file of each unit, src/pulp/pulpContract.test.ts, src/api/mock/pulpMock.test.ts | b6274ad (test) |
+- What was decided with the owner: every check runs on the server at the moment of the scan; the backend is built by this team after the mobile app, so the contract is the hand-off, and the mock in the app answers until then; a blank FGInventory.Status is NULL.
+- The paths follow the convention of api/README.md (a noun for data, a verb phrase for an action): `/api/v1/pulp/validate-batch`, not `/pulp/validations/batch` as the proposal had it. The checks are POSTs, because a value such as 007 must not go in an address.
+- `loading` is a boolean in the API, because api/README.md says that a flag is true or false and never X or Y. The backend maps MasterUser.Loading = X to true. `userProfileOf` turns it back into X for the specs and the menu.
+- Not valid is an ANSWER: 200 with `valid: false`. Only a real failure is a 4xx or a 5xx. The app can then tell "this batch is not in inventory" from "the server could not be reached".
+- A check is made once and waits 8 seconds. The client had one rule for every call (three attempts of 15 seconds, about 47 seconds in all), which would leave a person at a scanner waiting for most of a minute. A read of a list and the posting keep the rule. The posting is safe to try again because every attempt, and the replay after a sign-in, sends the same Idempotency-Key.
+- A posting is checked again at the moment it is made: two operators can scan the same batch while its Status is still NULL. The backend answers 409 BATCH_CONFLICT with the batches that failed, and the client brings them to the screen (error.batches). That is the only failure that carries more than a code and a status.
+- The 0.1.0 sign-in answer is refused by this app (it has no profile), and a session that was stored before the profile existed is removed: every operator signs in once after this update. This is what STORAGE_VERSION is for.
+- The mock in the app does what the backend must: the token says who asks; only the own warehouse; only WHCode A01 with Loading true may use Pulp (otherwh and noloading get 403); one document for each Idempotency-Key (200 for the same body, 409 for another); a posting is checked against the screen that it is for. NETDOWN, SLOW and a Trans ID of CONFLICT make it fail like a lost connection, answer late, and answer 409. The data is in src/api/README.md.
+- The mock SERVER (npm run mock:api) answers sign-in and sign-out only, with the profile. The Pulp calls are answered by the mock in the app. Add them to the server if the backend developer wants to see real HTTP.
+- Questions that are still open for the System Analyst, and are in api/README.md (Open items): the exact text of "Loaded"; the document number (the PRD says a prefix and the plant, which repeats, so the contract has a running number); whether the batch check should use the source storage type (the PRD does not); whether the special grades depend on the plant.
+- After this plan: tag the commit of the contract, once, as api/README.md asks: `git tag -a api-v0.2.0 -m "API contract 0.2.0" 78cf4e1`.
+- Not verified, because the environment where this plan was written had no jest, no Redocly and no network: the tests were run there with a small runner of its own (about 1,300 of them, with the same describe, it and expect calls), the contract was checked with a script of its own (every reference, every example against its schema, the conventions of api/README.md), and the code was broken 71 ways to see that the tests notice (all were caught, after five weaknesses in the tests were fixed). jest, Redocly (npm run api:lint runs in this plan), the full lint rules and Prettier were not run there. Nothing was tried on a device. No screen uses these calls yet (7.3).
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass, and npm run api:lint passes.
 
 ### Deferred and known gaps
 
