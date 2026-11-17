@@ -41,6 +41,10 @@
   },
   "scripts": {
     "mock:api": "node tools/mock-api/server.mjs",
+    "release:bump": "node tools/release/bump-version.mjs",
+    "release:check": "node tools/release/check-release.mjs",
+    "release:sign": "node tools/release/patch-signing.mjs",
+    "release:android": "node tools/release/build-android.mjs",
     "api:lint": "npx --yes @redocly/cli@2 lint api/openapi.yaml --config api/redocly.yaml",
     "start": "expo start",
     "android": "expo run:android",
