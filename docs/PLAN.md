@@ -135,6 +135,7 @@ Cards, not a table.
 | Unit | What | Status |
 | --- | --- | --- |
 | 4.0 | The Data tab shows the scans of this run of the app as cards (a card, a list with an empty state, one store that the scan screen puts each scan into). In memory only. | done |
+| 4.0a | The development tools of the Data tab are one card (a badge, a title, the API line, the buttons) with short labels, and the Button has a minimum height instead of a fixed one, so that a label that wraps has room. The design rules are in docs/DESIGN-RULES.md. | done |
 | 4.1 | Loading and error states, and opening a card. Needs the scans in storage (Phase 5) and the scan record (Q4). | not started |
 
 ### Phase 5 — Offline storage and sync (outline; Q4)

@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-11-16
+Last updated: 2026-11-17
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 1341
-- Test files: 82
+- Total tests passing: 1384
+- Test files: 85
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -569,6 +569,24 @@ Status: unit 4.0 is done: the Data tab shows the scans of this run of the app as
 - A card shows the code and the time (HH:mm:ss), no date: the list is one run of the app.
 - No loading state, no error state and no opening of a card yet: nothing loads or fails while the scans are in memory, and what a record holds is Q4.
 - Not verified: how the list and the cards look and scroll on the web, on the emulator and on a device, in both colour schemes and both languages, with a few scans and with 200; that the FlatList draws the first cards in the test renderer (it draws the first ten at the start, and the tests use fewer); and that the list scrolls under the signed-in line and the development buttons on a small phone. The old tests of the home page were not edited and were not run against the list here.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 4.0a — Development tools card and a Button that wraps — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Button: a minimum height (the same 44 points) and a vertical padding instead of a fixed height; the label is centred and may shrink and wrap | src/components/Button/Button.tsx | 2df8ddf (feat), 98e18d7 (test) |
+| DevToolsCard: a badge, a title, the line about the API with a dot, and the buttons one under the other | src/components/DevToolsCard/DevToolsCard.tsx | 2df8ddf (feat), 98e18d7 (test) |
+| The Data tab is built around the card; its ids and its behaviour are the same | src/screens/HomeScreen/HomeScreen.tsx | 2df8ddf (feat), 98e18d7 (test) |
+| Shorter development labels and API lines, and two new texts, in both languages | src/i18n | 2df8ddf (feat) |
+| The design rules: buttons, grouping, text, and what to look at before a screen is done | docs/DESIGN-RULES.md | 2df8ddf (feat) |
+| Tests | the test file of each unit | 98e18d7 (test) |
+- What the owner asked for: the button on the Data tab looked too full in the Bahasa version, and should follow best practice so that it looks as pleasing as possible. The screenshot that came with the request was the old sign-in screen, so the plan worked from the cause.
+- The cause: the Button had a fixed height of 44 points, and a label that is too long for one line wraps to two, which do not fit in 44 points. The label also held an explanation: "Uji kirim data (hanya untuk pengembangan)". Indonesian is usually a third longer than English, so it showed there first.
+- The fix, in three parts: the Button has a minimum height and a vertical padding (a label of one line looks as before, a longer one grows the button and keeps its room); the explanation moved out of the labels into a card that says once that it is for development; the labels are verbs of a few words, and a test caps the development labels at 20 characters in both languages.
+- The Button is shared. The sign-in button, the retry and the other buttons change only when their label wraps. A label of one line is as tall as before. The old Button tests were not edited: they look at the minimum height, which is unchanged.
+- The texts were replaced by their key with a pattern, so it did not matter what they said before.
+- The buttons are stacked and not side by side: two buttons in a row would each have about 110 points for the label on a 360 point phone, which is the same problem in a smaller box.
+- Not verified: how the card, the badge and the buttons look on the web, on the emulator and on the scanner, in both languages and both colour schemes, at the largest text size of the phone, and on a small phone; and how much room the list of scans has below the card on a small phone. The old tests of the home page and of the sign-in were not run against the changed Button here.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Phase 5 — Offline storage and sync
