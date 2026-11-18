@@ -4,24 +4,40 @@ import { darkTheme, lightTheme } from '../../theme/theme'
 import { TOGGLE_THEME, ThemeToggle, Themed } from '../componentTestSupport'
 import { AppStack } from './AppStack'
 
-// The navigator is faked: it keeps the props it was given and the screens that it holds.
+// The navigator is faked: it keeps the props it was given and the screens that it holds. A guarded group holds its screens only while its guard is true.
 type Screen = { name: string; options: Record<string, unknown> }
+type Node = { type: unknown; props: { name?: string; guard?: boolean; children?: unknown } }
 const mockStack: { screenOptions?: unknown; screens: Screen[] } = { screens: [] }
 jest.mock('expo-router', () => {
+  const Protected = () => null
+  const collect = (children: unknown): Screen[] =>
+    ([] as unknown[])
+      .concat(children)
+      .filter(Boolean)
+      .flatMap((child) => {
+        const node = child as Node
+        if (node.type !== Protected) return [node.props as Screen]
+        return node.props.guard === true ? collect(node.props.children) : []
+      })
   const Stack = (props: { screenOptions?: unknown; children?: unknown }) => {
     mockStack.screenOptions = props.screenOptions
-    mockStack.screens = []
-    for (const child of ([] as unknown[]).concat(props.children)) {
-      if (child) mockStack.screens.push((child as { props: Screen }).props)
-    }
+    mockStack.screens = collect(props.children)
     return null
   }
   Stack.Screen = function MockScreen() {
     return null
   }
+  Stack.Protected = Protected
   return { Stack }
 })
 
+let mockStatus: 'unknown' | 'signedOut' | 'signedIn' = 'signedIn'
+jest.mock('../../auth/useAuth', () => ({ useAuth: () => ({ status: mockStatus }) }))
+beforeEach(() => {
+  mockStatus = 'signedIn'
+  mockStack.screenOptions = undefined
+  mockStack.screens = []
+})
 function renderStack() {
   render(
     <Themed>
@@ -32,9 +48,23 @@ function renderStack() {
 }
 
 describe('AppStack', () => {
-  it('holds the tabs and the sign-in, in that order, and nothing else', () => {
+  it('holds the screens of the app and no sign-in for a signed-in user', () => {
     renderStack()
-    expect(mockStack.screens.map((screen) => screen.name)).toEqual(['(tabs)', 'sign-in'])
+    expect(mockStack.screens.map((screen) => screen.name)).toEqual([
+      '(tabs)',
+      'loading/[id]',
+      'form-preview',
+    ])
+  })
+  it('holds only the sign-in for a user who is signed out, so that nothing of the app can be reached', () => {
+    mockStatus = 'signedOut'
+    renderStack()
+    expect(mockStack.screens.map((screen) => screen.name)).toEqual(['sign-in'])
+  })
+  it('holds nothing while the stored session is being read, so that the sign-in does not flash', () => {
+    mockStatus = 'unknown'
+    renderStack()
+    expect(mockStack.screenOptions).toBeUndefined()
   })
   it('gives the tabs no header of their own, because each tab has one, and keeps the title of the app for the system', () => {
     renderStack()
@@ -43,6 +73,7 @@ describe('AppStack', () => {
     expect(tabs?.options.title).toBe(APP_TITLE)
   })
   it('presents the sign-in as a modal, with the navy header, the back arrow and the language toggle', () => {
+    mockStatus = 'signedOut'
     renderStack()
     const signIn = mockStack.screens.find((screen) => screen.name === 'sign-in')
     expect(signIn?.options.presentation).toBe('modal')
