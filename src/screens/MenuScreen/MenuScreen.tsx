@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text } from 'react-native'
 import { Stack } from 'expo-router'
 import { useAuth } from '../../auth/useAuth'
 import { format } from '../../i18n/format'
@@ -49,24 +49,16 @@ export function MenuScreen({ path, onNavigate }: MenuScreenProps) {
     >
       <Stack.Screen options={{ title: localize(found?.node.title ?? MENU.title, language) }} />
       {isHome && who !== null ? (
-        <View
+        <Text
           style={{
-            padding: theme.spacing.xl,
-            borderRadius: theme.radius.extraLarge,
-            backgroundColor: theme.colors.primaryContainer,
+            color: theme.colors.text,
+            fontFamily: theme.typography.family.medium,
+            fontSize: theme.typography.size.bodyLarge,
+            lineHeight: theme.typography.lineHeight.bodyLarge,
           }}
         >
-          <Text
-            style={{
-              color: theme.colors.onPrimaryContainer,
-              fontFamily: theme.typography.family.bold,
-              fontSize: theme.typography.size.heading,
-              lineHeight: theme.typography.lineHeight.heading,
-            }}
-          >
-            {format(messages.home.signedInAs, { name: who })}
-          </Text>
-        </View>
+          {format(messages.home.signedInAs, { name: who })}
+        </Text>
       ) : null}
       {found === null ? (
         session === null ? null : (
@@ -87,35 +79,14 @@ export function MenuScreen({ path, onNavigate }: MenuScreenProps) {
               style={({ pressed }) => ({
                 alignSelf: 'stretch',
                 minHeight: theme.layout.menuButtonHeight,
-                flexDirection: 'row',
+                justifyContent: 'center',
                 alignItems: 'center',
-                gap: theme.spacing.md,
                 paddingHorizontal: theme.spacing.lg,
-                borderRadius: theme.radius.extraLarge,
-                borderWidth: theme.layout.borderWidth,
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.surface,
-                opacity: pressed ? theme.opacity.pressed : 1,
+                borderRadius: theme.radius.medium,
+                backgroundColor: pressed ? theme.colors.primaryPressed : theme.colors.primary,
               })}
             >
-              <View
-                importantForAccessibility="no-hide-descendants"
-                accessibilityElementsHidden
-                style={{
-                  width: theme.layout.menuBadgeSize,
-                  height: theme.layout.menuBadgeSize,
-                  borderRadius: theme.radius.pill,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: theme.colors.primaryContainer,
-                }}
-              >
-                <Text style={{ ...textStyle, color: theme.colors.onPrimaryContainer }}>
-                  {label.charAt(0)}
-                </Text>
-              </View>
-              <Text style={{ ...textStyle, flex: 1, color: theme.colors.text }}>{label}</Text>
-              <Text style={{ ...textStyle, color: theme.colors.textSecondary }}>›</Text>
+              <Text style={{ ...textStyle, color: theme.colors.onPrimary }}>{label}</Text>
             </Pressable>
           )
         })
@@ -143,9 +114,6 @@ export function MenuScreen({ path, onNavigate }: MenuScreenProps) {
             minHeight: theme.layout.touchTargetMinimum,
             justifyContent: 'center',
             alignItems: 'center',
-            borderRadius: theme.radius.pill,
-            borderWidth: theme.layout.borderWidth,
-            borderColor: theme.colors.border,
           }}
         >
           <Text style={{ ...textStyle, color: theme.colors.primary }}>
