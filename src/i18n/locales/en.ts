@@ -78,7 +78,6 @@ export const enMessages: Messages = {
     submit: 'Sign in',
     submitting: 'Signing in…',
     retrying: 'Trying again ({attempt} of {maxAttempts})…',
-    back: 'Back',
   },
   errors: {
     VALIDATION_ERROR: 'Some of the information sent is missing or not valid.',

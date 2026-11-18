@@ -29,7 +29,7 @@ const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
 export const SIGN_IN_CARD_MAX_WIDTH = 420
 
 // The form of the sign-in modal, in a card over the navy background: the name of the app, the illustration, the title, the reason,
-// the two fields and the button. Leaving it (the back arrow) and the choice of the language are in the header of its route, which
+// the two fields and the button. The choice of the language is in the header of its route, which
 // the stack sets: see navigation/signInHeader.tsx. The illustration is hidden while the keyboard is open, so that the fields stay in
 // view. The status bar is light, because the header above is navy in both colour schemes.
 export function SignInScreen() {

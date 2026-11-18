@@ -79,7 +79,6 @@ export const idMessages: Messages = {
     submit: 'Masuk',
     submitting: 'Sedang masuk…',
     retrying: 'Mencoba lagi ({attempt} dari {maxAttempts})…',
-    back: 'Kembali',
   },
   errors: {
     VALIDATION_ERROR: 'Data yang dikirim tidak lengkap atau tidak valid.',

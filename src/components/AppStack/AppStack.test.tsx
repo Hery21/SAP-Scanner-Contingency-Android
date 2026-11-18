@@ -72,12 +72,12 @@ describe('AppStack', () => {
     expect(tabs?.options.headerShown).toBe(false)
     expect(tabs?.options.title).toBe(APP_TITLE)
   })
-  it('presents the sign-in as a modal, with the navy header, the back arrow and the language toggle', () => {
+  it('presents the sign-in as a modal, with the navy header and the language toggle, and no back button', () => {
     mockStatus = 'signedOut'
     renderStack()
     const signIn = mockStack.screens.find((screen) => screen.name === 'sign-in')
     expect(signIn?.options.presentation).toBe('modal')
-    expect(typeof signIn?.options.headerLeft).toBe('function')
+    expect(signIn?.options.headerBackVisible).toBe(false)
     expect(typeof signIn?.options.headerRight).toBe('function')
     expect((signIn?.options.headerStyle as { backgroundColor: string }).backgroundColor).toBe(
       lightTheme.colors.brand,

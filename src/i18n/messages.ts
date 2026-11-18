@@ -104,7 +104,6 @@ export type Messages = {
     submitting: string
     // Placeholders attempt and maxAttempts. Shown while a failed call is tried again.
     retrying: string
-    back: string
   }
   // A text for every code the client can report: the codes of the API contract and the four that the device raises.
   // The server's own text is never shown. Record makes a missing code a TypeScript error.
