@@ -743,3 +743,24 @@ The sign-in screen has no back arrow (`headerBackVisible: false`, no `headerLeft
 - NOT verified: no device or emulator, neither theme on a screen, the sign-in picture and header seam after the colour change, the Android back button on the scan step, the person menu on a real phone.
 - Deleted: the orphaned scan code (`DuplicateScanDialog`, `ScanCard`, `ScanCardList`, most of `src/scan`, the i18n group `data` and most of `scan`). Text fields were already outlined with a floating label.
 - Not done: icons on the Home buttons.
+
+#### Phase 9 — Visual Dashboard (branch trial/material-3-design) — IN PROGRESS
+
+Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/mockup/Mockup1.png`. It replaces the Phase 8 look (palette, pill buttons, blue header). Decisions by the owner: use the file's palette fully; the owner supplies photos in `assets/images/` (`hero-warehouse.jpg`, optional `icon-pulp.png`); Sign-in keeps the existing worker illustration. The file's hex values are "reconstructed from the mockup", not exact; check them against the image.
+
+| Unit | What | Status |
+| --- | --- | --- |
+| 9.1 | Tokens: palette (light and dark), radii (input 12, tile 14, card 16, panel 18), shadow, sizes (button/field 48, action 56, tile 96, step circle 28); sign-in art and splash recoloured | DONE (tests + typecheck + lint pass; not seen on a screen) |
+| 9.2 | Icon set (17 SVGs from the file) and the light top bar: back, title, ID/EN pill, sun/moon | TODO |
+| 9.3 | `Card` and the new `Button` look (radius 14, outlined secondary, grey disabled) | TODO |
+| 9.4 | Home: hero, operator card, 2x3 task tiles, outlined Sign out | TODO (needs the owner's photo, placeholder until then) |
+| 9.5 | Pulp submenu: hero card, option cards with chevron | TODO |
+| 9.6 | Loading form step 1: step indicator, three section cards (needs a `section` per field in the spec), pinned Next and red hint | TODO |
+| 9.7 | Scan step: scan card, progress bar, batch card with scan time (data change in `loadingController`), pinned Back/Save | TODO |
+| 9.8 | Feedback banners with icon, title and second line (success, warning, error) | TODO |
+| 9.9 | Sign-in restyle | TODO |
+| 9.10 | Check every screen in both themes in the web build; update this file | TODO |
+
+- 9.1 what changes on screen: the whole app is recoloured: off-white page (`#F4F8FE`), white cards, bright blue `#1A73E8`; dark theme is navy `#0B1220`. Field corners are rounder (12). Buttons are still pills and the header is still blue until 9.2/9.3.
+- 9.1 NOT verified: no device, no emulator, neither theme looked at on a screen; the warning colour `#F59E0B` on white is below 4.5:1, so use it for icons only, not text; the dark `border` on `surface` is faint.
+- Not done / open: stock-take tile on Home; Phase 6.1 APK; legacy stock-take units 5.x.
