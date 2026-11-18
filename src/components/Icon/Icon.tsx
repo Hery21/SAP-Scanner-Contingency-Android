@@ -47,6 +47,14 @@ const DRAWINGS = {
       <Path d="m9 5 9 5" />
     </>
   ),
+  chevronRight: <Path d="m9 6 6 6-6 6" />,
+  truck: (
+    <>
+      <Path d="M2 6h11v11H2zM13 10h4l4 4v3h-8" />
+      <Circle cx={7} cy={18} r={2} />
+      <Circle cx={17} cy={18} r={2} />
+    </>
+  ),
   user: (
     <>
       <Circle cx={12} cy={8} r={4} />

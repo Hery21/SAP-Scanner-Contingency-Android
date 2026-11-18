@@ -15,6 +15,7 @@ export const enMessages: Messages = {
   },
   home: {
     signedInLabel: 'Signed in as',
+    selectTask: 'Select your task',
     notSignedIn: 'Not signed in',
     signOut: 'Sign out',
     notAvailableTitle: 'Not available yet',

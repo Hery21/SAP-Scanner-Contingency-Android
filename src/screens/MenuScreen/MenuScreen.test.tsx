@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
 import type { Session } from '../../auth/parseSignInResponse'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { NOW, makeWorld, sessionOf } from '../../auth/authTestSupport'
@@ -8,7 +8,7 @@ import { I18nProvider } from '../../i18n/I18nProvider'
 import type { Language } from '../../i18n/languages'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { layout, radius } from '../../theme/tokens'
+import { layout, lightPalette, radius } from '../../theme/tokens'
 import { MenuScreen } from './MenuScreen'
 
 // The header of the stack is faked: the screen sets its title through Stack.Screen, and the test reads what it set.
@@ -149,12 +149,31 @@ describe('MenuScreen: a submenu', () => {
     fireEvent.press(screen.getByTestId('menu-button-loadingLcrBreakbulk'))
     expect(onNavigate).toHaveBeenLastCalledWith('/loading/pulp.loadingLcrBreakbulk')
   })
-  it('draws big rounded buttons, as wide as the card, for a gloved hand', async () => {
+  it('draws raised option cards, as wide as the screen, each with a chevron, for a gloved hand', async () => {
     await renderMenu(['pulp'])
-    const style = styleOf(await screen.findByTestId('menu-button-loadingIwi'))
+    const option = await screen.findByTestId('menu-button-loadingIwi')
+    const style = styleOf(option)
     expect(style.minHeight).toBeGreaterThanOrEqual(56)
     expect(style.alignSelf).toBe('stretch')
     expect(style.borderRadius).toBe(radius.button)
+    expect(style.backgroundColor).toBe(lightPalette.surfaceRaised)
+    expect(within(option).getByTestId('icon-chevronRight')).toBeTruthy()
+  })
+  it('opens with a card that names the category, with its icon and what to do', async () => {
+    await renderMenu(['pulp'])
+    const hero = await screen.findByTestId('menu-hero')
+    expect(within(hero).getByText('Pulp')).toBeTruthy()
+    expect(within(hero).getByText('Pilih tugas')).toBeTruthy()
+    expect(within(hero).getByTestId('icon-pulp')).toBeTruthy()
+  })
+  it('says what to do in English', async () => {
+    await renderMenu(['pulp'], { language: 'en' })
+    expect(await screen.findByText('Select your task')).toBeTruthy()
+  })
+  it('has no such card on Home', async () => {
+    await renderMenu()
+    await buttons()
+    expect(screen.queryByTestId('menu-hero')).toBeNull()
   })
   it('says that the menu is not available when the path leads nowhere, or the user may not see it', async () => {
     await renderMenu(['nothing'])

@@ -22,6 +22,7 @@ export type Messages = {
   home: {
     // The Home menu.
     signedInLabel: string
+    selectTask: string
     notSignedIn: string
     signOut: string
     // The page that a category with no screens yet opens, and what a menu says when the user may not see it.

@@ -97,6 +97,51 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
           </View>
         </View>
       ) : null}
+      {!isHome && found !== null ? (
+        <View
+          testID="menu-hero"
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing.md,
+            padding: theme.spacing.lg,
+            borderRadius: theme.radius.card,
+            backgroundColor: theme.colors.primaryContainer,
+          }}
+        >
+          <View
+            style={{
+              width: theme.layout.heroIconCircle,
+              height: theme.layout.heroIconCircle,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: theme.radius.pill,
+              backgroundColor: theme.colors.surface,
+            }}
+          >
+            {isIconName(found.node.id) ? (
+              <Icon name={found.node.id} size={theme.layout.iconXLarge} />
+            ) : null}
+          </View>
+          <View style={{ flexShrink: 1 }}>
+            <Text
+              style={{
+                color: theme.colors.text,
+                fontFamily: theme.typography.family.bold,
+                fontSize: theme.typography.size.heading,
+                lineHeight: theme.typography.lineHeight.heading,
+              }}
+            >
+              {localize(found.node.title, language)}
+            </Text>
+            <Text
+              style={{ color: theme.colors.textSecondary, fontSize: theme.typography.size.body }}
+            >
+              {messages.home.selectTask}
+            </Text>
+          </View>
+        </View>
+      ) : null}
       {found === null ? (
         session === null ? null : (
           <Text style={{ color: theme.colors.text, fontSize: theme.typography.size.bodyLarge }}>
@@ -132,13 +177,21 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
                 alignSelf: 'stretch',
                 minHeight: theme.layout.menuButtonHeight,
                 justifyContent: 'center',
+                flexDirection: 'row',
                 alignItems: 'center',
+                gap: theme.spacing.md,
                 paddingHorizontal: theme.spacing.lg,
                 borderRadius: theme.radius.button,
-                backgroundColor: pressed ? theme.colors.primaryPressed : theme.colors.primary,
+                borderWidth: theme.layout.borderWidth,
+                borderColor: theme.colors.border,
+                backgroundColor: theme.colors.surfaceRaised,
+                opacity: pressed ? theme.opacity.pressed : 1,
+                ...theme.shadow.card,
               })}
             >
-              <Text style={{ ...textStyle, color: theme.colors.onPrimary }}>{label}</Text>
+              <Icon name="truck" />
+              <Text style={{ ...textStyle, flex: 1, color: theme.colors.text }}>{label}</Text>
+              <Icon name="chevronRight" />
             </Pressable>
           )
         })
