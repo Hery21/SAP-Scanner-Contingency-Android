@@ -7,12 +7,12 @@ import { darkPalette, layout, lightPalette, radius } from '../../theme/tokens'
 import { TOGGLE_THEME, ThemeToggle, Themed, isChecked, styleOf } from '../componentTestSupport'
 import { LanguageToggle } from './LanguageToggle'
 
-function renderToggle(initialLanguage?: Language) {
+function renderToggle(initialLanguage?: Language, onBrand = false) {
   render(
     <Themed>
       <ThemeToggle />
       <I18nProvider initialLanguage={initialLanguage}>
-        <LanguageToggle />
+        <LanguageToggle onBrand={onBrand} />
       </I18nProvider>
     </Themed>,
   )
@@ -72,9 +72,27 @@ describe('LanguageToggle', () => {
   })
 })
 
-describe('LanguageToggle: it is made for the navy header, so it is the same in both colour schemes', () => {
-  it('is a small white outline on the header, as high as the compact button', () => {
+describe('LanguageToggle on the light header', () => {
+  it('is a primary outline with the chosen language filled primary and the other one in primary text', () => {
     renderToggle()
+    expect(styleOf(screen.getByTestId('language-toggle')).borderColor).toBe(lightPalette.primary)
+    expect(styleOf(screen.getByTestId('language-toggle-id')).backgroundColor).toBe(
+      lightPalette.primary,
+    )
+    expect(styleOf(screen.getByText('ID')).color).toBe(lightPalette.onPrimary)
+    expect(styleOf(screen.getByText('EN')).color).toBe(lightPalette.primary)
+  })
+  it('follows the dark theme', () => {
+    renderToggle()
+    fireEvent.press(screen.getByText(TOGGLE_THEME))
+    expect(styleOf(screen.getByTestId('language-toggle')).borderColor).toBe(darkPalette.primary)
+    expect(styleOf(screen.getByText('ID')).color).toBe(darkPalette.onPrimary)
+  })
+})
+
+describe('LanguageToggle on the blue sign-in header (onBrand): the same in both colour schemes', () => {
+  it('is a small white outline on the header, as high as the compact button', () => {
+    renderToggle(undefined, true)
     const pill = styleOf(screen.getByTestId('language-toggle'))
     expect(pill.flexDirection).toBe('row')
     expect(pill.height).toBe(layout.compactButtonHeight)
@@ -84,7 +102,7 @@ describe('LanguageToggle: it is made for the navy header, so it is the same in b
     expect(pill.backgroundColor).toBe('transparent')
   })
   it('fills the chosen language white with navy text, and leaves the other clear with white text', () => {
-    renderToggle()
+    renderToggle(undefined, true)
     const chosen = () => styleOf(screen.getByTestId('language-toggle-id'))
     const other = () => styleOf(screen.getByTestId('language-toggle-en'))
     expect(chosen().backgroundColor).toBe(lightPalette.onBrand)
@@ -93,7 +111,7 @@ describe('LanguageToggle: it is made for the navy header, so it is the same in b
     expect(styleOf(screen.getByText('EN')).color).toBe(lightPalette.onBrand)
   })
   it('looks the same in the dark theme', () => {
-    renderToggle()
+    renderToggle(undefined, true)
     fireEvent.press(screen.getByText(TOGGLE_THEME))
     expect(styleOf(screen.getByTestId('language-toggle')).borderColor).toBe(darkPalette.onBrand)
     expect(styleOf(screen.getByTestId('language-toggle-id')).backgroundColor).toBe(
@@ -103,18 +121,18 @@ describe('LanguageToggle: it is made for the navy header, so it is the same in b
     expect(styleOf(screen.getByText('EN')).color).toBe(darkPalette.onBrand)
   })
   it('rounds each language like the outline, and keeps them inside its border', () => {
-    renderToggle()
+    renderToggle(undefined, true)
     const part = styleOf(screen.getByTestId('language-toggle-id'))
     expect(part.borderRadius).toBe(radius.pill)
     expect(part.height).toBe(layout.compactButtonHeight - 2 * layout.borderWidth)
   })
   it('writes the chosen language in a heavier font than the other', () => {
-    renderToggle()
+    renderToggle(undefined, true)
     expect(styleOf(screen.getByText('ID')).fontFamily).toBe('Inter_600SemiBold')
     expect(styleOf(screen.getByText('EN')).fontFamily).toBe('Inter_500Medium')
   })
   it('keeps each code on one line', () => {
-    renderToggle()
+    renderToggle(undefined, true)
     expect(screen.getByText('ID').props.numberOfLines).toBe(1)
   })
 })
