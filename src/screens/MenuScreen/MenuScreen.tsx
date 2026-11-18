@@ -1,9 +1,10 @@
-import { Pressable, ScrollView, Text } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { Button } from '../../components/Button/Button'
+import { Icon, isIconName } from '../../components/Icon/Icon'
+import { TaskTile } from '../../components/TaskTile/TaskTile'
 import { readApiMode } from '../../config/apiMode/apiMode'
 import { Stack } from 'expo-router'
 import { useAuth } from '../../auth/useAuth'
-import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { MENU } from '../../modules/registry'
 import { localize, resolvePath, visibleMenu } from '../../spec/engine'
@@ -53,16 +54,48 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
     >
       <Stack.Screen options={{ title: localize(found?.node.title ?? MENU.title, language) }} />
       {isHome && who !== null ? (
-        <Text
+        <View
+          testID="operator-card"
           style={{
-            color: theme.colors.text,
-            fontFamily: theme.typography.family.bold,
-            fontSize: theme.typography.size.heading,
-            lineHeight: theme.typography.lineHeight.heading,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing.md,
+            padding: theme.spacing.md,
+            borderRadius: theme.radius.tile,
+            backgroundColor: theme.colors.primary,
+            ...theme.shadow.card,
           }}
         >
-          {format(messages.home.signedInAs, { name: who })}
-        </Text>
+          <View
+            style={{
+              width: theme.layout.touchTargetMinimum,
+              height: theme.layout.touchTargetMinimum,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: theme.radius.pill,
+              backgroundColor: theme.colors.onPrimary,
+            }}
+          >
+            <Icon name="user" />
+          </View>
+          <View style={{ flexShrink: 1 }}>
+            <Text
+              style={{ color: theme.colors.onPrimary, fontSize: theme.typography.size.bodySmall }}
+            >
+              {messages.home.signedInLabel}
+            </Text>
+            <Text
+              style={{
+                color: theme.colors.onPrimary,
+                fontFamily: theme.typography.family.bold,
+                fontSize: theme.typography.size.bodyLarge,
+                lineHeight: theme.typography.lineHeight.bodyLarge,
+              }}
+            >
+              {who}
+            </Text>
+          </View>
+        </View>
       ) : null}
       {found === null ? (
         session === null ? null : (
@@ -70,6 +103,21 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
             {messages.home.notAvailableBody}
           </Text>
         )
+      ) : isHome ? (
+        <View
+          testID="menu-grid"
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}
+        >
+          {(found.node.children ?? []).map((node) => (
+            <TaskTile
+              key={node.id}
+              testID={`menu-button-${node.id}`}
+              label={localize(node.title, language)}
+              icon={isIconName(node.id) ? node.id : undefined}
+              onPress={() => open(node)}
+            />
+          ))}
+        </View>
       ) : (
         (found.node.children ?? []).map((node) => {
           const label = localize(node.title, language)

@@ -14,7 +14,7 @@ export const idMessages: Messages = {
     notReady: 'Belum siap. Ketuk di sini untuk memindai.',
   },
   home: {
-    signedInAs: 'Masuk sebagai {name}',
+    signedInLabel: 'Masuk sebagai',
     notSignedIn: 'Belum masuk',
     signOut: 'Keluar',
     notAvailableTitle: 'Belum tersedia',

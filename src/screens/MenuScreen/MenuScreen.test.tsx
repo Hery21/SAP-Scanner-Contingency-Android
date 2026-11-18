@@ -8,7 +8,7 @@ import { I18nProvider } from '../../i18n/I18nProvider'
 import type { Language } from '../../i18n/languages'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { radius } from '../../theme/tokens'
+import { layout, radius } from '../../theme/tokens'
 import { MenuScreen } from './MenuScreen'
 
 // The header of the stack is faked: the screen sets its title through Stack.Screen, and the test reads what it set.
@@ -61,9 +61,11 @@ describe('MenuScreen: Home', () => {
     expect(await buttons()).toEqual(['Pulp', 'APR', 'APR SMG', 'APY', 'BIN TO BIN', 'IHP'])
     expect(mockHeader.title).toBe('Home')
   })
-  it('says who is signed in', async () => {
+  it('says who is signed in, on a card with the name under the label', async () => {
     await renderMenu()
-    expect(await screen.findByText('Masuk sebagai Example Operator')).toBeTruthy()
+    expect(await screen.findByText('Masuk sebagai')).toBeTruthy()
+    expect(screen.getByText('Example Operator')).toBeTruthy()
+    expect(screen.getByTestId('operator-card')).toBeTruthy()
   })
   it('opens the menu of Pulp, and a category with no screens yet opens the page that says so', async () => {
     const onNavigate = await renderMenu()
@@ -79,15 +81,17 @@ describe('MenuScreen: Home', () => {
   })
   it('is in English when the language is English', async () => {
     await renderMenu([], { language: 'en' })
-    expect(screen.getByText('Signed in as Example Operator')).toBeTruthy()
+    expect(screen.getByText('Signed in as')).toBeTruthy()
     expect(mockHeader.title).toBe('Home')
   })
-  it('draws big rounded buttons, as wide as the card, for a gloved hand', async () => {
+  it('draws the categories as tiles with an icon each, two to a row', async () => {
     await renderMenu()
     const style = styleOf(await screen.findByTestId('menu-button-pulp'))
-    expect(style.minHeight).toBeGreaterThanOrEqual(56)
-    expect(style.alignSelf).toBe('stretch')
-    expect(style.borderRadius).toBe(radius.button)
+    expect(style.minHeight).toBe(layout.tileHeight)
+    expect(style.borderRadius).toBe(radius.tile)
+    expect(screen.getByTestId('icon-pulp')).toBeTruthy()
+    expect(screen.getByTestId('icon-binToBin')).toBeTruthy()
+    expect(styleOf(screen.getByTestId('menu-grid')).flexWrap).toBe('wrap')
   })
 })
 
@@ -144,6 +148,13 @@ describe('MenuScreen: a submenu', () => {
     expect(mockHeader.title).toBe('Pulp')
     fireEvent.press(screen.getByTestId('menu-button-loadingLcrBreakbulk'))
     expect(onNavigate).toHaveBeenLastCalledWith('/loading/pulp.loadingLcrBreakbulk')
+  })
+  it('draws big rounded buttons, as wide as the card, for a gloved hand', async () => {
+    await renderMenu(['pulp'])
+    const style = styleOf(await screen.findByTestId('menu-button-loadingIwi'))
+    expect(style.minHeight).toBeGreaterThanOrEqual(56)
+    expect(style.alignSelf).toBe('stretch')
+    expect(style.borderRadius).toBe(radius.button)
   })
   it('says that the menu is not available when the path leads nowhere, or the user may not see it', async () => {
     await renderMenu(['nothing'])

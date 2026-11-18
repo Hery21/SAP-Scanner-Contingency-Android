@@ -14,7 +14,7 @@ export const enMessages: Messages = {
     notReady: 'Not ready. Tap here to scan.',
   },
   home: {
-    signedInAs: 'Signed in as {name}',
+    signedInLabel: 'Signed in as',
     notSignedIn: 'Not signed in',
     signOut: 'Sign out',
     notAvailableTitle: 'Not available yet',

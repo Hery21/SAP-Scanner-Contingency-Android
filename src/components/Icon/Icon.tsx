@@ -1,0 +1,84 @@
+import type { ReactElement } from 'react'
+import { View } from 'react-native'
+import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg'
+import { useAppTheme } from '../../theme/useAppTheme'
+
+// The line icons of the Visual Dashboard (24 x 24, 2px round strokes). An icon is added here by the unit that first draws it.
+const DRAWINGS = {
+  pulp: (
+    <>
+      <Ellipse cx={7} cy={7} rx={4} ry={2.5} />
+      <Path d="M3 7v9c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5V7" />
+      <Ellipse cx={17} cy={12} rx={4} ry={2.5} />
+      <Path d="M13 12v7c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-7" />
+    </>
+  ),
+  apr: (
+    <>
+      <Path d="M6 2h8l5 5v15H6z" />
+      <Path d="M14 2v5h5M9 12h7M9 16h7M9 19h5" />
+    </>
+  ),
+  aprSmg: (
+    <>
+      <Path d="M3 21V10l6 4v-4l6 4V5h5v16z" />
+      <Path d="M15 5V2h3v3M7 18h2M12 18h2M17 18h2" />
+    </>
+  ),
+  apy: (
+    <>
+      <Rect x={3} y={5} width={18} height={14} rx={7} />
+      <Circle cx={8} cy={12} r={3} />
+      <Path d="M8 9v6M11 9v6" />
+    </>
+  ),
+  binToBin: (
+    <>
+      <Path d="M4 8a8 8 0 0 1 14-3l2 2" />
+      <Path d="M20 3v4h-4M20 16a8 8 0 0 1-14 3l-2-2" />
+      <Path d="M4 21v-4h4" />
+      <Path d="M8 12h8M13 9l3 3-3 3" />
+    </>
+  ),
+  ihp: (
+    <>
+      <Path d="m3 7 9-5 9 5-9 5z" />
+      <Path d="M3 7v10l9 5 9-5V7M12 12v10" />
+      <Path d="m9 5 9 5" />
+    </>
+  ),
+  user: (
+    <>
+      <Circle cx={12} cy={8} r={4} />
+      <Path d="M4 21a8 8 0 0 1 16 0" />
+    </>
+  ),
+} satisfies Record<string, ReactElement>
+
+export type IconName = keyof typeof DRAWINGS
+export const ICON_NAMES = Object.keys(DRAWINGS) as IconName[]
+
+export const isIconName = (value: string): value is IconName => value in DRAWINGS
+
+// Decorative: the label next to an icon names it for a screen reader.
+export function Icon({ name, size, color }: { name: IconName; size?: number; color?: string }) {
+  const { theme } = useAppTheme()
+  const side = size ?? theme.layout.iconLarge
+  return (
+    <View accessible={false}>
+      <Svg
+        testID={'icon-' + name}
+        width={side}
+        height={side}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={color ?? theme.colors.primary}
+        strokeWidth={theme.layout.iconStroke}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {DRAWINGS[name]}
+      </Svg>
+    </View>
+  )
+}

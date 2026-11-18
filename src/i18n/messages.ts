@@ -20,8 +20,8 @@ export type Messages = {
     notReady: string
   }
   home: {
-    // The Home menu. signedInAs has the placeholder name.
-    signedInAs: string
+    // The Home menu.
+    signedInLabel: string
     notSignedIn: string
     signOut: string
     // The page that a category with no screens yet opens, and what a menu says when the user may not see it.
