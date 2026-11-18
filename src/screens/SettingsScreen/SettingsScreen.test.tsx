@@ -1,4 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { AuthProvider } from '../../auth/AuthProvider'
+import { NOW, makeWorld, sessionOf } from '../../auth/authTestSupport'
+import { createMemoryAdapter, createSessionStore } from '../../auth/sessionStore'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import { LANGUAGE_NAMES, type Language } from '../../i18n/languages'
 import { enMessages } from '../../i18n/locales/en'
@@ -7,15 +10,43 @@ import { Themed, isChecked, styleOf } from '../../components/componentTestSuppor
 import { darkPalette, layout, lightPalette, radius } from '../../theme/tokens'
 import { SettingsScreen } from './SettingsScreen'
 
-function renderSettings(initialLanguage?: Language) {
+function renderSettings(initialLanguage?: Language, showDevTools = false, roles?: string[]) {
+  const store = createSessionStore(createMemoryAdapter(), () => NOW)
+  const base = sessionOf('token-1')
+  void store.save(roles === undefined ? base : { ...base, user: { ...base.user, roles } })
   render(
     <Themed>
       <I18nProvider initialLanguage={initialLanguage}>
-        <SettingsScreen />
+        <AuthProvider store={store} deps={makeWorld().deps} now={() => NOW}>
+          <SettingsScreen showDevTools={showDevTools} />
+        </AuthProvider>
       </I18nProvider>
     </Themed>,
   )
+  return store
 }
+
+describe('SettingsScreen: sign out and the development line', () => {
+  it('signs the user out from a button', async () => {
+    const store = renderSettings()
+    fireEvent.press(await screen.findByRole('button', { name: idMessages.home.signOut }))
+    await waitFor(async () => expect(await store.load()).toBeNull())
+  })
+  it('says which API this build uses, to a system administrator of a development build', async () => {
+    renderSettings(undefined, true, ['Administrator'])
+    expect(await screen.findByTestId('settings-dev-api')).toBeTruthy()
+  })
+  it('says nothing about the API to an operator, or in a release build', async () => {
+    renderSettings(undefined, true, ['Operator'])
+    await screen.findByRole('button', { name: idMessages.home.signOut })
+    expect(screen.queryByTestId('settings-dev-api')).toBeNull()
+  })
+  it('says nothing about the API to an administrator of a release build', async () => {
+    renderSettings(undefined, false, ['Administrator'])
+    await screen.findByRole('button', { name: idMessages.home.signOut })
+    expect(screen.queryByTestId('settings-dev-api')).toBeNull()
+  })
+})
 
 describe('SettingsScreen', () => {
   it('has the language switch and the theme switch, and nothing else to choose', () => {

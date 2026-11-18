@@ -51,9 +51,11 @@ describe('AppStack', () => {
   it('holds the screens of the app and no sign-in for a signed-in user', () => {
     renderStack()
     expect(mockStack.screens.map((screen) => screen.name)).toEqual([
-      '(tabs)',
+      'index',
+      'menu/[...path]',
       'loading/[id]',
-      'form-preview',
+      'not-available',
+      'settings',
     ])
   })
   it('holds only the sign-in for a user who is signed out, so that nothing of the app can be reached', () => {
@@ -66,11 +68,10 @@ describe('AppStack', () => {
     renderStack()
     expect(mockStack.screenOptions).toBeUndefined()
   })
-  it('gives the tabs no header of their own, because each tab has one, and keeps the title of the app for the system', () => {
+  it('keeps the title of the app for the system on Home', () => {
     renderStack()
-    const tabs = mockStack.screens.find((screen) => screen.name === '(tabs)')
-    expect(tabs?.options.headerShown).toBe(false)
-    expect(tabs?.options.title).toBe(APP_TITLE)
+    const home = mockStack.screens.find((screen) => screen.name === 'index')
+    expect(home?.options.title).toBe(APP_TITLE)
   })
   it('presents the sign-in as a modal, with the navy header and the language toggle, and no back button', () => {
     mockStatus = 'signedOut'

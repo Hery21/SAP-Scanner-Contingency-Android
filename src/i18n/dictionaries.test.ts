@@ -32,7 +32,7 @@ const KEYS = Object.keys(flatId).sort()
 // The texts that are the same in both languages ON PURPOSE: a word that both languages write alike. A text that is the same in both
 // languages is otherwise a text that was not translated, and the test below fails on it. Every entry is a decision of the owner, so the
 // list is short, and the last test of this file keeps it honest. tabs.data: the first tab says Data in both languages (Phase 2.0a).
-const SAME_IN_BOTH_LANGUAGES = ['tabs.data', 'form.colNumber', 'form.colBatch']
+const SAME_IN_BOTH_LANGUAGES = ['form.colNumber', 'form.colBatch']
 // Every code that the client can report: what the contract lists, and the four that the device raises.
 const CODES = [...ERROR_CODES, ...CLIENT_ERROR_CODES]
 

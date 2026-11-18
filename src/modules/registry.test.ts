@@ -63,10 +63,22 @@ describe('the menu', () => {
   it('has a title in both languages on every node', () => {
     for (const node of nodes) expect(bilingual(node.title)).toBe(true)
   })
-  it('opens a screen or holds a menu, and never both or neither', () => {
+  it('opens a screen, holds a menu, or is marked as not available yet, and is never two of these or none', () => {
     for (const node of nodes.filter((candidate) => candidate.id !== 'home')) {
-      expect((node.screen !== undefined) !== (node.children !== undefined)).toBe(true)
+      const kinds = [node.screen !== undefined, node.children !== undefined, node.soon === true]
+      expect(kinds.filter(Boolean)).toHaveLength(1)
     }
+  })
+  it('shows all six categories of the Home page, and only Pulp has screens', () => {
+    expect((MENU.children ?? []).map((node) => node.id)).toEqual([
+      'pulp',
+      'apr',
+      'aprSmg',
+      'apy',
+      'binToBin',
+      'ihp',
+    ])
+    expect((MENU.children ?? []).filter((node) => node.soon === true)).toHaveLength(5)
   })
   it('has no menu with no children', () => {
     for (const node of nodes)
@@ -86,17 +98,27 @@ describe('the menu', () => {
       expect(node.visibleWhen).toEqual(screenById(node.screen)?.visibleWhen)
     }
   })
-  it('shows a user with warehouse A01 and the Loading flag X Home, Pulp and the three loadings', () => {
+  it('shows a user with warehouse A01 and the Loading flag X Home, Pulp with the three loadings, and the five categories not available yet', () => {
     expect(walk(visibleMenu(MENU, USER) as MenuNode).map((node) => node.id)).toEqual([
       'home',
       'pulp',
       'loadingIwi',
       'loadingLcrBreakbulk',
       'loadingLcrContainer',
+      'apr',
+      'aprSmg',
+      'apy',
+      'binToBin',
+      'ihp',
     ])
   })
-  it('shows a user from another warehouse nothing, because Pulp has no visible screen for them', () => {
-    expect(visibleMenu(MENU, { ...USER, whCode: 'B02' })).toBeNull()
-    expect(visibleMenu(MENU, { ...USER, loading: '' })).toBeNull()
+  it('shows a user from another warehouse, or who may not load, everything except Pulp', () => {
+    for (const user of [
+      { ...USER, whCode: 'B02' },
+      { ...USER, loading: '' },
+    ]) {
+      const ids = (visibleMenu(MENU, user)?.children ?? []).map((node) => node.id)
+      expect(ids).toEqual(['apr', 'aprSmg', 'apy', 'binToBin', 'ihp'])
+    }
   })
 })

@@ -50,17 +50,20 @@ describe('the flag and the rules of the screens', () => {
       'loadingIwi',
       'loadingLcrBreakbulk',
       'loadingLcrContainer',
+      'apr',
+      'aprSmg',
+      'apy',
+      'binToBin',
+      'ihp',
     ])
   })
-  it('does not open it for a user who may not load, although the warehouse is A01', () => {
-    expect(
-      visibleMenu(MENU, userProfileOf({ whCode: 'A01', whLoc: 'L01', loading: false })),
-    ).toBeNull()
+  it('does not open Pulp for a user who may not load, although the warehouse is A01', () => {
+    const shown = visibleMenu(MENU, userProfileOf({ whCode: 'A01', whLoc: 'L01', loading: false }))
+    expect(ids(shown)).not.toContain('pulp')
   })
-  it('does not open it for a user of another warehouse, who may load', () => {
-    expect(
-      visibleMenu(MENU, userProfileOf({ whCode: 'B02', whLoc: 'L09', loading: true })),
-    ).toBeNull()
+  it('does not open Pulp for a user of another warehouse, who may load', () => {
+    const shown = visibleMenu(MENU, userProfileOf({ whCode: 'B02', whLoc: 'L09', loading: true }))
+    expect(ids(shown)).not.toContain('pulp')
   })
   it('gives a profile that holds the conditions of every Pulp screen, for the user who may', () => {
     const profile = userProfileOf({ whCode: 'A01', whLoc: 'L01', loading: true })
