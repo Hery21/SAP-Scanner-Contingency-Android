@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
-import { darkPalette, layout, lightPalette, opacity, radius } from '../../theme/tokens'
+import { darkPalette, layout, lightPalette, opacity, radius, shadow } from '../../theme/tokens'
 import {
   TOGGLE_THEME,
   ThemeToggle,
@@ -64,9 +64,18 @@ describe('Button', () => {
     )
   })
 
-  it('is faded when it is disabled', () => {
-    renderButton({ disabled: true })
+  it('is faded while it is loading', () => {
+    renderButton({ loading: true })
     expect(styleOf(screen.getByTestId('save')).opacity).toBe(opacity.disabled)
+  })
+
+  it('is grey with grey text when it is disabled, in both colour schemes', () => {
+    renderButton({ disabled: true })
+    expect(styleOf(screen.getByTestId('save')).backgroundColor).toBe(lightPalette.disabled)
+    expect(styleOf(screen.getByText('Save')).color).toBe(lightPalette.textDisabled)
+    fireEvent.press(screen.getByText(TOGGLE_THEME))
+    expect(styleOf(screen.getByTestId('save')).backgroundColor).toBe(darkPalette.disabled)
+    expect(styleOf(screen.getByText('Save')).color).toBe(darkPalette.textDisabled)
   })
 })
 
@@ -80,19 +89,33 @@ describe('Button: colours come from the theme, in both colour schemes', () => {
     expect(styleOf(screen.getByText('Save')).color).toBe(darkPalette.onPrimary)
   })
 
-  it('is a tonal button as a secondary button, with no outline, in light and in dark', () => {
+  it('is an outlined button as a secondary button, with primary text, in light and in dark', () => {
     renderButton({ variant: 'secondary' })
-    expect(styleOf(screen.getByTestId('save')).backgroundColor).toBe(lightPalette.primaryContainer)
-    expect(styleOf(screen.getByTestId('save')).borderWidth).toBe(0)
-    expect(styleOf(screen.getByText('Save')).color).toBe(lightPalette.onPrimaryContainer)
+    const outlined = () => styleOf(screen.getByTestId('save'))
+    expect(outlined().backgroundColor).toBe('transparent')
+    expect(outlined().borderWidth).toBe(layout.borderWidth)
+    expect(outlined().borderColor).toBe(lightPalette.primary)
+    expect(styleOf(screen.getByText('Save')).color).toBe(lightPalette.primary)
     fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(styleOf(screen.getByTestId('save')).backgroundColor).toBe(darkPalette.primaryContainer)
-    expect(styleOf(screen.getByText('Save')).color).toBe(darkPalette.onPrimaryContainer)
+    expect(outlined().borderColor).toBe(darkPalette.primary)
+    expect(styleOf(screen.getByText('Save')).color).toBe(darkPalette.primary)
   })
 
-  it('is a pill, as Material 3 draws buttons', () => {
+  it('has a grey outline and grey text as a disabled secondary button', () => {
+    renderButton({ variant: 'secondary', disabled: true })
+    expect(styleOf(screen.getByTestId('save')).borderColor).toBe(lightPalette.border)
+    expect(styleOf(screen.getByText('Save')).color).toBe(lightPalette.textDisabled)
+  })
+
+  it('has the rounded corners of the Visual Dashboard and the card shadow when filled', () => {
     renderButton()
-    expect(styleOf(screen.getByTestId('save')).borderRadius).toBe(radius.pill)
+    expect(styleOf(screen.getByTestId('save')).borderRadius).toBe(radius.button)
+    expect(styleOf(screen.getByTestId('save')).shadowColor).toBe(shadow.card.shadowColor)
+  })
+
+  it('has no shadow as a secondary button', () => {
+    renderButton({ variant: 'secondary' })
+    expect(styleOf(screen.getByTestId('save')).shadowColor).toBeUndefined()
   })
 
   it('uses the theme font', () => {

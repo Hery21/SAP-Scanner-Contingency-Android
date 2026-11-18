@@ -101,6 +101,7 @@ describe('Visual Dashboard tokens', () => {
     ['warning', '#F59E0B', '#FBBF24'],
     ['warningContainer', '#FEF3C7', '#45330F'],
     ['error', '#DC2626', '#EF4444'],
+    ['disabled', '#E0E5EC', '#475569'],
     ['errorContainer', '#FEE2E2', '#451B1B'],
   ] as const)('%s follows the rules file in both themes', (key, light, dark) => {
     expect(lightPalette[key].toLowerCase()).toBe(light.toLowerCase())
@@ -108,7 +109,14 @@ describe('Visual Dashboard tokens', () => {
   })
 
   it('has the radii, sizes and shadow of the rules file', () => {
-    expect(radius).toMatchObject({ input: 12, tile: 14, card: 16, panel: 18, pill: 999 })
+    expect(radius).toMatchObject({
+      input: 12,
+      button: 14,
+      tile: 14,
+      card: 16,
+      panel: 18,
+      pill: 999,
+    })
     expect(layout).toMatchObject({ buttonHeight: 48, fieldHeight: 48, actionHeight: 56 })
     expect(layout).toMatchObject({ tileHeight: 96, stepCircle: 28, languagePillRadius: 20 })
     expect(shadow.card).toEqual({

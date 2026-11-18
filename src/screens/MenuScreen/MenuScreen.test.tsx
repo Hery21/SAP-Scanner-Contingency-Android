@@ -82,12 +82,12 @@ describe('MenuScreen: Home', () => {
     expect(screen.getByText('Signed in as Example Operator')).toBeTruthy()
     expect(mockHeader.title).toBe('Home')
   })
-  it('draws big pill buttons, as wide as the card, for a gloved hand', async () => {
+  it('draws big rounded buttons, as wide as the card, for a gloved hand', async () => {
     await renderMenu()
     const style = styleOf(await screen.findByTestId('menu-button-pulp'))
     expect(style.minHeight).toBeGreaterThanOrEqual(56)
     expect(style.alignSelf).toBe('stretch')
-    expect(style.borderRadius).toBe(radius.pill)
+    expect(style.borderRadius).toBe(radius.button)
   })
 })
 
