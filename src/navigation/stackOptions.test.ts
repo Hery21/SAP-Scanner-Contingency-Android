@@ -15,6 +15,9 @@ describe('stack options', () => {
     expect(options.headerTintColor).toBe(theme.colors.onBrand)
     expect(options.contentStyle.backgroundColor).toBe(theme.colors.background)
   })
+  it('has no line under the header, so that it is one block of colour', () => {
+    expect(createStackOptions(lightTheme).headerShadowVisible).toBe(false)
+  })
   it.each([
     ['light', lightTheme],
     ['dark', darkTheme],

@@ -7,6 +7,7 @@ export const APP_TITLE = 'HANA Contigency'
 // schemes, with white text and icons, so that the status bar always has light icons (see AppBootstrap).
 export function createStackOptions(theme: AppTheme) {
   return {
+    headerShadowVisible: false,
     headerStyle: { backgroundColor: theme.colors.brand },
     headerTintColor: theme.colors.onBrand,
     headerTitleStyle: { fontFamily: theme.typography.family.semibold, color: theme.colors.onBrand },
