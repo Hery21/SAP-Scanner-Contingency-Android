@@ -753,7 +753,7 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 | 9.1 | Tokens: palette (light and dark), radii (input 12, tile 14, card 16, panel 18), shadow, sizes (button/field 48, action 56, tile 96, step circle 28); sign-in art and splash recoloured | DONE (tests + typecheck + lint pass; not seen on a screen) |
 | 9.2 | Light top bar: surface header, dark title and back arrow, ID/EN pill in primary, sun (light) / moon (dark) icon, status-bar icons follow the theme. The sign-in header stays blue (`onBrand`) until 9.9. The icon set is NOT built as one unit: each icon is added in the unit that first draws it | DONE (tests + typecheck + lint pass; looked at in the web build, both themes) |
 | 9.3 | New `Button` look: radius 14, filled primary with the card shadow, outlined secondary, grey disabled (new palette key `disabled`, radius `button`). The `Card` component is NOT built here: it moves to 9.4, the first unit that uses it | DONE (tests + typecheck + lint pass; Home and sign-in looked at in the web build, dark theme only) |
-| 9.4 | Home: hero, operator card, 2x3 task tiles, outlined Sign out | TODO (needs the owner's photo, placeholder until then) |
+| 9.4 | Home: operator card, 2x3 task tiles with line icons (new Icon and TaskTile units), outlined Sign out. The hero photo is NOT built: it waits for the owner's ssets/images/hero-warehouse.jpg | DONE (tests + typecheck + lint pass; Home looked at in the web build, dark theme only) |
 | 9.5 | Pulp submenu: hero card, option cards with chevron | TODO |
 | 9.6 | Loading form step 1: step indicator, three section cards (needs a `section` per field in the spec), pinned Next and red hint | TODO |
 | 9.7 | Scan step: scan card, progress bar, batch card with scan time (data change in `loadingController`), pinned Back/Save | TODO |
@@ -766,5 +766,7 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - 9.2 NOT verified: Android device or emulator (status-bar icon colour, the native back arrow tint), the sign-in header after the new blue.
 - 9.3 what changes on screen: every button has 14dp corners instead of pills. Sign out (and every secondary button) is an outline with blue text, no fill. A disabled button is grey (Masuk before typing, Lanjut before the form is complete). Home buttons are 14dp but still a plain list until 9.4.
 - 9.3 NOT verified: light theme and the pressed state were not looked at; no device.
+- 9.4 what changes on screen: Home has a blue card "Masuk sebagai / Example Operator" with a person icon, then six tiles in two columns (Pulp, APR, APR SMG, APY, BIN TO BIN, IHP), each with a blue line icon above its name, and the outlined Keluar at the bottom. Submenus (Pulp) are still a button list until 9.5. The icon set holds only the icons drawn so far (6 tasks + user).
+- 9.4 NOT verified: light theme, pressed state, tiles on a real 5-inch screen, device. No hero photo yet.
 - 9.1 NOT verified: no device, no emulator, neither theme looked at on a screen; the warning colour `#F59E0B` on white is below 4.5:1, so use it for icons only, not text; the dark `border` on `surface` is faint.
 - Not done / open: stock-take tile on Home; Phase 6.1 APK; legacy stock-take units 5.x.
