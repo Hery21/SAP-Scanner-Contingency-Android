@@ -710,7 +710,23 @@ Status: unit 6.0 is done: the version, the release signing, the checks and the b
 - Not done on purpose: the rest of 7.4 (Home menu, Pulp, Not available, Settings button, removing the tabs).
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
-- The manual light/dark choice is not remembered after the app is closed. It needs a storage decision that belongs to
+#### Sign-in back button removed — done
+
+The sign-in screen has no back arrow (`headerBackVisible: false`, no `headerLeft`); commit 8f2f786. Deleted `HeaderBackButton` and `leaveSignIn`. The 7.4a note about the back arrow above is now obsolete.
+
+#### 7.4 — Home menu, rest — done (not run on a device)
+
+| What | Where |
+| --- | --- |
+| Home and every submenu: one column of big buttons (min 56 pt, token `menuButtonHeight`), drawn from the menu this user may see | src/screens/MenuScreen |
+| "Not available yet" page; the five categories APR, APR SMG, APY, BIN TO BIN, IHP are `soon` nodes in the menu | src/screens/NotAvailableScreen, src/modules/registry.ts, src/spec/types.ts |
+| Routes: `/` (Home), `/menu/[...path]`, `/not-available`, `/settings` | src/app |
+| Settings: Sign out button, and for an administrator of a development build the API-mode line | src/screens/SettingsScreen |
+| Removed: the bottom tabs, the Data tab, the Scan tab, the dev card (Test a write, Form preview), form-preview route and screen | — |
+
+- What changes on screen: after sign-in, Home shows "Masuk sebagai <name>", six big buttons (Pulp, APR, APR SMG, APY, BIN TO BIN, IHP), "Klik untuk melanjutkan" and a Settings link. Pulp opens the three loading screens. The other five open "Belum tersedia". An operator without the loading flag does not see Pulp. Settings holds language, theme and Sign out.
+- Not verified: no device, no emulator, neither theme on screen. Tests for the new units were written with the code, not seen red first.
+- Orphaned, left on purpose (ask the owner): `DuplicateScanDialog`, `ScanCard`, `ScanCardList`, `src/scan/*`, the i18n groups `scan` and `data`, the `form.preview*` texts. The stock-take placement in the menu is an open question. choice is not remembered after the app is closed. It needs a storage decision that belongs to
   Phase 5 (offline storage); until then 0.2 keeps the choice in memory only.
 - Scanner hardware (a dedicated scanner device) versus the phone camera is undecided (docs/PLAN.md, "Open questions").
 - The app icon, the Android adaptive icon and the splash image are still the Expo placeholders (no logo yet). The splash has no dark variant.
