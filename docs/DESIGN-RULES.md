@@ -30,6 +30,15 @@ Short rules for the screens of the app, so that the next screen looks like the o
 - **A line of text can wrap**: give it `flex: 1` or `flexShrink: 1` inside a row, so that it never pushes out of its card.
 - **Colour is not the only message.** The dot that says which API is used has a text next to it. The badge has a word.
 
+## Forms
+
+- **A field is drawn from its spec** (FormField). The three kinds are a text field, a password field and a dropdown. A new screen does not draw its own fields.
+- **Errors show on blur and on submit**, and never on a form that was just opened. A field that the operator cannot change shows its error only when the form is submitted.
+- **A value from the account is shown, not hidden.** WH Code and WH Location are filled from the signed-in user, are not a button, and say where they come from ("Dari akun Anda"). Their text is the secondary colour, which is still dark enough to read: a field that is faded to 45 percent is not.
+- **A dropdown opens a list from the bottom of the screen.** Every row is as high as a touch target, the chosen row has a tick as well as a colour, and there is a Close button. A press next to the list closes it.
+- **A typed number is text with the number keyboard**, so that 00123 keeps its zeros.
+- **The scan field waits for a complete form, and says why**, so that a scanner that fires into nothing is not a mystery.
+
 ## Before a screen is done
 
 1. Look at it in **Indonesian and in English**. Indonesian first, because it is longer.
