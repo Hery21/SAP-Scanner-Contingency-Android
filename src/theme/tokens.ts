@@ -2,6 +2,8 @@
 export const lightPalette = {
   primary: '#435e91',
   primaryPressed: '#2a4678',
+  primaryContainer: '#d8e2ff',
+  onPrimaryContainer: '#2a4678',
   onPrimary: '#ffffff',
   secondary: '#565e71',
   onSecondary: '#ffffff',
@@ -31,6 +33,8 @@ export const lightPalette = {
 export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = {
   primary: '#adc7ff',
   primaryPressed: '#c6d6ff',
+  primaryContainer: '#2a4678',
+  onPrimaryContainer: '#d8e2ff',
   onPrimary: '#0f2f60',
   secondary: '#bfc6dc',
   onSecondary: '#283041',

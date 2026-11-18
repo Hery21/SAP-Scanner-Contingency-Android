@@ -82,7 +82,7 @@ export function MenuScreen({ path, onNavigate }: MenuScreenProps) {
                 justifyContent: 'center',
                 alignItems: 'center',
                 paddingHorizontal: theme.spacing.lg,
-                borderRadius: theme.radius.medium,
+                borderRadius: theme.radius.pill,
                 backgroundColor: pressed ? theme.colors.primaryPressed : theme.colors.primary,
               })}
             >

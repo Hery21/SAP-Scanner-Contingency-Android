@@ -9,6 +9,7 @@ import type { Language } from '../../i18n/languages'
 import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
+import { radius } from '../../theme/tokens'
 import { MenuScreen } from './MenuScreen'
 
 // The header of the stack is faked: the screen sets its title through Stack.Screen, and the test reads what it set.
@@ -84,11 +85,12 @@ describe('MenuScreen: Home', () => {
     expect(screen.getByText(enMessages.home.clickToContinue)).toBeTruthy()
     expect(mockHeader.title).toBe('Homepage')
   })
-  it('draws big buttons, as wide as the card, for a gloved hand', async () => {
+  it('draws big pill buttons, as wide as the card, for a gloved hand', async () => {
     await renderMenu()
     const style = styleOf(await screen.findByTestId('menu-button-pulp'))
     expect(style.minHeight).toBeGreaterThanOrEqual(56)
     expect(style.alignSelf).toBe('stretch')
+    expect(style.borderRadius).toBe(radius.pill)
   })
 })
 

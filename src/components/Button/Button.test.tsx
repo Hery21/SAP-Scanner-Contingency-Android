@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
-import { darkPalette, layout, lightPalette, opacity } from '../../theme/tokens'
+import { darkPalette, layout, lightPalette, opacity, radius } from '../../theme/tokens'
 import {
   TOGGLE_THEME,
   ThemeToggle,
@@ -80,13 +80,19 @@ describe('Button: colours come from the theme, in both colour schemes', () => {
     expect(styleOf(screen.getByText('Save')).color).toBe(darkPalette.onPrimary)
   })
 
-  it('is an outline in the primary colour as a secondary button, in light and in dark', () => {
+  it('is a tonal button as a secondary button, with no outline, in light and in dark', () => {
     renderButton({ variant: 'secondary' })
-    expect(styleOf(screen.getByTestId('save')).backgroundColor).toBe(lightPalette.surface)
-    expect(styleOf(screen.getByText('Save')).color).toBe(lightPalette.primary)
+    expect(styleOf(screen.getByTestId('save')).backgroundColor).toBe(lightPalette.primaryContainer)
+    expect(styleOf(screen.getByTestId('save')).borderWidth).toBe(0)
+    expect(styleOf(screen.getByText('Save')).color).toBe(lightPalette.onPrimaryContainer)
     fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(styleOf(screen.getByTestId('save')).backgroundColor).toBe(darkPalette.surface)
-    expect(styleOf(screen.getByText('Save')).color).toBe(darkPalette.primary)
+    expect(styleOf(screen.getByTestId('save')).backgroundColor).toBe(darkPalette.primaryContainer)
+    expect(styleOf(screen.getByText('Save')).color).toBe(darkPalette.onPrimaryContainer)
+  })
+
+  it('is a pill, as Material 3 draws buttons', () => {
+    renderButton()
+    expect(styleOf(screen.getByTestId('save')).borderRadius).toBe(radius.pill)
   })
 
   it('uses the theme font', () => {

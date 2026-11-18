@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
+import { ActivityIndicator, Pressable, Text } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
 
 export type ButtonVariant = 'primary' | 'secondary'
@@ -6,7 +6,7 @@ export type ButtonVariant = 'primary' | 'secondary'
 export type ButtonProps = {
   label: string
   onPress: () => void
-  // primary is filled with the primary colour; secondary is an outline.
+  // primary is filled with the primary colour; secondary is the tonal button, filled with the primary container.
   variant?: ButtonVariant
   disabled?: boolean
   // Shows a spinner and ignores presses, for a call that is under way.
@@ -25,7 +25,7 @@ export function Button({
   const { theme } = useAppTheme()
   const inactive = disabled || loading
   const filled = variant === 'primary'
-  const textColor = filled ? theme.colors.onPrimary : theme.colors.primary
+  const textColor = filled ? theme.colors.onPrimary : theme.colors.onPrimaryContainer
 
   return (
     <Pressable
@@ -44,15 +44,13 @@ export function Button({
         justifyContent: 'center',
         gap: theme.spacing.sm,
         paddingHorizontal: theme.spacing.lg,
-        borderRadius: theme.radius.medium,
-        // The thinnest line the screen can draw: the theme has no border width.
-        borderWidth: filled ? 0 : StyleSheet.hairlineWidth,
-        borderColor: theme.colors.primary,
+        borderRadius: theme.radius.pill,
+        borderWidth: 0,
         backgroundColor: filled
           ? pressed && !inactive
             ? theme.colors.primaryPressed
             : theme.colors.primary
-          : theme.colors.surface,
+          : theme.colors.primaryContainer,
         opacity: inactive ? theme.opacity.disabled : !filled && pressed ? theme.opacity.pressed : 1,
       })}
     >
