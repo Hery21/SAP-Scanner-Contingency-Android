@@ -14,38 +14,20 @@ export type Messages = {
     toLight: string
   }
   scan: {
-    // The scan screen: the field that the hardware scanner types into, and the scans that came in.
-    // The name of the scan field for a screen reader.
     inputLabel: string
     // The line under the field: the field has the focus, so a scan will be taken, or it has not, so a press on the field is needed.
     ready: string
     notReady: string
-    lastScan: string
-    nothingYet: string
-    recent: string
-    // The pop-up that warns that a code was scanned before. duplicateBody has the placeholder time: the time of the earlier scan.
-    duplicateTitle: string
-    duplicateBody: string
-    duplicateDismiss: string
-  }
-  data: {
-    // The Data tab: the scans of this run of the app, as cards.
-    scansTitle: string
-    scansEmpty: string
-    // Says that the list is lost when the app closes, until the scans are stored (Phase 5).
-    scansNote: string
   }
   home: {
     // The Home menu. signedInAs has the placeholder name.
     signedInAs: string
     notSignedIn: string
-    // The name of the person button in the header, which opens the menu with the user and Sign out.
-    account: string
     signOut: string
     // The page that a category with no screens yet opens, and what a menu says when the user may not see it.
     notAvailableTitle: string
     notAvailableBody: string
-    // In the settings, for the system administrator of a development build only: which API this build talks to.
+    // At the bottom of Home, for the system administrator of a development build only: which API this build talks to.
     devApiMock: string
     devApiLive: string
   }

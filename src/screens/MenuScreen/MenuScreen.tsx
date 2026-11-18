@@ -1,4 +1,6 @@
 import { Pressable, ScrollView, Text } from 'react-native'
+import { Button } from '../../components/Button/Button'
+import { readApiMode } from '../../config/apiMode/apiMode'
 import { Stack } from 'expo-router'
 import { useAuth } from '../../auth/useAuth'
 import { format } from '../../i18n/format'
@@ -13,13 +15,15 @@ export type MenuScreenProps = {
   // The ids below Home: [] is Home, ['pulp'] is the menu of Pulp.
   path: readonly string[]
   onNavigate: (href: string) => void
+  // The line about the API is for a system administrator, in a development build only.
+  showDevTools?: boolean
 }
 
 // Home and every submenu: one column of big buttons, drawn from the menu that this user may see.
-export function MenuScreen({ path, onNavigate }: MenuScreenProps) {
+export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScreenProps) {
   const { theme } = useAppTheme()
   const { language, messages } = useI18n()
-  const { session } = useAuth()
+  const { session, signOut } = useAuth()
   const root = session === null ? null : visibleMenu(MENU, userProfileOf(session.user))
   const found = root === null ? null : resolvePath(root, path)
   const isHome = path.length === 0
@@ -91,6 +95,26 @@ export function MenuScreen({ path, onNavigate }: MenuScreenProps) {
           )
         })
       )}
+      {isHome && session !== null ? (
+        <>
+          {showDevTools && session.user.roles.includes('Administrator') ? (
+            <Text
+              testID="menu-dev-api"
+              style={{
+                color: theme.colors.textSecondary,
+                fontSize: theme.typography.size.bodySmall,
+              }}
+            >
+              {readApiMode() === 'mock' ? messages.home.devApiMock : messages.home.devApiLive}
+            </Text>
+          ) : null}
+          <Button
+            label={messages.home.signOut}
+            variant="secondary"
+            onPress={() => void signOut()}
+          />
+        </>
+      ) : null}
     </ScrollView>
   )
 }

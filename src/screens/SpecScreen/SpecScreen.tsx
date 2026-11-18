@@ -169,7 +169,7 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
               testID="spec-save"
             />
           </>
-        )}{' '}
+        )}
       </ScrollView>
     </View>
   )

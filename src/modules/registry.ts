@@ -21,7 +21,7 @@ const PULP_ACCESS = [
 // screen, when its screens are in the PRD.
 export const MENU: MenuNode = {
   id: 'home',
-  title: { en: 'Homepage', id: 'Beranda' },
+  title: { en: 'Home', id: 'Home' },
   children: [
     {
       id: 'pulp',

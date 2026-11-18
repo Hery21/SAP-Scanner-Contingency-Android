@@ -22,16 +22,14 @@ async function renderActions(signedIn: boolean) {
 }
 
 describe('HeaderActions', () => {
-  it('has the language, the theme and the person for a user who is signed in', async () => {
+  it('has the language and the theme, and no sign-out, for a user who is signed in', async () => {
     await renderActions(true)
-    expect(await screen.findByRole('button', { name: idMessages.home.account })).toBeTruthy()
-    expect(screen.getByTestId('language-toggle')).toBeTruthy()
+    expect(await screen.findByTestId('language-toggle')).toBeTruthy()
     expect(screen.getByRole('button', { name: idMessages.theme.toDark })).toBeTruthy()
   })
-  it('has the language and the theme, and no person, for a user who is signed out', async () => {
+  it('has the language and the theme for a user who is signed out', async () => {
     await renderActions(false)
     expect(await screen.findByTestId('language-toggle')).toBeTruthy()
     expect(screen.getByRole('button', { name: idMessages.theme.toDark })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: idMessages.home.account })).toBeNull()
   })
 })

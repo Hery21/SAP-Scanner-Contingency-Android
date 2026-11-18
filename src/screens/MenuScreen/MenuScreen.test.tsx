@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import type { Session } from '../../auth/parseSignInResponse'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { NOW, makeWorld, sessionOf } from '../../auth/authTestSupport'
@@ -24,7 +24,11 @@ jest.mock('expo-router', () => ({
 
 async function renderMenu(
   path: readonly string[] = [],
-  { language, session }: { language?: Language; session?: Session } = {},
+  {
+    language,
+    session,
+    showDevTools = false,
+  }: { language?: Language; session?: Session; showDevTools?: boolean } = {},
 ) {
   const store = createSessionStore(createMemoryAdapter(), () => NOW)
   await store.save(session ?? sessionOf('token-1'))
@@ -33,7 +37,7 @@ async function renderMenu(
     <ThemeProvider>
       <I18nProvider initialLanguage={language}>
         <AuthProvider store={store} deps={makeWorld().deps} now={() => NOW}>
-          <MenuScreen path={path} onNavigate={onNavigate} />
+          <MenuScreen path={path} onNavigate={onNavigate} showDevTools={showDevTools} />
         </AuthProvider>
       </I18nProvider>
     </ThemeProvider>,
@@ -55,7 +59,7 @@ describe('MenuScreen: Home', () => {
   it('has the six categories of the PRD, in its order', async () => {
     await renderMenu()
     expect(await buttons()).toEqual(['Pulp', 'APR', 'APR SMG', 'APY', 'BIN TO BIN', 'IHP'])
-    expect(mockHeader.title).toBe('Beranda')
+    expect(mockHeader.title).toBe('Home')
   })
   it('says who is signed in', async () => {
     await renderMenu()
@@ -76,7 +80,7 @@ describe('MenuScreen: Home', () => {
   it('is in English when the language is English', async () => {
     await renderMenu([], { language: 'en' })
     expect(screen.getByText('Signed in as Example Operator')).toBeTruthy()
-    expect(mockHeader.title).toBe('Homepage')
+    expect(mockHeader.title).toBe('Home')
   })
   it('draws big pill buttons, as wide as the card, for a gloved hand', async () => {
     await renderMenu()
@@ -84,6 +88,48 @@ describe('MenuScreen: Home', () => {
     expect(style.minHeight).toBeGreaterThanOrEqual(56)
     expect(style.alignSelf).toBe('stretch')
     expect(style.borderRadius).toBe(radius.pill)
+  })
+})
+
+describe('MenuScreen: Sign out', () => {
+  it('is the last thing on Home, below the six buttons', async () => {
+    await renderMenu()
+    expect(await screen.findByRole('button', { name: idMessages.home.signOut })).toBeTruthy()
+  })
+  it('signs the user out', async () => {
+    const store = createSessionStore(createMemoryAdapter(), () => NOW)
+    await store.save(sessionOf('token-1'))
+    render(
+      <ThemeProvider>
+        <I18nProvider>
+          <AuthProvider store={store} deps={makeWorld().deps} now={() => NOW}>
+            <MenuScreen path={[]} onNavigate={jest.fn()} />
+          </AuthProvider>
+        </I18nProvider>
+      </ThemeProvider>,
+    )
+    fireEvent.press(await screen.findByRole('button', { name: idMessages.home.signOut }))
+    await waitFor(async () => expect(await store.load()).toBeNull())
+  })
+  it('is not on a submenu', async () => {
+    await renderMenu(['pulp'])
+    await buttons()
+    expect(screen.queryByRole('button', { name: idMessages.home.signOut })).toBeNull()
+  })
+  it('says which API this build uses, to a system administrator of a development build only', async () => {
+    const base = sessionOf('token-1')
+    const as = (roles: string[]) => ({ ...base, user: { ...base.user, roles } })
+    await renderMenu([], { showDevTools: true, session: as(['Administrator']) })
+    expect(await screen.findByTestId('menu-dev-api')).toBeTruthy()
+  })
+  it('says nothing about the API to an operator', async () => {
+    const base = sessionOf('token-1')
+    await renderMenu([], {
+      showDevTools: true,
+      session: { ...base, user: { ...base.user, roles: ['Operator'] } },
+    })
+    await buttons()
+    expect(screen.queryByTestId('menu-dev-api')).toBeNull()
   })
 })
 

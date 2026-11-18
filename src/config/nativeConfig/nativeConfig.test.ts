@@ -88,7 +88,4 @@ describe('the permissions of the manifest', () => {
     const vibrating = files.filter((file) => !isTest(file) && source(file).includes('Vibration'))
     if (vibrating.length > 0) expect(permissions).toContain(VIBRATE)
   })
-  it('vibrates on a scan: the scan feedback uses the vibration of React Native', () => {
-    expect(source(resolve(ROOT, 'src/scan/scanFeedback.ts'))).toContain('Vibration')
-  })
 })

@@ -51,7 +51,7 @@ describe('the menu', () => {
   const nodes = walk(MENU)
   it('starts at Home, with the title of the PRD', () => {
     expect(MENU.id).toBe('home')
-    expect(MENU.title.en).toBe('Homepage')
+    expect(MENU.title.en).toBe('Home')
   })
   it('has no two nodes with the same id, because the id is the path in the address', () => {
     const ids = nodes.map((node) => node.id)
