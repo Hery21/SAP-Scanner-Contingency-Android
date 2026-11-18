@@ -86,7 +86,7 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
                 justifyContent: 'center',
                 alignItems: 'center',
                 paddingHorizontal: theme.spacing.lg,
-                borderRadius: theme.radius.pill,
+                borderRadius: theme.radius.button,
                 backgroundColor: pressed ? theme.colors.primaryPressed : theme.colors.primary,
               })}
             >

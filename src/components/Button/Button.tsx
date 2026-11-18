@@ -6,7 +6,7 @@ export type ButtonVariant = 'primary' | 'secondary'
 export type ButtonProps = {
   label: string
   onPress: () => void
-  // primary is filled with the primary colour; secondary is the tonal button, filled with the primary container.
+  // primary is filled with the primary colour; secondary is an outline with primary text. A disabled button is grey.
   variant?: ButtonVariant
   disabled?: boolean
   // Shows a spinner and ignores presses, for a call that is under way.
@@ -25,7 +25,11 @@ export function Button({
   const { theme } = useAppTheme()
   const inactive = disabled || loading
   const filled = variant === 'primary'
-  const textColor = filled ? theme.colors.onPrimary : theme.colors.onPrimaryContainer
+  const textColor = disabled
+    ? theme.colors.textDisabled
+    : filled
+      ? theme.colors.onPrimary
+      : theme.colors.primary
 
   return (
     <Pressable
@@ -44,14 +48,22 @@ export function Button({
         justifyContent: 'center',
         gap: theme.spacing.sm,
         paddingHorizontal: theme.spacing.lg,
-        borderRadius: theme.radius.pill,
-        borderWidth: 0,
-        backgroundColor: filled
-          ? pressed && !inactive
-            ? theme.colors.primaryPressed
-            : theme.colors.primary
-          : theme.colors.primaryContainer,
-        opacity: inactive ? theme.opacity.disabled : !filled && pressed ? theme.opacity.pressed : 1,
+        borderRadius: theme.radius.button,
+        ...(filled && !disabled ? theme.shadow.card : {}),
+        borderWidth: filled ? 0 : theme.layout.borderWidth,
+        borderColor: disabled ? theme.colors.border : theme.colors.primary,
+        backgroundColor: disabled
+          ? filled
+            ? theme.colors.disabled
+            : 'transparent'
+          : filled
+            ? pressed && !inactive
+              ? theme.colors.primaryPressed
+              : theme.colors.primary
+            : pressed
+              ? theme.colors.primaryContainer
+              : 'transparent',
+        opacity: loading ? theme.opacity.disabled : 1,
       })}
     >
       {loading ? (
