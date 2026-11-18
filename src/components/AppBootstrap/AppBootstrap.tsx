@@ -36,7 +36,7 @@ function ThemedRoot({ children }: PropsWithChildren) {
       style={[styles.root, { backgroundColor: theme.colors.background }]}
       testID="app-root"
     >
-      <StatusBar style="light" />
+      <StatusBar style={theme.dark ? 'light' : 'dark'} />
       {children}
     </View>
   )

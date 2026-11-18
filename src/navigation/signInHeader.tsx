@@ -17,7 +17,7 @@ export function SignInHeaderRight() {
   const { theme } = useAppTheme()
   return (
     <View testID="sign-in-header-right" style={{ marginRight: theme.layout.screenPadding }}>
-      <HeaderActions />
+      <HeaderActions onBrand />
     </View>
   )
 }

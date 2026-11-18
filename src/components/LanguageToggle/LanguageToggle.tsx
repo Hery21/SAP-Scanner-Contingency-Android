@@ -3,13 +3,15 @@ import { LANGUAGES, LANGUAGE_NAMES } from '../../i18n/languages'
 import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-// A small pill for the navy sign-in header that shows both languages as two short codes (ID, EN), with the chosen one filled white.
+// A small pill for the header that shows both languages as two short codes (ID, EN), with the chosen one filled white.
 // Both are shown, so that nobody has to guess whether a press selects the one on the pill or the other one. For a screen reader each
 // is named in itself ("Bahasa Indonesia", "English"), as in the language switch.
-// It is made for the navy header, so it uses the brand colours and looks the same in both colour schemes. Elsewhere, Settings
-// (Phase 2) uses the LanguageSwitch. The pill is as high as the compact button of the theme, and each part has a small hit slop.
-export function LanguageToggle() {
+// It is primary on the light header; with onBrand (the blue sign-in header) it is white and looks the same in both colour schemes.
+// The pill is as high as the compact button of the theme, and each part has a small hit slop.
+export function LanguageToggle({ onBrand = false }: { onBrand?: boolean }) {
   const { theme } = useAppTheme()
+  const accent = onBrand ? theme.colors.onBrand : theme.colors.primary
+  const onAccent = onBrand ? theme.colors.brand : theme.colors.onPrimary
   const { language, messages, setLanguage } = useI18n()
   return (
     <View
@@ -22,7 +24,7 @@ export function LanguageToggle() {
         alignItems: 'center',
         borderRadius: theme.radius.pill,
         borderWidth: theme.layout.borderWidth,
-        borderColor: theme.colors.onBrand,
+        borderColor: accent,
         backgroundColor: 'transparent',
       }}
     >
@@ -46,13 +48,13 @@ export function LanguageToggle() {
               justifyContent: 'center',
               paddingHorizontal: theme.spacing.md,
               borderRadius: theme.radius.pill,
-              backgroundColor: chosen ? theme.colors.onBrand : 'transparent',
+              backgroundColor: chosen ? accent : 'transparent',
             }}
           >
             <Text
               numberOfLines={1}
               style={{
-                color: chosen ? theme.colors.brand : theme.colors.onBrand,
+                color: chosen ? onAccent : accent,
                 fontFamily: chosen
                   ? theme.typography.family.semibold
                   : theme.typography.family.medium,
