@@ -698,7 +698,17 @@ Status: unit 6.0 is done: the version, the release signing, the checks and the b
 - Not done on purpose (Ponytail): no retry button for a check that failed (it is asked again when a field is left); no sound or vibration for a scan; a user who signs in as somebody else while a screen is open gets a 403 from the server; the draft of 7.7.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
-### Deferred and known gaps
+#### 7.4a — The login gate — done
+
+| What | Where | Commit |
+| --- | --- | --- |
+| The navigator holds the tabs, the loading route and the form preview only for a signed-in user, and the sign-in only for a user who is not; nothing is drawn while the stored session is read | src/components/AppStack | ea2297d (feat), 134d4af (test) |
+
+- What changes on screen: the app opens on the sign-in. After a good sign-in you land on the tabs. Sign Out (development card, Data tab) and an expired session take you back to the sign-in. By your choice an expired session leaves the screen at once, so work in progress on a loading screen is lost.
+- Do by hand: (1) cold start: sign-in first, no tabs; (2) sign in as operator: the tabs show; (3) Sign Out: back to the sign-in, and the Android back button does not reach the app; (4) close and reopen the app while signed in: it opens on the tabs, with no flash of the sign-in.
+- Not verified: no device, no emulator. Unknown until tried: the blank moment while the session is read (the layout returns nothing), and the sign-in modal closing after sign-in (the presenter calls back() on a stack that already changed). The back arrow of the sign-in header is still drawn when it is the only screen, and does nothing useful.
+- Not done on purpose: the rest of 7.4 (Home menu, Pulp, Not available, Settings button, removing the tabs).
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 - The manual light/dark choice is not remembered after the app is closed. It needs a storage decision that belongs to
   Phase 5 (offline storage); until then 0.2 keeps the choice in memory only.

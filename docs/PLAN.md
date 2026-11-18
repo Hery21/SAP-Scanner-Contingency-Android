@@ -86,7 +86,7 @@ Not built in 0.2 (YAGNI): remembering the choice after the app closes, a per-scr
 
 #### Phase 1 — Sign-in on demand (units 1.0 to 1.8)
 
-The app opens straight into viewing and scanning. Both work offline and need no session. A session is needed only to write to the backend (sync). There is no login gate and no Stack.Protected: a write calls requireSignIn(), which opens the sign-in modal and carries on after a successful sign-in. The API is contract-first: api/openapi.yaml is the source of truth (api/README.md).
+The app needs a session to open anything: the screens of the app exist only for a signed-in user (unit 7.4a, AppStack). A cold start, a sign-out and an expired session all land on the sign-in. The sign-in modal of Phase 1 still serves a write that needs one. The API is contract-first: api/openapi.yaml is the source of truth (api/README.md).
 
 | Unit | What | Status |
 | --- | --- | --- |
@@ -163,7 +163,8 @@ Login, Home, a menu for each category and the screens under it, all drawn from o
 | 7.1 | The API contract 0.2.0 and the mock: the profile of the user in the sign-in answer, the special grades, four checks, the batches of an IWI and the posting (idempotent), the client for them (src/pulp), and the mock in the app. | done |
 | 7.2 | The field components (FormField, SelectField, ScanField), the rules of a field (formModel), and a development preview of a form on the Data tab. | done |
 | 7.3 | The loading screens: SpecScreen draws a spec with the real fields, the server checks, the scan, the table of batches, the prompt to save and the posting; the behaviour is src/pulp/loadingController.ts. Opened from the development card on the Data tab until 7.4. | done |
-| 7.4 | Navigation: the login gate, the menu screen, one dynamic route, menu access, Settings on Home. Replaces the bottom tabs (Q1). | not started |
+| 7.4a | The login gate: the screens of the app exist only for a signed-in user (Stack.Protected in AppStack); signed out, only the sign-in exists. | done |
+| 7.4 | Navigation, the rest: the menu screen, one dynamic route, menu access, Settings on Home. Replaces the bottom tabs (Q1). | not started |
 | 7.5 | Login to the PRD: the limits, the inline errors on blur and on submit, the show / hide eye. | not started |
 | 7.6 | The other categories (APR, APR SMG, APY, BIN TO BIN, IHP): one spec file for each screen. Needs their PRD sections. | not started |
 | 7.7 | A draft: the form and the scanned batches kept on the device. Needs Q7. | not started |
