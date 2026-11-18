@@ -751,7 +751,7 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 | Unit | What | Status |
 | --- | --- | --- |
 | 9.1 | Tokens: palette (light and dark), radii (input 12, tile 14, card 16, panel 18), shadow, sizes (button/field 48, action 56, tile 96, step circle 28); sign-in art and splash recoloured | DONE (tests + typecheck + lint pass; not seen on a screen) |
-| 9.2 | Icon set (17 SVGs from the file) and the light top bar: back, title, ID/EN pill, sun/moon | TODO |
+| 9.2 | Light top bar: surface header, dark title and back arrow, ID/EN pill in primary, sun (light) / moon (dark) icon, status-bar icons follow the theme. The sign-in header stays blue (`onBrand`) until 9.9. The icon set is NOT built as one unit: each icon is added in the unit that first draws it | DONE (tests + typecheck + lint pass; looked at in the web build, both themes) |
 | 9.3 | `Card` and the new `Button` look (radius 14, outlined secondary, grey disabled) | TODO |
 | 9.4 | Home: hero, operator card, 2x3 task tiles, outlined Sign out | TODO (needs the owner's photo, placeholder until then) |
 | 9.5 | Pulp submenu: hero card, option cards with chevron | TODO |
@@ -762,5 +762,7 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 | 9.10 | Check every screen in both themes in the web build; update this file | TODO |
 
 - 9.1 what changes on screen: the whole app is recoloured: off-white page (`#F4F8FE`), white cards, bright blue `#1A73E8`; dark theme is navy `#0B1220`. Field corners are rounder (12). Buttons are still pills and the header is still blue until 9.2/9.3.
+- 9.2 what changes on screen: every screen after sign-in has a white header (navy in the dark theme) with the title in dark text, the ID/EN pill outlined in blue and a sun or moon. The sun shows in the light theme and the moon in the dark one (before it showed where a tap goes; the tap label is unchanged). Buttons are still pills until 9.3.
+- 9.2 NOT verified: Android device or emulator (status-bar icon colour, the native back arrow tint), the sign-in header after the new blue.
 - 9.1 NOT verified: no device, no emulator, neither theme looked at on a screen; the warning colour `#F59E0B` on white is below 4.5:1, so use it for icons only, not text; the dark `border` on `surface` is faint.
 - Not done / open: stock-take tile on Home; Phase 6.1 APK; legacy stock-take units 5.x.
