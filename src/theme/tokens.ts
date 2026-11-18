@@ -26,6 +26,9 @@ export const lightPalette = {
   // The navy of the sign-in background and header, and the colour of what is drawn on it. Navy in both colour schemes.
   brand: '#002369',
   onBrand: '#ffffff',
+  // Material 3 tonal pair: a soft navy tint for the big menu buttons and the greeting card, with the text that goes on it.
+  primaryContainer: '#dbe4ff',
+  onPrimaryContainer: '#00164a',
 } as const
 
 export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = {
@@ -55,6 +58,8 @@ export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = 
   // The same as in the light palette.
   brand: '#002369',
   onBrand: '#ffffff',
+  primaryContainer: '#2c4276',
+  onPrimaryContainer: '#dbe4ff',
 }
 
 export const spacing = {
@@ -74,6 +79,7 @@ export const radius = {
   small: 6,
   medium: 8,
   large: 12,
+  extraLarge: 20,
   pill: 999,
 } as const
 
@@ -119,7 +125,9 @@ export const layout = {
   touchTargetMinimum: 44,
   floatingFieldHeight: 56,
   // The big buttons of the Home menu: tall enough for a gloved hand.
-  menuButtonHeight: 56,
+  menuButtonHeight: 64,
+  // The round badge with the initial, at the start of a menu button.
+  menuBadgeSize: 40,
   borderWidth: 1,
   iconStroke: 2,
   // The bottom tab bar, and the round Scan button that is raised out of it. The icon in that button is larger than the others.
