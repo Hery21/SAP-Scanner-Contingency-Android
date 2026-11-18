@@ -8,6 +8,8 @@ import type { ApiMode } from '../../config/apiMode/resolveApiMode'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
+import { SCREENS } from '../../modules/registry'
+import { localize } from '../../spec/engine'
 
 export type HomeScreenProps = {
   // The development tools exist in development only. They go when the real screens come.
@@ -16,6 +18,8 @@ export type HomeScreenProps = {
   apiMode?: ApiMode
   // Opens the preview of a form, from the development card. Without it there is no such button.
   onPreview?: () => void
+  // Opens a loading screen by the id of its spec, from the development card. The buttons are there only while somebody is signed in.
+  onOpenScreen?: (id: string) => void
 }
 
 // A write that sends nothing. It only makes the app ask for a sign-in when nobody is signed in.
@@ -28,9 +32,10 @@ export function HomeScreen({
   showDevTools = __DEV__,
   apiMode = readApiMode(),
   onPreview,
+  onOpenScreen,
 }: HomeScreenProps) {
   const { theme } = useAppTheme()
-  const { messages } = useI18n()
+  const { language, messages } = useI18n()
   const { status, session, runWrite, signOut } = useAuth()
   const who =
     session === null ? null : session.user.name !== '' ? session.user.name : session.user.userName
@@ -70,6 +75,11 @@ export function HomeScreen({
           onWrite={() => void runWrite(writeThatSendsNothing)}
           onSignOut={() => void signOut()}
           onPreview={onPreview}
+          screens={SCREENS.map((screen) => ({
+            id: screen.id,
+            label: localize(screen.title, language),
+          }))}
+          onOpenScreen={status === 'signedIn' ? onOpenScreen : undefined}
         />
       ) : null}
       <ScanCardList />

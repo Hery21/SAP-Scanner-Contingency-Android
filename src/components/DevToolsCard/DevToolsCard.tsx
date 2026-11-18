@@ -13,6 +13,9 @@ export type DevToolsCardProps = {
   onSignOut: () => void
   // Opens the preview of a form. The button is there only when this is given.
   onPreview?: () => void
+  // The loading screens of the PRD, one button each. Only when onOpenScreen is given (the home page gives it while somebody is signed in).
+  screens?: readonly { readonly id: string; readonly label: string }[]
+  onOpenScreen?: (id: string) => void
 }
 
 // Everything that exists in development only, in one card: a small badge that says so, a title, the line that says which API is used (with a dot:
@@ -25,6 +28,8 @@ export function DevToolsCard({
   onWrite,
   onSignOut,
   onPreview,
+  screens,
+  onOpenScreen,
 }: DevToolsCardProps) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
@@ -113,6 +118,16 @@ export function DevToolsCard({
           variant="secondary"
           testID="home-dev-write"
         />
+        {onOpenScreen === undefined
+          ? null
+          : (screens ?? []).map((screen) => (
+              <Button
+                key={screen.id}
+                label={screen.label}
+                onPress={() => onOpenScreen(screen.id)}
+                testID={'home-dev-open-' + screen.id}
+              />
+            ))}
         {onPreview === undefined ? null : (
           <Button
             label={messages.home.devPreview}

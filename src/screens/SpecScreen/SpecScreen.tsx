@@ -1,0 +1,170 @@
+import { useEffect } from 'react'
+import { Alert, ScrollView, Text, View } from 'react-native'
+import { Button } from '../../components/Button/Button'
+import { BatchList } from '../../components/BatchList/BatchList'
+import { FormField } from '../../components/FormField/FormField'
+import { ScanField } from '../../components/ScanField/ScanField'
+import { format } from '../../i18n/format'
+import { useI18n } from '../../i18n/useI18n'
+import { useFocusWhenScreenFocused } from '../../scan/useFocusWhenScreenFocused'
+import { localize, successText } from '../../spec/engine'
+import type { Notice, LoadingDeps } from '../../pulp/loadingController'
+import type { ScreenSpec } from '../../spec/types'
+import { useAppTheme } from '../../theme/useAppTheme'
+import { useLoadingForm } from './useLoadingForm'
+
+export type SpecScreenProps = {
+  spec: ScreenSpec
+  // Replaces the real calls to the server. Only the tests give it.
+  deps?: LoadingDeps
+}
+
+// One loading screen of the PRD, drawn from its spec: the fields, the scan field that waits for a complete and checked form, the table of the scanned
+// barcodes, and Save. The behaviour is in src/pulp/loadingController.ts and the fields are FormField. The header with the title is the one of the route.
+// The prompt to save, when the count is reached, and the question before a batch is removed, are native alerts. The ids: spec-screen, spec-notice,
+// spec-batches (and its parts), and spec-save.
+export function SpecScreen({ spec, deps }: SpecScreenProps) {
+  const { theme } = useAppTheme()
+  const { language, messages } = useI18n()
+  const { controller, state, view, user } = useLoadingForm(spec, deps)
+  const scanRef = useFocusWhenScreenFocused()
+  const posting = state.phase === 'posting'
+  const scan = spec.scanList.mode === 'scan' ? spec.scanList : null
+  const count = state.batches.length
+
+  // The count is reached, or the list of the IWI has come: ask to save.
+  useEffect(() => {
+    if (state.phase !== 'confirming') return
+    Alert.alert(
+      messages.form.saveTitle,
+      format(messages.form.saveBody, { count }),
+      [
+        { text: messages.form.cancel, style: 'cancel', onPress: () => controller.cancel() },
+        { text: messages.form.saveButton, onPress: () => void controller.save() },
+      ],
+      { cancelable: false },
+    )
+  }, [state.phase, count, controller, messages])
+
+  // The scan field opens when the form is complete and checked: the scanner types into it, so it takes the focus.
+  useEffect(() => {
+    if (view.canScan) scanRef.current?.focus()
+  }, [view.canScan, scanRef])
+
+  function askToRemove(batch: string) {
+    Alert.alert(messages.form.removeTitle, batch, [
+      { text: messages.form.cancel, style: 'cancel' },
+      {
+        text: messages.form.remove,
+        style: 'destructive',
+        onPress: () => controller.removeBatch(batch),
+      },
+    ])
+  }
+
+  return (
+    <View testID="spec-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          padding: theme.layout.screenPadding,
+          paddingBottom: theme.spacing.xxxl,
+          gap: theme.layout.sectionGap,
+        }}
+      >
+        {state.notice === null ? null : <NoticeBanner notice={state.notice} spec={spec} />}
+        <View style={{ gap: theme.spacing.lg }}>
+          {spec.fields.map((field) => (
+            <FormField
+              key={field.id}
+              field={field}
+              value={state.values[field.id] ?? ''}
+              onChange={(id, value) => controller.setValue(id, value)}
+              onBlur={(id) => void controller.blur(id)}
+              error={view.errors[field.id] ?? null}
+              user={user}
+              grades={state.grades}
+              disabled={posting}
+            />
+          ))}
+        </View>
+        {scan === null ? null : (
+          <ScanField
+            label={localize(scan.input.label, language)}
+            ready={view.canScan && !posting}
+            lockedText={messages.form.scanLocked}
+            onScan={(code) => void controller.scan(code)}
+            inputRef={scanRef}
+            testID="spec-scan"
+          />
+        )}
+        <BatchList
+          batches={state.batches}
+          progress={
+            view.target === null
+              ? null
+              : format(messages.form.batchesProgress, { count, target: view.target })
+          }
+          title={messages.form.batchesTitle}
+          emptyText={messages.form.batchesEmpty}
+          numberHeader={messages.form.colNumber}
+          batchHeader={messages.form.colBatch}
+          onPressBatch={scan === null || posting ? undefined : askToRemove}
+          pressHint={messages.form.removeHint}
+          testID="spec-batches"
+        />
+        <Button
+          label={messages.form.saveButton}
+          onPress={() => void controller.save()}
+          loading={posting}
+          testID="spec-save"
+        />
+      </ScrollView>
+    </View>
+  )
+}
+
+// What happened last, in words: the document that was made, a scan that was refused, or something that failed. A success is green, a refusal is amber, a
+// failure is red, and the words say which, so that the colour is not the only message.
+function NoticeBanner({ notice, spec }: { notice: Notice; spec: ScreenSpec }) {
+  const { theme } = useAppTheme()
+  const { language, messages } = useI18n()
+  const tone =
+    notice.kind === 'posted'
+      ? { text: theme.colors.success, fill: theme.colors.successContainer }
+      : notice.kind === 'refused'
+        ? { text: theme.colors.warning, fill: theme.colors.warningContainer }
+        : { text: theme.colors.error, fill: theme.colors.errorContainer }
+  const words =
+    notice.kind === 'posted'
+      ? localize(successText(spec.post.success, notice.docId), language)
+      : notice.kind === 'refused'
+        ? localize(notice.message, language)
+        : messages.errors[notice.code]
+  return (
+    <View
+      testID="spec-notice"
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      style={{
+        padding: theme.spacing.md,
+        borderRadius: theme.radius.medium,
+        borderWidth: theme.layout.borderWidth,
+        borderColor: tone.text,
+        backgroundColor: tone.fill,
+      }}
+    >
+      <Text
+        testID="spec-notice-text"
+        style={{
+          color: tone.text,
+          fontFamily: theme.typography.family.medium,
+          fontSize: theme.typography.size.body,
+          lineHeight: theme.typography.lineHeight.body,
+        }}
+      >
+        {words}
+      </Text>
+    </View>
+  )
+}

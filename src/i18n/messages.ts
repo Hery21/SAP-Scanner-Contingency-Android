@@ -78,6 +78,19 @@ export type Messages = {
     previewCheck: string
     previewOk: string
     previewProblems: string
+    // The loading screens (Phase 7.3). Placeholders: count, target.
+    batchesTitle: string
+    batchesEmpty: string
+    batchesProgress: string
+    colNumber: string
+    colBatch: string
+    removeHint: string
+    saveButton: string
+    saveTitle: string
+    saveBody: string
+    cancel: string
+    removeTitle: string
+    remove: string
   }
   signIn: {
     title: string
