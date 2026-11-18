@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-11-17
+Last updated: 2026-11-18
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2369
-- Test files: 118
+- Total tests passing: 2545
+- Test files: 126
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -678,6 +678,24 @@ Status: unit 6.0 is done: the version, the release signing, the checks and the b
 - shortcut: the list of a dropdown is a ScrollView and not a FlatList. The lists of the PRD have a few dozen choices at most.
 - Not verified, because the environment where this plan was written has no React Native, no jest and no device: the logic was run there (formModel, 42 tests) and broken 23 ways, all caught. The components were drawn with a stand-in for React Native and read with a small stand-in for the testing library (static: labels, colours, roles, ids, both languages), which ran 169 tests of the static files, and the components, the preview and the texts were broken 53 ways, all but three caught (the three need a press: a locked field that opens, a preview that is not reset when another screen is chosen, and a preview without the sample grades). The files named interaction (pressing, typing, closing the list, the back button, the check, switching screens) were NOT run anywhere. jest, the real renderer, the real lint rules (the React Compiler rules too) and Prettier of the project were not run. How it looks and feels on the emulator and on the scanner is not checked: the sheet, the tick, the keyboard that opens over the form, the colours in the dark theme.
 - Do by hand on the emulator: (1) Data tab, Form preview; (2) fill Loading IWI and see the scan field open; (3) leave Trans ID empty and see its error; (4) press Check the form; (5) open the Plant list, choose, close with the back button of Android; (6) the number keyboard on Quantity and SLoc; (7) switch to Loading LCR Container; (8) Indonesian and English, light and dark; (9) the text at the largest size of the phone.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 7.3 — The loading screens — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The behaviour of a loading screen with no screen in it: the values, the checks that passed, the batches, the prompt, the posting | src/pulp/loadingController.ts | b9aa50f (feat), 6ce8d41 (test) |
+| The table of the scanned barcodes: newest first, numbered downwards, with a count, and a row can be pressed to remove its batch | src/components/BatchList | b9aa50f (feat), 6ce8d41 (test) |
+| SpecScreen draws any spec with FormField, ScanField, the table and Save; the hook makes the controller from the signed-in user and sends its calls through runWrite | src/screens/SpecScreen | b9aa50f (feat), 6ce8d41 (test) |
+| The route of a loading screen, and one button for each screen in the development card of the Data tab (only while somebody is signed in) | src/app/loading, src/app/(tabs)/index.tsx, DevToolsCard, HomeScreen | b9aa50f (feat), 6ce8d41 (test) |
+| Texts in both languages: the table, the prompt, the question before a batch is removed, the Save button | src/i18n | b9aa50f (feat) |
+- What changes on screen: sign in, open the Data tab, and the development card has a button for each loading screen. Each opens the real screen. With the mock API everything works without a backend: material 1000234, 1000235 or 1000500; batches B001 to B200; IWI 17 (3 batches) or 18 (12); a Trans ID of CONFLICT makes the posting answer a conflict (src/api/README.md).
+- The design is not the mock-up of the PRD (the owner's choice): one column, no prefilled plant or storage types (only SLoc, as the PRD says), WH Location from the account and locked, a simple list of the batches with a count (3 of 5) and no paging, and the colours of the theme.
+- After a posting the form starts again and keeps the plant and the storage types. Cancel on the prompt keeps everything, and the Save button posts afterwards. Pressing a batch asks, and removes it: without it, one wrong scan would mean starting over, and a Quantity that is lowered below the batches already scanned could not be completed.
+- A posting that is sent again after a timeout makes one document: the controller keeps the Idempotency-Key until the body changes. A conflict takes the batches that the server names off the list, and a key that was used for another body is replaced.
+- Questions that are open for the System Analyst: (1) the mock-up of Loading LCR Container has a Batch input, and the PRD says that the batches come from the IWI (its open question 6). This unit follows the PRD: no scanning there. If scanning is wanted, it is one change in the spec. (2) The mock-ups prefill the plant, the storage types and the printer, and leave WH Location empty: the PRD says WH Location is filled from the account, and prefilling a plant silently could post a wrong plant. (3) The PRD says "Number: descending number" for the table, which is what the table does.
+- Not verified, because the environment where this plan was written has no React Native, no jest, no device: (1) the controller was run there with a fake server (81 tests) and broken 65 ways, and all are caught; (2) the batch list, the screen at rest and the buttons were drawn with a stand-in for React Native and read with a stand-in for the testing library (static: labels, roles, order, both languages), 40 tests, and broken 18 ways, all caught but one that needs a press (the buttons for a signed-in user); (3) the files named interaction were NOT run anywhere: typing, choosing, scanning, the native prompt and its buttons, removing a batch, the posting and its errors, the Container screen, and the buttons for a signed-in user. They use the real controller and a fake server, written in the style of the other interaction tests; jest may find something. jest, the real renderer, the real lint rules (the React Compiler rules too) and the Prettier of the project were not run. (4) The first run of this plan failed at the green step with 16 tests: the stand-ins for the server in SpecScreen.test.tsx answered nothing, and the screen asks for the special grades when it opens. They answer now. The stand-in for React Native that was used here draws a screen once and does not run effects, so it could not see this. (5) This plan file was written out a second time, from the same code, after the environment where it was made was reset: the second copy was only checked for syntax, and the tests above were not run again.
+- Do by hand, with the mock API, on the emulator: (1) sign in, Data tab, open Loading IWI; (2) fill the form: the scan field must open by itself when the last field is done, and take the focus; (3) type material 1000999 and leave it: Material tidak ditemukan; (4) scan B001, B002, B003: the count, the table, the prompt; (5) Simpan: the document number, and the form starts again with the plant and the storage types kept; (6) scan B999: Batch tidak ada di inventori; scan B001 twice: Batch sudah dipindai; (7) press a batch: the question, then it goes; (8) a Trans ID of CONFLICT, then Simpan: the first batch goes, with the message; (9) Loading LCR Container: IWI 17 and material 1000234, the three batches come by themselves; (10) switch the language and the theme; (11) put the phone in flight mode and scan: the error, and the scan can be tried again.
+- Not done on purpose (Ponytail): no retry button for a check that failed (it is asked again when a field is left); no sound or vibration for a scan; a user who signs in as somebody else while a screen is open gets a 403 from the server; the draft of 7.7.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
 
 ### Deferred and known gaps

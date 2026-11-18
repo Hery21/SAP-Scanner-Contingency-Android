@@ -42,7 +42,25 @@ replayed after a sign-in, then makes one document. Make a new key when the opera
   changelog and the README.
 - `src/api/mock/pulpMock.test.ts` runs the real client, the real screens and the real auth controller against the mock of the app.
 
+## The loading controller
+
+`loadingController.ts` is the behaviour of a loading screen with no screen in it: the values, which server checks passed, the batches, the prompt to save, and the posting. The screen (`src/screens/SpecScreen`) draws its state and calls its functions. Every call to the server goes through `deps`, so a test gives its own and needs no network and no React.
+
+| Rule | Why |
+| --- | --- |
+| A check is asked when a field is left, once the field and the fields that it depends on are valid by themselves. It is asked again only when its question changed. | A check that passed for plant 5100 must not stand when the plant is 5103. |
+| The scan field opens when the form is valid and every check has passed. | Rule B2 of src/spec/README.md. |
+| Scans that come while a check is under way are taken one after the other, in order. | A scanner does not wait, and none may be lost. |
+| A repeat, an empty scan and a scan on a full list cost no call. | The server is asked about new batches only. |
+| The batches are dropped when a field that their check depended on changes. | They were checked against other values. |
+| Save posts when the form is complete, and shows what is missing when it is not. | The errors then show on every field. |
+| The same body keeps the same key. Another body gets another key. A conflict, and a key that was used for another body, get a new one. | An Idempotency-Key is for one document. |
+| After a posting the form starts again and keeps the plant and the storage types. | The next truck is usually the same. |
+| A conflict takes the batches that the server names off the list. On Loading LCR Container the list is asked for again. | The list of the IWI is what the posting updates. |
+
+Shortcuts, on purpose: a check that failed is asked again the next time a field is left (there is no retry button); a scan gives no sound or vibration of its own (the scanner beeps, and the table and the count change); if another user signs in while a screen is open, the server answers 403 and the screen says so.
+
 ## Not here yet
 
-The screen that uses these calls is unit 7.3, the fields of the form are 7.2, and the navigation and the login gate are 7.4. The mock server of `npm run mock:api` does not answer the
+The screen that uses these calls is `src/screens/SpecScreen` (unit 7.3). The navigation and the login gate are unit 7.4. The mock server of `npm run mock:api` does not answer the
 Pulp calls: the mock inside the app does (`src/api/README.md`).

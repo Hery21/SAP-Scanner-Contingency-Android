@@ -62,7 +62,7 @@ A new kind (a date, a photo) is one new member of `FieldDef`, one component, and
 
 ## Not here yet
 
-- The field components are in `src/components` (`FormField`, `SelectField`, `ScanField`, unit 7.2) and a development preview of a form is `src/screens/FormPreviewScreen`. The screen that draws a whole spec, with the server checks and the post, is unit 7.3.
+- The field components are in `src/components` (`FormField`, `SelectField`, `ScanField`, unit 7.2) and a development preview of a form is `src/screens/FormPreviewScreen`. The screen that draws a whole spec is `src/screens/SpecScreen` (unit 7.3), and its behaviour, with the server checks and the post, is `src/pulp/loadingController.ts`.
 - The server checks (`material`, `materialInIwi`, `iwi`, `batch`, `batchesByIwi`) and the post (`/api/v1/pulp/loadings`) are in the API contract (`api/openapi.yaml`, 0.2.0), and the client for them is `src/pulp` (unit 7.1). The mock inside the app answers them (`src/api/README.md`). The backend is built from the contract, by the same team, after the mobile app.
 - Login is unit 7.5, and the navigation (a login gate, the menu screen, one dynamic route) is unit 7.4.
 - APR, APR SMG, APY, BIN TO BIN and IHP are not in the PRD extract. Each is one spec file for each screen under it.
