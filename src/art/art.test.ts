@@ -31,7 +31,9 @@ describe('the background', () => {
     expect(viewBoxOf(LOGIN_BACKGROUND_XML)).toEqual([0, 0, 390, 844])
   })
   it('has the brand navy of the theme as its base, so that it meets the navy header without a seam', () => {
-    expect(LOGIN_BACKGROUND_XML.toLowerCase()).toContain('fill="' + lightPalette.brand + '"')
+    expect(LOGIN_BACKGROUND_XML.toLowerCase()).toContain(
+      'fill="' + lightPalette.brand.toLowerCase() + '"',
+    )
   })
 })
 

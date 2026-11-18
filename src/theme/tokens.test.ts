@@ -1,4 +1,12 @@
-import { darkPalette, lightPalette, resolveStatusKey, spacing } from './tokens'
+import {
+  darkPalette,
+  layout,
+  lightPalette,
+  radius,
+  resolveStatusKey,
+  shadow,
+  spacing,
+} from './tokens'
 import { darkTheme, lightTheme } from './theme'
 
 type Rgb = readonly [red: number, green: number, blue: number]
@@ -77,6 +85,47 @@ describe('app themes', () => {
     expect(Object.keys(darkTheme.colors)).toEqual(Object.keys(lightTheme.colors))
   })
 })
+describe('Visual Dashboard tokens', () => {
+  it.each([
+    ['background', '#F4F8FE', '#0B1220'],
+    ['surface', '#FFFFFF', '#1E293B'],
+    ['surfaceRaised', '#FFFFFF', '#26364B'],
+    ['primary', '#1A73E8', '#60A5FA'],
+    ['onPrimary', '#FFFFFF', '#081A33'],
+    ['primaryContainer', '#DCEBFF', '#173A68'],
+    ['text', '#172B4D', '#F8FAFC'],
+    ['textSecondary', '#64748B', '#94A3B8'],
+    ['border', '#D8E3F0', '#334155'],
+    ['success', '#16A34A', '#22C55E'],
+    ['successContainer', '#DCFCE7', '#123D2A'],
+    ['warning', '#F59E0B', '#FBBF24'],
+    ['warningContainer', '#FEF3C7', '#45330F'],
+    ['error', '#DC2626', '#EF4444'],
+    ['errorContainer', '#FEE2E2', '#451B1B'],
+  ] as const)('%s follows the rules file in both themes', (key, light, dark) => {
+    expect(lightPalette[key].toLowerCase()).toBe(light.toLowerCase())
+    expect(darkPalette[key].toLowerCase()).toBe(dark.toLowerCase())
+  })
+
+  it('has the radii, sizes and shadow of the rules file', () => {
+    expect(radius).toMatchObject({ input: 12, tile: 14, card: 16, panel: 18, pill: 999 })
+    expect(layout).toMatchObject({ buttonHeight: 48, fieldHeight: 48, actionHeight: 56 })
+    expect(layout).toMatchObject({ tileHeight: 96, stepCircle: 28, languagePillRadius: 20 })
+    expect(shadow.card).toEqual({
+      shadowColor: '#102A43',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 6,
+      elevation: 2,
+    })
+  })
+
+  it('reaches the screens through the theme', () => {
+    expect(lightTheme.shadow).toBe(shadow)
+    expect(darkTheme.shadow).toBe(shadow)
+  })
+})
+
 describe('brand colours', () => {
   it('are the light primary in both palettes, because the sign-in background and header are one blue in both', () => {
     expect(lightPalette.brand).toBe(lightPalette.primary)
