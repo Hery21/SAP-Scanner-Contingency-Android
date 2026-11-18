@@ -78,7 +78,8 @@ describe('app themes', () => {
   })
 })
 describe('brand colours', () => {
-  it('are the same in the light and in the dark palette, because the sign-in background and header are navy in both', () => {
+  it('are the light primary in both palettes, because the sign-in background and header are one blue in both', () => {
+    expect(lightPalette.brand).toBe(lightPalette.primary)
     expect(darkPalette.brand).toBe(lightPalette.brand)
     expect(darkPalette.onBrand).toBe(lightPalette.onBrand)
   })
