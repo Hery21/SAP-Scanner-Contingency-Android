@@ -83,6 +83,8 @@ export type MenuNode = {
   readonly children?: readonly MenuNode[]
   // The id of a ScreenSpec: this node opens that screen.
   readonly screen?: string
+  // A category that has no screens yet: it opens the page that says so. It is a leaf, as a screen is.
+  readonly soon?: true
 }
 
 export type UserProfile = {

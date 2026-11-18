@@ -10,11 +10,6 @@ export const enMessages: Messages = {
     light: 'Light',
     dark: 'Dark',
   },
-  tabs: {
-    data: 'Data',
-    scan: 'Scan',
-    settings: 'Settings',
-  },
   scan: {
     inputLabel: 'Scanned code',
     ready: 'Ready to scan. Press the scan button on the device.',
@@ -34,13 +29,13 @@ export const enMessages: Messages = {
   home: {
     signedInAs: 'Signed in as {name}',
     notSignedIn: 'Not signed in',
-    devBadge: 'Dev only',
-    devTitle: 'Development tools',
-    devWrite: 'Test a write',
-    devSignOut: 'Sign out',
+    clickToContinue: 'Click to continue',
+    settings: 'Settings',
+    signOut: 'Sign out',
+    notAvailableTitle: 'Not available yet',
+    notAvailableBody: 'This menu is not available yet.',
     devApiMock: 'Mock API, no backend',
     devApiLive: 'Live API (EXPO_PUBLIC_API_URL)',
-    devPreview: 'Form preview',
   },
   form: {
     choose: 'Choose',

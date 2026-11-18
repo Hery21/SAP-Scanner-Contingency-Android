@@ -15,12 +15,6 @@ export type Messages = {
     light: string
     dark: string
   }
-  tabs: {
-    // The name of each tab, under its icon and in the header of its screen.
-    data: string
-    scan: string
-    settings: string
-  }
   scan: {
     // The scan screen: the field that the hardware scanner types into, and the scans that came in.
     // The name of the scan field for a screen reader.
@@ -44,20 +38,20 @@ export type Messages = {
     scansNote: string
   }
   home: {
-    // Placeholder name. The home page is empty for now: it says who is signed in.
+    // The Home menu. signedInAs has the placeholder name.
     signedInAs: string
     notSignedIn: string
-    // The labels of two buttons that exist in development only.
-    devWrite: string
-    devSignOut: string
-    // One line of the development block: which API this development build talks to.
+    // The muted line at the bottom of the card of buttons.
+    clickToContinue: string
+    // The small button of Home that opens the settings, and the title of the settings page.
+    settings: string
+    signOut: string
+    // The page that a category with no screens yet opens, and what a menu says when the user may not see it.
+    notAvailableTitle: string
+    notAvailableBody: string
+    // In the settings, for the system administrator of a development build only: which API this build talks to.
     devApiMock: string
     devApiLive: string
-    // The development tools card: a small badge, and its title. The explanation is said once here, and not in each label.
-    devBadge: string
-    devTitle: string
-    // The development button that opens the preview of a form (Phase 7.2).
-    devPreview: string
   }
   form: {
     // The form fields of the PRD screens (Phase 7). The label of a field comes from its spec, and not from here.

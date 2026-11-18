@@ -10,11 +10,6 @@ export const idMessages: Messages = {
     light: 'Terang',
     dark: 'Gelap',
   },
-  tabs: {
-    data: 'Data',
-    scan: 'Pindai',
-    settings: 'Pengaturan',
-  },
   scan: {
     inputLabel: 'Kode hasil pindai',
     ready: 'Siap memindai. Tekan tombol pindai pada perangkat.',
@@ -34,13 +29,13 @@ export const idMessages: Messages = {
   home: {
     signedInAs: 'Masuk sebagai {name}',
     notSignedIn: 'Belum masuk',
-    devBadge: 'Khusus dev',
-    devTitle: 'Alat pengembangan',
-    devWrite: 'Uji kirim data',
-    devSignOut: 'Keluar',
+    clickToContinue: 'Klik untuk melanjutkan',
+    settings: 'Pengaturan',
+    signOut: 'Keluar',
+    notAvailableTitle: 'Belum tersedia',
+    notAvailableBody: 'Menu ini belum tersedia.',
     devApiMock: 'API tiruan, tanpa backend',
     devApiLive: 'API langsung (EXPO_PUBLIC_API_URL)',
-    devPreview: 'Pratinjau formulir',
   },
   form: {
     choose: 'Pilih',

@@ -17,7 +17,8 @@ const PULP_ACCESS = [
 ] as const
 
 // Home is the root. A node with children is drawn as a list of buttons by the same generic screen, and a node with a screen opens that screen.
-// The other categories of the Home page (APR, APR SMG, APY, BIN TO BIN, IHP) are added here when their screens are in the PRD.
+// The other categories of the Home page have no screens yet: each opens the "not available yet" page. A node of them becomes a menu, or opens a
+// screen, when its screens are in the PRD.
 export const MENU: MenuNode = {
   id: 'home',
   title: { en: 'Homepage', id: 'Beranda' },
@@ -46,5 +47,10 @@ export const MENU: MenuNode = {
         },
       ],
     },
+    { id: 'apr', title: { en: 'APR', id: 'APR' }, soon: true },
+    { id: 'aprSmg', title: { en: 'APR SMG', id: 'APR SMG' }, soon: true },
+    { id: 'apy', title: { en: 'APY', id: 'APY' }, soon: true },
+    { id: 'binToBin', title: { en: 'BIN TO BIN', id: 'BIN TO BIN' }, soon: true },
+    { id: 'ihp', title: { en: 'IHP', id: 'IHP' }, soon: true },
   ],
 }
