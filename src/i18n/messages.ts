@@ -76,6 +76,8 @@ export type Messages = {
     colBatch: string
     removeHint: string
     saveButton: string
+    next: string
+    back: string
     saveTitle: string
     saveBody: string
     cancel: string

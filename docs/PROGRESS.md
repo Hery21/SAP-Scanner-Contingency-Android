@@ -731,3 +731,14 @@ The sign-in screen has no back arrow (`headerBackVisible: false`, no `headerLeft
 - Scanner hardware (a dedicated scanner device) versus the phone camera is undecided (docs/PLAN.md, "Open questions").
 - The app icon, the Android adaptive icon and the splash image are still the Expo placeholders (no logo yet). The splash has no dark variant.
 - The Expo SDK is 57. SDK 58 exists. Staying on 57 is a decision (docs/PLAN.md), not an accident.
+
+
+#### Phase 8 — Material 3 restyle (branch trial/material-3-design) — done in code, not seen on a screen
+
+- Palette from seed #1A73E8 (standard contrast) in `tokens.ts`; brand follows the primary (`#435e91`). Buttons are pills, the secondary one is tonal (`primaryContainer`).
+- The header is brand blue on every screen and carries three controls (`HeaderActions`): language pill, one-tap light/dark icon (`ThemeIconButton`), and, when signed in, a person menu with the name and Sign out (`UserMenuButton`; the dev API line is there, for administrators only).
+- Removed: the Settings screen and its switches (`LanguageSwitch`, `ThemeSwitch`, `SegmentedControl`), the "click to continue" line, the Settings link on Home. The theme preference is now light or dark only from the header.
+- Loading screens that scan are two steps: the form with a Next button (locked until the form is complete and checked, with the reason shown), then the scan field and table with Back and Save. The Android back button goes from the scan step to the form. Screens that retrieve their batches stay on one page.
+- Verified: typecheck, lint and the full jest suite (2293 tests) pass.
+- NOT verified: no device or emulator, neither theme on a screen, the sign-in picture and header seam after the colour change, the Android back button on the scan step, the person menu on a real phone.
+- Not done: text-field restyle (outlined, floating label), icons on the Home buttons, deleting the orphaned scan code (`DuplicateScanDialog`, `ScanCard`, `src/scan/*`, i18n groups `scan` and `data`).

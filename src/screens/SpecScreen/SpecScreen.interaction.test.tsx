@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { Alert } from 'react-native'
+import { Alert, BackHandler } from 'react-native'
 import type { PropsWithChildren } from 'react'
 import type { ApiResult } from '../../api/callApi'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { NOW, makeWorld, sessionOf } from '../../auth/authTestSupport'
 import { createMemoryAdapter, createSessionStore } from '../../auth/sessionStore'
 import { useAuth } from '../../auth/useAuth'
+import { isDisabled } from '../../components/componentTestSupport'
 import { freezeAnimations } from '../../components/animationTestSupport'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import { idMessages } from '../../i18n/locales/id'
@@ -112,8 +113,15 @@ async function fillIwi() {
   await choose('destStorage', 'PFW')
   await choose('printer', 'KC19')
 }
+// The form is complete and checked: Next opens the step with the scan field.
+async function goToScan() {
+  const next = await screen.findByTestId('spec-next')
+  await waitFor(() => expect(isDisabled(next)).toBe(false))
+  fireEvent.press(next)
+  return screen.findByTestId('scan-input')
+}
 async function scan(code: string) {
-  const input = await screen.findByTestId('scan-input')
+  const input = screen.queryByTestId('scan-input') ?? (await goToScan())
   fireEvent.changeText(input, code)
   fireEvent(input, 'submitEditing')
 }
@@ -135,7 +143,7 @@ describe('SpecScreen: the checks and the scan field', () => {
   it('asks the server about the Material when a field is left, and opens the scan field when the form is complete and checked', async () => {
     const deps = await open()
     await fillIwi()
-    await screen.findByTestId('scan-input')
+    await goToScan()
     expect(deps.check.mock.calls.some(([lookup]) => lookup.check === 'material')).toBe(true)
     expect(screen.queryByTestId('spec-scan-locked')).toBeNull()
   })
@@ -148,8 +156,8 @@ describe('SpecScreen: the checks and the scan field', () => {
         'Material tidak ditemukan',
       ),
     )
-    expect(screen.queryByTestId('scan-input')).toBeNull()
-    expect(screen.getByTestId('spec-scan-locked')).toBeTruthy()
+    expect(isDisabled(screen.getByTestId('spec-next'))).toBe(true)
+    expect(screen.getByText(idMessages.form.scanLocked)).toBeTruthy()
   })
   it('shows what failed when the server cannot be reached', async () => {
     const deps = fakeDeps({
@@ -168,8 +176,10 @@ describe('SpecScreen: the checks and the scan field', () => {
     fireEvent(screen.getByTestId('field-transId'), 'blur')
     expect(screen.getByTestId('field-transId-error').props.children).toBe('Trans ID wajib diisi')
     expect(screen.queryByTestId('field-quantity-error')).toBeNull()
+  })
+  it('shows every error when Save is pressed on an incomplete form of a screen that has no scan', async () => {
+    await open(CONTAINER)
     fireEvent.press(screen.getByTestId('spec-save'))
-    expect(screen.getByTestId('field-quantity-error')).toBeTruthy()
     expect(screen.getByTestId('field-plant-error')).toBeTruthy()
   })
 })
@@ -193,7 +203,7 @@ describe('SpecScreen: scanning', () => {
     const deps = fakeDeps()
     await open(IWI, deps)
     await fillIwi()
-    await screen.findByTestId('scan-input')
+    await goToScan()
     deps.check.mockImplementation(async () => ok({ valid: false }))
     await scan('B999')
     await waitFor(() =>
@@ -229,6 +239,55 @@ describe('SpecScreen: scanning', () => {
   })
 })
 
+describe('SpecScreen: the two steps', () => {
+  it('opens the scan step with Next, and leaves the form out of sight', async () => {
+    await open()
+    await fillIwi()
+    await goToScan()
+    expect(screen.getByTestId('spec-scan-label').props.children).toBe('Batch')
+    expect(screen.getByTestId('spec-batches-title')).toBeTruthy()
+    expect(screen.getByTestId('spec-save')).toBeTruthy()
+    expect(screen.queryByTestId('field-plant', hidden)).toBeNull()
+  })
+  it('goes back to the form with the Back button, with the values kept', async () => {
+    await open()
+    await fillIwi()
+    await goToScan()
+    fireEvent.press(screen.getByText(idMessages.form.back))
+    expect(screen.getByTestId('field-transId').props.value).toBe('B 9123 XY')
+    expect(screen.queryByTestId('scan-input')).toBeNull()
+  })
+  it('goes back to the form with the Android back button, and lets the screen close from the form', async () => {
+    const handlers: Parameters<typeof BackHandler.addEventListener>[1][] = []
+    const spy = jest
+      .spyOn(BackHandler, 'addEventListener')
+      .mockImplementation((_event, handler) => {
+        handlers.push(handler)
+        return { remove: () => undefined }
+      })
+    await open()
+    await fillIwi()
+    await goToScan()
+    expect(handlers.length).toBeGreaterThan(0)
+    let handled = false
+    act(() => {
+      handled = handlers[handlers.length - 1]?.({} as never) ?? false
+    })
+    expect(handled).toBe(true)
+    spy.mockRestore()
+    expect(screen.getByTestId('field-transId').props.value).toBe('B 9123 XY')
+    expect(screen.queryByTestId('scan-input')).toBeNull()
+  })
+  it('keeps the scanned batches when the operator goes back and forward', async () => {
+    await open()
+    await fillIwi()
+    await scan('B001')
+    fireEvent.press(screen.getByText(idMessages.form.back))
+    await goToScan()
+    expect(screen.getByTestId('spec-batches-row-B001')).toBeTruthy()
+  })
+})
+
 describe('SpecScreen: saving', () => {
   async function fullIwi(deps: ReturnType<typeof fakeDeps> = fakeDeps()) {
     await open(IWI, deps)
@@ -254,7 +313,7 @@ describe('SpecScreen: saving', () => {
     expect(screen.getByTestId('field-plant-value').props.children).toBe('5100')
     expect(screen.getByTestId('field-sourceStorage-value').props.children).toBe('MKW')
     expect(screen.getByTestId('field-transId').props.value).toBe('')
-    expect(screen.getByTestId('spec-batches-empty')).toBeTruthy()
+    expect(isDisabled(screen.getByTestId('spec-next'))).toBe(true)
   })
   it('keeps everything, and posts nothing, on Cancel; the Save button posts afterwards', async () => {
     const deps = await fullIwi()

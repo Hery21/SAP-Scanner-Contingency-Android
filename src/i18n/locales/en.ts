@@ -54,6 +54,8 @@ export const enMessages: Messages = {
     colBatch: 'Batch',
     removeHint: 'Press to remove',
     saveButton: 'Save',
+    next: 'Next',
+    back: 'Back',
     saveTitle: 'Save this loading?',
     saveBody: '{count} batches will be posted.',
     cancel: 'Cancel',

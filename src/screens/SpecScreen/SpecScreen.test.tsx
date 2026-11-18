@@ -3,6 +3,7 @@ import type { ApiResult } from '../../api/callApi'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { NOW, makeWorld } from '../../auth/authTestSupport'
 import { createMemoryAdapter, createSessionStore } from '../../auth/sessionStore'
+import { isDisabled } from '../../components/componentTestSupport'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import type { Language } from '../../i18n/languages'
 import { enMessages } from '../../i18n/locales/en'
@@ -68,23 +69,6 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
       renderScreen(type)
       expect(screen.queryByTestId('spec-notice')).toBeNull()
     })
-    it('has the table of the scanned barcodes, empty, and the Save button in Indonesian at first', () => {
-      renderScreen(type)
-      expect(screen.getByTestId('spec-batches-title').props.children).toBe(
-        idMessages.form.batchesTitle,
-      )
-      expect(screen.getByTestId('spec-batches-empty').props.children).toBe(
-        idMessages.form.batchesEmpty,
-      )
-      expect(screen.getByText(idMessages.form.saveButton)).toBeTruthy()
-    })
-    it('has them in English when the language is English', () => {
-      renderScreen(type, 'en')
-      expect(screen.getByTestId('spec-batches-title').props.children).toBe(
-        enMessages.form.batchesTitle,
-      )
-      expect(screen.getByText(enMessages.form.saveButton)).toBeTruthy()
-    })
     it('starts SLoc as 1201 and the other fields empty', () => {
       renderScreen(type)
       expect(screen.getByTestId('field-sloc').props.value).toBe('1201')
@@ -94,20 +78,39 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
 )
 
 describe('SpecScreen: a screen that scans', () => {
-  it('waits for a complete and checked form before it opens the scan field, and says why', () => {
+  it('starts on the form: the fields, and a Next button that is locked, with the reason', () => {
     renderScreen(1)
-    expect(screen.getByTestId('spec-scan-label').props.children).toBe('Batch')
-    expect(screen.getByTestId('spec-scan-locked')).toBeTruthy()
+    expect(screen.getByText(idMessages.form.next)).toBeTruthy()
+    expect(isDisabled(screen.getByTestId('spec-next'))).toBe(true)
     expect(screen.getByText(idMessages.form.scanLocked)).toBeTruthy()
-    expect(screen.queryByTestId('scan-input')).toBeNull()
   })
-  it('shows no count until there is a Quantity', () => {
+  it('shows neither the scan field, the table nor Save on the form step', () => {
     renderScreen(1)
-    expect(screen.queryByTestId('spec-batches-progress')).toBeNull()
+    expect(screen.queryByTestId('spec-scan-label')).toBeNull()
+    expect(screen.queryByTestId('scan-input')).toBeNull()
+    expect(screen.queryByTestId('spec-batches-title')).toBeNull()
+    expect(screen.queryByTestId('spec-save')).toBeNull()
   })
 })
 
 describe('SpecScreen: a screen that retrieves its batches', () => {
+  it('has the table of the scanned barcodes, empty, and the Save button in Indonesian at first', () => {
+    renderScreen(3)
+    expect(screen.getByTestId('spec-batches-title').props.children).toBe(
+      idMessages.form.batchesTitle,
+    )
+    expect(screen.getByTestId('spec-batches-empty').props.children).toBe(
+      idMessages.form.batchesEmpty,
+    )
+    expect(screen.getByText(idMessages.form.saveButton)).toBeTruthy()
+  })
+  it('has them in English when the language is English', () => {
+    renderScreen(3, 'en')
+    expect(screen.getByTestId('spec-batches-title').props.children).toBe(
+      enMessages.form.batchesTitle,
+    )
+    expect(screen.getByText(enMessages.form.saveButton)).toBeTruthy()
+  })
   it('has no scan field at all, and no count', () => {
     renderScreen(3)
     expect(screen.queryByTestId('spec-scan-label')).toBeNull()

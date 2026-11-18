@@ -55,6 +55,8 @@ export const idMessages: Messages = {
     colBatch: 'Batch',
     removeHint: 'Tekan untuk menghapus',
     saveButton: 'Simpan',
+    next: 'Lanjut',
+    back: 'Kembali',
     saveTitle: 'Simpan loading ini?',
     saveBody: '{count} batch akan dikirim.',
     cancel: 'Batal',

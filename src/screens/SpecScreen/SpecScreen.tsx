@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Alert, ScrollView, Text, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { Alert, BackHandler, ScrollView, Text, View } from 'react-native'
 import { Button } from '../../components/Button/Button'
 import { BatchList } from '../../components/BatchList/BatchList'
 import { FormField } from '../../components/FormField/FormField'
@@ -31,6 +31,10 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
   const posting = state.phase === 'posting'
   const scan = spec.scanList.mode === 'scan' ? spec.scanList : null
   const count = state.batches.length
+  // A screen that scans has two steps: the form, then the scan field with the table. A screen that retrieves its batches has one page.
+  const [wantsScan, setWantsScan] = useState(false)
+  const onScanStep = scan !== null && wantsScan && view.canScan
+  const onFormStep = scan !== null && !onScanStep
 
   // The count is reached, or the list of the IWI has come: ask to save.
   useEffect(() => {
@@ -46,10 +50,20 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
     )
   }, [state.phase, count, controller, messages])
 
-  // The scan field opens when the form is complete and checked: the scanner types into it, so it takes the focus.
+  // The scan step opens on a complete and checked form: the scanner types into the scan field, so it takes the focus.
   useEffect(() => {
-    if (view.canScan) scanRef.current?.focus()
-  }, [view.canScan, scanRef])
+    if (onScanStep) scanRef.current?.focus()
+  }, [onScanStep, scanRef])
+
+  // The back button of Android goes from the scan step to the form, and only from the form does it leave the screen.
+  useEffect(() => {
+    if (!onScanStep) return undefined
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setWantsScan(false)
+      return true
+    })
+    return () => subscription.remove()
+  }, [onScanStep])
 
   function askToRemove(batch: string) {
     Alert.alert(messages.form.removeTitle, batch, [
@@ -73,52 +87,89 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
         }}
       >
         {state.notice === null ? null : <NoticeBanner notice={state.notice} spec={spec} />}
-        <View style={{ gap: theme.spacing.lg }}>
-          {spec.fields.map((field) => (
-            <FormField
-              key={field.id}
-              field={field}
-              value={state.values[field.id] ?? ''}
-              onChange={(id, value) => controller.setValue(id, value)}
-              onBlur={(id) => void controller.blur(id)}
-              error={view.errors[field.id] ?? null}
-              user={user}
-              grades={state.grades}
-              disabled={posting}
-            />
-          ))}
-        </View>
-        {scan === null ? null : (
-          <ScanField
-            label={localize(scan.input.label, language)}
-            ready={view.canScan && !posting}
-            lockedText={messages.form.scanLocked}
-            onScan={(code) => void controller.scan(code)}
-            inputRef={scanRef}
-            testID="spec-scan"
-          />
+        {onScanStep ? null : (
+          <View style={{ gap: theme.spacing.lg }}>
+            {spec.fields.map((field) => (
+              <FormField
+                key={field.id}
+                field={field}
+                value={state.values[field.id] ?? ''}
+                onChange={(id, value) => controller.setValue(id, value)}
+                onBlur={(id) => void controller.blur(id)}
+                error={view.errors[field.id] ?? null}
+                user={user}
+                grades={state.grades}
+                disabled={posting}
+              />
+            ))}
+          </View>
         )}
-        <BatchList
-          batches={state.batches}
-          progress={
-            view.target === null
-              ? null
-              : format(messages.form.batchesProgress, { count, target: view.target })
-          }
-          title={messages.form.batchesTitle}
-          emptyText={messages.form.batchesEmpty}
-          numberHeader={messages.form.colNumber}
-          batchHeader={messages.form.colBatch}
-          onPressBatch={scan === null || posting ? undefined : askToRemove}
-          pressHint={messages.form.removeHint}
-          testID="spec-batches"
-        />
-        <Button
-          label={messages.form.saveButton}
-          onPress={() => void controller.save()}
-          loading={posting}
-          testID="spec-save"
-        />
+        {onFormStep ? (
+          <View style={{ gap: theme.spacing.sm }}>
+            {view.canScan ? null : (
+              <Text
+                testID="spec-next-locked"
+                style={{
+                  color: theme.colors.textSecondary,
+                  fontFamily: theme.typography.family.regular,
+                  fontSize: theme.typography.size.caption,
+                  lineHeight: theme.typography.lineHeight.caption,
+                }}
+              >
+                {messages.form.scanLocked}
+              </Text>
+            )}
+            <Button
+              label={messages.form.next}
+              onPress={() => setWantsScan(true)}
+              disabled={!view.canScan}
+              testID="spec-next"
+            />
+          </View>
+        ) : null}
+        {onFormStep ? null : (
+          <>
+            {scan === null ? null : (
+              <>
+                <Button
+                  label={messages.form.back}
+                  variant="secondary"
+                  onPress={() => setWantsScan(false)}
+                  testID="spec-back"
+                />
+                <ScanField
+                  label={localize(scan.input.label, language)}
+                  ready={view.canScan && !posting}
+                  lockedText={messages.form.scanLocked}
+                  onScan={(code) => void controller.scan(code)}
+                  inputRef={scanRef}
+                  testID="spec-scan"
+                />
+              </>
+            )}
+            <BatchList
+              batches={state.batches}
+              progress={
+                view.target === null
+                  ? null
+                  : format(messages.form.batchesProgress, { count, target: view.target })
+              }
+              title={messages.form.batchesTitle}
+              emptyText={messages.form.batchesEmpty}
+              numberHeader={messages.form.colNumber}
+              batchHeader={messages.form.colBatch}
+              onPressBatch={scan === null || posting ? undefined : askToRemove}
+              pressHint={messages.form.removeHint}
+              testID="spec-batches"
+            />
+            <Button
+              label={messages.form.saveButton}
+              onPress={() => void controller.save()}
+              loading={posting}
+              testID="spec-save"
+            />
+          </>
+        )}{' '}
       </ScrollView>
     </View>
   )
