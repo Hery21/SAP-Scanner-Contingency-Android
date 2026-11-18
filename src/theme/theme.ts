@@ -5,6 +5,7 @@ import {
   lightPalette,
   opacity,
   radius,
+  shadow,
   spacing,
   typography,
 } from './tokens'
@@ -17,10 +18,11 @@ export type AppTheme = {
   typography: typeof typography
   layout: typeof layout
   elevation: typeof elevation
+  shadow: typeof shadow
   opacity: typeof opacity
 }
 
-const sharedTheme = { spacing, radius, typography, layout, elevation, opacity } as const
+const sharedTheme = { spacing, radius, typography, layout, elevation, shadow, opacity } as const
 
 export const lightTheme: AppTheme = {
   dark: false,
