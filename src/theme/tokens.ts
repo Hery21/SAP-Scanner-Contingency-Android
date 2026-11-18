@@ -124,6 +124,8 @@ export const layout = {
   floatingFieldHeight: 56,
   // The big buttons of the Home menu: tall enough for a gloved hand.
   menuButtonHeight: 56,
+  // The widest a menu that pops over the screen gets.
+  popoverMaxWidth: 320,
   borderWidth: 1,
   iconStroke: 2,
   // The bottom tab bar, and the round Scan button that is raised out of it. The icon in that button is larger than the others.

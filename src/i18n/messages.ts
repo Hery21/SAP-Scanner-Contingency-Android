@@ -9,11 +9,9 @@ export type Messages = {
     label: string
   }
   theme: {
-    // The label of the theme switch, and its three choices.
-    label: string
-    system: string
-    light: string
-    dark: string
+    // The label of the theme button in the header: it names what a press does.
+    toDark: string
+    toLight: string
   }
   scan: {
     // The scan screen: the field that the hardware scanner types into, and the scans that came in.
@@ -41,10 +39,8 @@ export type Messages = {
     // The Home menu. signedInAs has the placeholder name.
     signedInAs: string
     notSignedIn: string
-    // The muted line at the bottom of the card of buttons.
-    clickToContinue: string
-    // The small button of Home that opens the settings, and the title of the settings page.
-    settings: string
+    // The name of the person button in the header, which opens the menu with the user and Sign out.
+    account: string
     signOut: string
     // The page that a category with no screens yet opens, and what a menu says when the user may not see it.
     notAvailableTitle: string

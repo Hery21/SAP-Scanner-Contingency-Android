@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router'
 import { useAuth } from '../../auth/useAuth'
+import { HeaderActions } from '../HeaderActions/HeaderActions'
 import { createSignInScreenOptions } from '../../navigation/signInHeader'
 import { APP_TITLE, createStackOptions } from '../../navigation/stackOptions'
 import { useAppTheme } from '../../theme/useAppTheme'
@@ -13,13 +14,12 @@ export function AppStack() {
   if (status === 'unknown') return null
   const signedIn = status === 'signedIn'
   return (
-    <Stack screenOptions={createStackOptions(theme)}>
+    <Stack screenOptions={{ ...createStackOptions(theme), headerRight: () => <HeaderActions /> }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="index" options={{ title: APP_TITLE }} />
         <Stack.Screen name="menu/[...path]" />
         <Stack.Screen name="loading/[id]" />
         <Stack.Screen name="not-available" />
-        <Stack.Screen name="settings" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" options={createSignInScreenOptions(theme)} />

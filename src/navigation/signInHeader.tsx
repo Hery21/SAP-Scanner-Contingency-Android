@@ -1,4 +1,4 @@
-import { LanguageToggle } from '../components/LanguageToggle/LanguageToggle'
+import { HeaderActions } from '../components/HeaderActions/HeaderActions'
 import type { AppTheme } from '../theme/theme'
 import { useAppTheme } from '../theme/useAppTheme'
 import { APP_TITLE } from './stackOptions'
@@ -17,7 +17,7 @@ export function SignInHeaderRight() {
   const { theme } = useAppTheme()
   return (
     <View testID="sign-in-header-right" style={{ marginRight: theme.layout.screenPadding }}>
-      <LanguageToggle />
+      <HeaderActions />
     </View>
   )
 }

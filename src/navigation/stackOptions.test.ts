@@ -11,8 +11,8 @@ describe('stack options', () => {
     ['dark', darkTheme],
   ])('takes the header and the background colours of the %s theme', (_name, theme) => {
     const options = createStackOptions(theme)
-    expect(options.headerStyle.backgroundColor).toBe(theme.colors.surface)
-    expect(options.headerTintColor).toBe(theme.colors.text)
+    expect(options.headerStyle.backgroundColor).toBe(theme.colors.brand)
+    expect(options.headerTintColor).toBe(theme.colors.onBrand)
     expect(options.contentStyle.backgroundColor).toBe(theme.colors.background)
   })
   it.each([

@@ -52,9 +52,9 @@ export function MenuScreen({ path, onNavigate }: MenuScreenProps) {
         <Text
           style={{
             color: theme.colors.text,
-            fontFamily: theme.typography.family.medium,
-            fontSize: theme.typography.size.bodyLarge,
-            lineHeight: theme.typography.lineHeight.bodyLarge,
+            fontFamily: theme.typography.family.bold,
+            fontSize: theme.typography.size.heading,
+            lineHeight: theme.typography.lineHeight.heading,
           }}
         >
           {format(messages.home.signedInAs, { name: who })}
@@ -91,36 +91,6 @@ export function MenuScreen({ path, onNavigate }: MenuScreenProps) {
           )
         })
       )}
-      {isHome && found !== null ? (
-        <Text
-          style={{
-            color: theme.colors.textSecondary,
-            textAlign: 'center',
-            fontSize: theme.typography.size.body,
-            lineHeight: theme.typography.lineHeight.body,
-          }}
-        >
-          {messages.home.clickToContinue}
-        </Text>
-      ) : null}
-      {isHome ? (
-        <Pressable
-          testID="menu-settings"
-          accessibilityRole="button"
-          accessibilityLabel={messages.home.settings}
-          onPress={() => onNavigate('/settings')}
-          style={{
-            alignSelf: 'stretch',
-            minHeight: theme.layout.touchTargetMinimum,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <Text style={{ ...textStyle, color: theme.colors.primary }}>
-            {messages.home.settings}
-          </Text>
-        </Pressable>
-      ) : null}
     </ScrollView>
   )
 }

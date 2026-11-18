@@ -93,7 +93,7 @@ describe('AppBootstrap', () => {
     expect(mockSplashScreen.hideAsync).toHaveBeenCalledTimes(1)
   })
 
-  it('draws the status bar for the active light theme', () => {
+  it('draws the status bar with light icons, because the header is blue in both themes', () => {
     mockUseFonts.mockReturnValue([true, null])
     render(
       <AppBootstrap>
@@ -101,6 +101,8 @@ describe('AppBootstrap', () => {
       </AppBootstrap>,
     )
 
-    expect(mockStatusBar.mock.calls.at(-1)?.[0]).toEqual(expect.objectContaining({ style: 'dark' }))
+    expect(mockStatusBar.mock.calls.at(-1)?.[0]).toEqual(
+      expect.objectContaining({ style: 'light' }),
+    )
   })
 })

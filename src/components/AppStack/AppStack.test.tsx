@@ -55,7 +55,6 @@ describe('AppStack', () => {
       'menu/[...path]',
       'loading/[id]',
       'not-available',
-      'settings',
     ])
   })
   it('holds only the sign-in for a user who is signed out, so that nothing of the app can be reached', () => {
@@ -86,8 +85,11 @@ describe('AppStack', () => {
   })
   it('gives every screen the colours of the theme, in light and in dark', () => {
     renderStack()
-    expect(mockStack.screenOptions).toEqual(createStackOptions(lightTheme))
+    expect(mockStack.screenOptions).toMatchObject(createStackOptions(lightTheme))
+    expect(typeof (mockStack.screenOptions as { headerRight: unknown }).headerRight).toBe(
+      'function',
+    )
     fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(mockStack.screenOptions).toEqual(createStackOptions(darkTheme))
+    expect(mockStack.screenOptions).toMatchObject(createStackOptions(darkTheme))
   })
 })

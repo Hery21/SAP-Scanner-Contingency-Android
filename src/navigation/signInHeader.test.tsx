@@ -10,6 +10,8 @@ import { layout } from '../theme/tokens'
 import { createSignInScreenOptions, SignInHeaderRight } from './signInHeader'
 import { APP_TITLE } from './stackOptions'
 
+jest.mock('../auth/useAuth', () => ({ useAuth: () => ({ status: 'signedOut' }) }))
+
 describe('createSignInScreenOptions', () => {
   it('is a modal, with the title of the app for the system and no title in the header', () => {
     const options = createSignInScreenOptions(lightTheme)

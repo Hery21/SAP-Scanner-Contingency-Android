@@ -5,10 +5,8 @@ export const enMessages: Messages = {
     label: 'Language',
   },
   theme: {
-    label: 'Theme',
-    system: 'System',
-    light: 'Light',
-    dark: 'Dark',
+    toDark: 'Switch to dark theme',
+    toLight: 'Switch to light theme',
   },
   scan: {
     inputLabel: 'Scanned code',
@@ -29,8 +27,7 @@ export const enMessages: Messages = {
   home: {
     signedInAs: 'Signed in as {name}',
     notSignedIn: 'Not signed in',
-    clickToContinue: 'Click to continue',
-    settings: 'Settings',
+    account: 'Account',
     signOut: 'Sign out',
     notAvailableTitle: 'Not available yet',
     notAvailableBody: 'This menu is not available yet.',

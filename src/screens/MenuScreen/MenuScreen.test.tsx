@@ -6,7 +6,6 @@ import { createMemoryAdapter, createSessionStore } from '../../auth/sessionStore
 import { styleOf } from '../../components/componentTestSupport'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import type { Language } from '../../i18n/languages'
-import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { radius } from '../../theme/tokens'
@@ -53,10 +52,9 @@ const buttons = async () => {
 }
 
 describe('MenuScreen: Home', () => {
-  it('has the six categories of the PRD, in its order, and the line that says what to do', async () => {
+  it('has the six categories of the PRD, in its order', async () => {
     await renderMenu()
     expect(await buttons()).toEqual(['Pulp', 'APR', 'APR SMG', 'APY', 'BIN TO BIN', 'IHP'])
-    expect(screen.getByText(idMessages.home.clickToContinue)).toBeTruthy()
     expect(mockHeader.title).toBe('Beranda')
   })
   it('says who is signed in', async () => {
@@ -70,11 +68,6 @@ describe('MenuScreen: Home', () => {
     fireEvent.press(screen.getByTestId('menu-button-apr'))
     expect(onNavigate).toHaveBeenLastCalledWith('/not-available')
   })
-  it('opens the settings from a small button', async () => {
-    const onNavigate = await renderMenu()
-    fireEvent.press(screen.getByRole('button', { name: idMessages.home.settings }))
-    expect(onNavigate).toHaveBeenLastCalledWith('/settings')
-  })
   it('hides Pulp from a user who may not load, and still shows the other five', async () => {
     const base = sessionOf('token-1')
     await renderMenu([], { session: { ...base, user: { ...base.user, loading: false } } })
@@ -82,7 +75,7 @@ describe('MenuScreen: Home', () => {
   })
   it('is in English when the language is English', async () => {
     await renderMenu([], { language: 'en' })
-    expect(screen.getByText(enMessages.home.clickToContinue)).toBeTruthy()
+    expect(screen.getByText('Signed in as Example Operator')).toBeTruthy()
     expect(mockHeader.title).toBe('Homepage')
   })
   it('draws big pill buttons, as wide as the card, for a gloved hand', async () => {
@@ -105,11 +98,6 @@ describe('MenuScreen: a submenu', () => {
     expect(mockHeader.title).toBe('Pulp')
     fireEvent.press(screen.getByTestId('menu-button-loadingLcrBreakbulk'))
     expect(onNavigate).toHaveBeenLastCalledWith('/loading/pulp.loadingLcrBreakbulk')
-  })
-  it('has no settings button below Home', async () => {
-    await renderMenu(['pulp'])
-    await buttons()
-    expect(screen.queryByTestId('menu-settings')).toBeNull()
   })
   it('says that the menu is not available when the path leads nowhere, or the user may not see it', async () => {
     await renderMenu(['nothing'])

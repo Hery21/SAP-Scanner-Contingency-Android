@@ -5,10 +5,8 @@ export const idMessages: Messages = {
     label: 'Bahasa',
   },
   theme: {
-    label: 'Tema',
-    system: 'Sistem',
-    light: 'Terang',
-    dark: 'Gelap',
+    toDark: 'Gunakan tema gelap',
+    toLight: 'Gunakan tema terang',
   },
   scan: {
     inputLabel: 'Kode hasil pindai',
@@ -29,8 +27,7 @@ export const idMessages: Messages = {
   home: {
     signedInAs: 'Masuk sebagai {name}',
     notSignedIn: 'Belum masuk',
-    clickToContinue: 'Klik untuk melanjutkan',
-    settings: 'Pengaturan',
+    account: 'Akun',
     signOut: 'Keluar',
     notAvailableTitle: 'Belum tersedia',
     notAvailableBody: 'Menu ini belum tersedia.',
