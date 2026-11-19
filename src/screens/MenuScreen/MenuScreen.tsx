@@ -119,8 +119,8 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
         <View
           testID="menu-hero"
           style={{
-            marginTop: -theme.spacing.xl,
-            marginHorizontal: theme.spacing.md,
+            marginTop: -theme.spacing.xxxl,
+            // marginHorizontal: theme.spacing.md,
             flexDirection: 'row',
             alignItems: 'center',
             gap: theme.spacing.md,

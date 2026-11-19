@@ -1,9 +1,9 @@
 import { StatusBar } from 'expo-status-bar'
 import { useRef, useState } from 'react'
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
-  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -22,7 +22,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { APP_TITLE } from '../../navigation/stackOptions'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-const signInPhoto = require('../../../assets/images/hero-signin.jpg') as number
+const signInPhoto = require('../../../assets/images/IMG_1477.jpeg') as number
 
 // A password setup is not a failure: the server sent an e-mail, so the message is a notice and not an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
@@ -90,7 +90,8 @@ export function SignInScreen() {
                 position: 'absolute',
                 top: 0,
                 width: '100%',
-                aspectRatio: theme.layout.signInPhotoAspect,
+                maxHeight: '50vh',
+                // aspectRatio: theme.layout.signInPhotoAspect,
               }}
             />
           )}
@@ -106,7 +107,7 @@ export function SignInScreen() {
               pointerEvents="none"
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: theme.colors.background, opacity: 0.85 },
+                { backgroundColor: theme.colors.background, opacity: 0.67 },
               ]}
             />
             <Text
@@ -121,7 +122,7 @@ export function SignInScreen() {
             >
               {APP_TITLE}
             </Text>
-            <Text
+            {/* <Text
               testID="sign-in-tagline"
               style={{
                 color: theme.colors.textSecondary,
@@ -132,7 +133,7 @@ export function SignInScreen() {
               }}
             >
               {messages.signIn.tagline}
-            </Text>
+            </Text> */}
           </View>
         </View>
         <View

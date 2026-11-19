@@ -115,7 +115,7 @@ export const typography = {
 } as const
 
 export const layout = {
-  screenPadding: spacing.lg,
+  screenPadding: spacing.md,
   sectionGap: spacing.xl,
   fieldHeight: 48,
   buttonHeight: 48,
