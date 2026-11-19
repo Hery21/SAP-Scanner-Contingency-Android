@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
-import { Alert, BackHandler } from 'react-native'
+import { Alert, BackHandler, ScrollView } from 'react-native'
 import type { PropsWithChildren } from 'react'
 import type { ApiResult } from '../../api/callApi'
 import { AuthProvider } from '../../auth/AuthProvider'
@@ -248,6 +248,15 @@ describe('SpecScreen: the two steps', () => {
     expect(screen.getByTestId('spec-batches-title')).toBeTruthy()
     expect(screen.getByTestId('spec-save')).toBeTruthy()
     expect(screen.queryByTestId('field-plant', hidden)).toBeNull()
+  })
+  it('scrolls to the top when Next opens the scan step', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo')
+    await open()
+    await fillIwi()
+    scrollTo.mockClear()
+    await goToScan()
+    expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: false })
+    scrollTo.mockRestore()
   })
   it('pins Back and Save in a bar at the bottom of the scan step, and shows the scan time of a batch', async () => {
     await open()
