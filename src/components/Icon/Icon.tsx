@@ -47,6 +47,7 @@ const DRAWINGS = {
       <Path d="m9 5 9 5" />
     </>
   ),
+  back: <Path d="M19 12H5M11 6l-6 6 6 6" />,
   check: <Path d="m5 12 5 5L20 7" />,
   success: (
     <>

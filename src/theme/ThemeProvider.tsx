@@ -16,7 +16,7 @@ export const ThemeContext = createContext<ThemeContextValue | undefined>(undefin
 
 export function ThemeProvider({ children }: PropsWithChildren) {
   const systemScheme = useColorScheme()
-  const [preference, setPreference] = useState<ThemePreference>('system')
+  const [preference, setPreference] = useState<ThemePreference>('light')
   const systemIsDark = systemScheme === 'dark'
   const dark = preference === 'system' ? systemIsDark : preference === 'dark'
   const theme = dark ? darkTheme : lightTheme
