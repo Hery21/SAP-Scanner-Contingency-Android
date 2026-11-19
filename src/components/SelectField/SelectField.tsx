@@ -151,6 +151,20 @@ export function SelectField({
               {empty ? placeholder : valueText}
             </Text>
           </View>
+          {locked && inline ? (
+            <Text
+              numberOfLines={1}
+              testID={part('-hint')}
+              style={{
+                color: theme.colors.textSecondary,
+                fontFamily: theme.typography.family.regular,
+                fontSize: theme.typography.size.caption,
+                lineHeight: theme.typography.lineHeight.caption,
+              }}
+            >
+              {lockedHint}
+            </Text>
+          ) : null}
           {locked ? null : (
             <View
               testID={part('-chevron')}
@@ -178,7 +192,7 @@ export function SelectField({
             </View>
           )}
         </Pressable>
-        {locked ? (
+        {locked && !inline ? (
           <Text
             testID={part('-hint')}
             style={{
