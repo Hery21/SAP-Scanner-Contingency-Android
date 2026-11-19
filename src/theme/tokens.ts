@@ -122,6 +122,7 @@ export const layout = {
   actionHeight: 56,
   tileHeight: 96,
   stepCircle: 28,
+  stepLine: 72,
   languagePillRadius: 20,
   compactButtonHeight: 36,
   headerHeight: 56,
