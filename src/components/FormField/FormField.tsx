@@ -98,7 +98,9 @@ export function FormField({
     <TextField
       label={label}
       value={value}
-      onChangeText={(text) => onChange(field.id, text)}
+      onChangeText={(text) =>
+        onChange(field.id, keyboardOf(field) === 'number-pad' ? text.replace(/\D/g, '') : text)
+      }
       onBlur={() => onBlur?.(field.id)}
       keyboardType={keyboardOf(field)}
       error={errorText}
