@@ -58,6 +58,7 @@ export const enMessages: Messages = {
   signIn: {
     title: 'Sign in',
     reason: 'Sign in to send data to the server.',
+    tagline: 'Warehouse Operations at Your Fingertips',
     userName: 'User name',
     password: 'Password',
     showPassword: 'Show password',

@@ -59,6 +59,7 @@ export const idMessages: Messages = {
   signIn: {
     title: 'Masuk',
     reason: 'Masuk diperlukan untuk mengirim data ke server.',
+    tagline: 'Operasi Gudang di Ujung Jari Anda',
     userName: 'Nama pengguna',
     password: 'Kata sandi',
     showPassword: 'Tampilkan kata sandi',

@@ -102,6 +102,18 @@ export function SignInScreen() {
             >
               {APP_TITLE}
             </Text>
+            <Text
+              testID="sign-in-tagline"
+              style={{
+                color: theme.colors.textSecondary,
+                fontFamily: theme.typography.family.regular,
+                fontSize: theme.typography.size.body,
+                lineHeight: theme.typography.lineHeight.body,
+                textAlign: 'center',
+              }}
+            >
+              {messages.signIn.tagline}
+            </Text>
             {keyboardVisible ? null : <LoginIllustration />}
           </View>
           <View style={{ gap: theme.spacing.sm }}>

@@ -75,6 +75,7 @@ export type Messages = {
     title: string
     // Why the sign-in appeared: it opens when the app has to send data to the server.
     reason: string
+    tagline: string
     userName: string
     password: string
     showPassword: string
