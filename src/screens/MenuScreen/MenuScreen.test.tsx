@@ -166,6 +166,14 @@ describe('MenuScreen: a submenu', () => {
     expect(within(hero).getByText('Pilih tugas')).toBeTruthy()
     expect(within(hero).getByTestId('icon-pulp')).toBeTruthy()
   })
+  it('shows a warehouse photo on Pulp', async () => {
+    await renderMenu(['pulp'])
+    expect(await screen.findByTestId('menu-photo')).toBeTruthy()
+  })
+  it('shows a warehouse photo on Home', async () => {
+    await renderMenu()
+    expect(await screen.findByTestId('menu-photo')).toBeTruthy()
+  })
   it('says what to do in English', async () => {
     await renderMenu(['pulp'], { language: 'en' })
     expect(await screen.findByText('Select your task')).toBeTruthy()
