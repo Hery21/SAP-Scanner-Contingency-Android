@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native'
-import { lightPalette } from '../../theme/tokens'
+import { lightPalette, radius } from '../../theme/tokens'
 import { Themed, styleOf } from '../componentTestSupport'
 import { FeedbackBanner } from './FeedbackBanner'
 
@@ -17,6 +17,28 @@ describe('FeedbackBanner', () => {
     expect(screen.getByTestId(icon)).toBeTruthy()
     expect(styleOf(screen.getByTestId('banner')).backgroundColor).toBe(fill)
     expect(screen.getByTestId('banner-text').props.children).toBe('Said in words')
+  })
+  it('shows a second, quieter line when it has a detail, and none when it has not', () => {
+    const { rerender } = render(
+      <Themed>
+        <FeedbackBanner kind="success" text="Posted." detail="IWI# 1" testID="banner" />
+      </Themed>,
+    )
+    expect(screen.getByTestId('banner-detail').props.children).toBe('IWI# 1')
+    rerender(
+      <Themed>
+        <FeedbackBanner kind="success" text="Posted." testID="banner" />
+      </Themed>,
+    )
+    expect(screen.queryByTestId('banner-detail')).toBeNull()
+  })
+  it('has 12 dp corners', () => {
+    render(
+      <Themed>
+        <FeedbackBanner kind="warning" text="x" testID="banner" />
+      </Themed>,
+    )
+    expect(styleOf(screen.getByTestId('banner')).borderRadius).toBe(radius.large)
   })
   it('is announced as an alert', () => {
     render(

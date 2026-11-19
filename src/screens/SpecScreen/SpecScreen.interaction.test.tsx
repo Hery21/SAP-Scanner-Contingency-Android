@@ -321,10 +321,9 @@ describe('SpecScreen: saving', () => {
     const deps = await fullIwi()
     await pressAlert(idMessages.form.saveButton)
     await waitFor(() =>
-      expect(screen.getByTestId('spec-notice-text').props.children).toBe(
-        'IWI berhasil diposting. IWI# IWI5100-000001',
-      ),
+      expect(screen.getByTestId('spec-notice-text').props.children).toBe('IWI berhasil diposting.'),
     )
+    expect(screen.getByTestId('spec-notice-detail').props.children).toBe('IWI# IWI5100-000001')
     expect(deps.post).toHaveBeenCalledTimes(1)
     expect(deps.post.mock.calls[0]).toEqual([
       expect.objectContaining({ plant: '5100', quantity: '3' }),
