@@ -207,6 +207,12 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
       ) : null}
       {onFormStep ? (
         <SafeAreaView edges={['bottom']} testID="spec-actions" style={barStyle}>
+          <Button
+            label={messages.form.next}
+            onPress={() => setWantsScan(true)}
+            disabled={!view.canScan}
+            testID="spec-next"
+          />
           {view.canScan ? null : (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
               <Icon name="warning" size={theme.layout.iconSmall} color={theme.colors.error} />
@@ -224,12 +230,6 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
               </Text>
             </View>
           )}
-          <Button
-            label={messages.form.next}
-            onPress={() => setWantsScan(true)}
-            disabled={!view.canScan}
-            testID="spec-next"
-          />
         </SafeAreaView>
       ) : null}
     </View>

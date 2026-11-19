@@ -9,7 +9,6 @@ export const createStyles = (theme: AppTheme) =>
       borderWidth: theme.layout.borderWidth,
       borderColor: theme.colors.border,
       backgroundColor: theme.colors.surfaceRaised,
-      ...theme.shadow.card,
     },
     title: {
       color: theme.colors.text,
