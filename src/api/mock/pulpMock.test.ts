@@ -163,11 +163,16 @@ describe('the mock: who is asking', () => {
     })
     expect(failure(result)).toEqual({ code: 'TOKEN_INVALID', status: 401 })
   })
-  it('does not know the tokens of another mock: a token belongs to the one that issued it', async () => {
+  it('still knows a token after the app reloaded, as a real server would: the stored session must not be thrown out', async () => {
     const first = await loggedIn()
     const second = world()
-    const result = await callSpecialGrades(second.deps, first.token)
-    expect(failure(result)).toEqual({ code: 'TOKEN_INVALID', status: 401 })
+    expect((await callSpecialGrades(second.deps, first.token)).ok).toBe(true)
+  })
+  it('still knows who the token was for after a reload: a user without Loading stays refused', async () => {
+    const first = await loggedIn('noloading')
+    const second = world()
+    const result = await check(second.deps, first.token, 'material', { whCode: 'A01' })
+    expect(failure(result)).toEqual({ code: 'FORBIDDEN', status: 403 })
   })
   it.each([['noloading'], ['otherwh']])(
     'gives the special grades to %s too: any signed-in user may read them',
