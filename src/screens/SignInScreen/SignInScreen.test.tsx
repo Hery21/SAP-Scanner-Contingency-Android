@@ -138,6 +138,10 @@ describe('SignInScreen: what is on it', () => {
     renderScreen()
     expect(screen.getByTestId('sign-in-tagline').props.children).toBe(idMessages.signIn.tagline)
   })
+  it('shows the warehouse photo above the card', () => {
+    renderScreen()
+    expect(screen.getByTestId('sign-in-photo')).toBeTruthy()
+  })
   it('shows the two fields, the show-password toggle and the sign-in button', () => {
     renderScreen()
     expect(screen.getByLabelText(idMessages.signIn.userName)).toBeTruthy()
