@@ -13,8 +13,6 @@ import type { ApiErrorCode } from '../../api/apiErrors'
 import type { RetryInfo } from '../../api/callApi'
 import { useAuth } from '../../auth/useAuth'
 import { Button } from '../../components/Button/Button'
-import { LoginBackground } from '../../components/LoginArt/LoginBackground'
-import { LoginIllustration } from '../../components/LoginArt/LoginIllustration'
 import { PasswordField } from '../../components/PasswordField/PasswordField'
 import { TextField } from '../../components/TextField/TextField'
 import { useKeyboardVisible } from '../../components/useKeyboardVisible/useKeyboardVisible'
@@ -64,19 +62,45 @@ export function SignInScreen() {
   return (
     <KeyboardAvoidingView
       testID="sign-in-screen"
-      style={{ flex: 1, backgroundColor: theme.colors.brand }}
+      style={{ flex: 1, backgroundColor: theme.colors.background }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar style="light" />
-      <LoginBackground />
+      <StatusBar style="auto" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           flexGrow: 1,
           justifyContent: 'center',
+          gap: theme.spacing.md,
           padding: theme.layout.screenPadding,
         }}
       >
+        <View style={{ alignItems: 'center', gap: theme.spacing.md }}>
+          <Text
+            testID="sign-in-brand"
+            style={{
+              color: theme.colors.primary,
+              fontFamily: theme.typography.family.bold,
+              fontSize: theme.typography.size.display,
+              lineHeight: theme.typography.lineHeight.display,
+              textAlign: 'center',
+            }}
+          >
+            {APP_TITLE}
+          </Text>
+          <Text
+            testID="sign-in-tagline"
+            style={{
+              color: theme.colors.textSecondary,
+              fontFamily: theme.typography.family.regular,
+              fontSize: theme.typography.size.body,
+              lineHeight: theme.typography.lineHeight.body,
+              textAlign: 'center',
+            }}
+          >
+            {messages.signIn.tagline}
+          </Text>
+        </View>
         {keyboardVisible ? null : (
           <Image
             testID="sign-in-photo"
@@ -105,36 +129,9 @@ export function SignInScreen() {
             borderWidth: theme.layout.borderWidth,
             borderColor: theme.colors.border,
             backgroundColor: theme.colors.surface,
-            boxShadow: '0px 8px 24px rgba(0, 0, 0, 0.3)',
+            ...theme.shadow.card,
           }}
         >
-          <View style={{ alignItems: 'center', gap: theme.spacing.md }}>
-            <Text
-              testID="sign-in-brand"
-              style={{
-                color: theme.colors.primary,
-                fontFamily: theme.typography.family.bold,
-                fontSize: theme.typography.size.heading,
-                lineHeight: theme.typography.lineHeight.heading,
-                textAlign: 'center',
-              }}
-            >
-              {APP_TITLE}
-            </Text>
-            <Text
-              testID="sign-in-tagline"
-              style={{
-                color: theme.colors.textSecondary,
-                fontFamily: theme.typography.family.regular,
-                fontSize: theme.typography.size.body,
-                lineHeight: theme.typography.lineHeight.body,
-                textAlign: 'center',
-              }}
-            >
-              {messages.signIn.tagline}
-            </Text>
-            {keyboardVisible ? null : <LoginIllustration />}
-          </View>
           <View style={{ gap: theme.spacing.sm }}>
             <Text
               accessibilityRole="header"

@@ -17,7 +17,7 @@ export function SignInHeaderRight() {
   const { theme } = useAppTheme()
   return (
     <View testID="sign-in-header-right" style={{ marginRight: theme.layout.screenPadding }}>
-      <HeaderActions onBrand />
+      <HeaderActions />
     </View>
   )
 }
@@ -27,8 +27,8 @@ export function createSignInScreenOptions(theme: AppTheme) {
     title: APP_TITLE,
     headerTitle: '',
     headerShadowVisible: false,
-    headerStyle: { backgroundColor: theme.colors.brand },
-    headerTintColor: theme.colors.onBrand,
+    headerStyle: { backgroundColor: theme.colors.background },
+    headerTintColor: theme.colors.text,
     headerBackVisible: false,
     headerRight: () => <SignInHeaderRight />,
   }
