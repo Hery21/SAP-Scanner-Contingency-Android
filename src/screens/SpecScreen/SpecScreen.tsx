@@ -254,5 +254,16 @@ function NoticeBanner({ notice, spec }: { notice: Notice; spec: ScreenSpec }) {
       : notice.kind === 'refused'
         ? localize(notice.message, language)
         : messages.errors[notice.code]
-  return <FeedbackBanner kind={kind} text={words} testID="spec-notice" />
+  // A posted text is "<sentence>. <Name># <number>": the sentence is the title, the document number is the line under it.
+  const split = notice.kind === 'posted' ? words.indexOf('. ') : -1
+  return split < 0 ? (
+    <FeedbackBanner kind={kind} text={words} testID="spec-notice" />
+  ) : (
+    <FeedbackBanner
+      kind={kind}
+      text={words.slice(0, split + 1)}
+      detail={words.slice(split + 2)}
+      testID="spec-notice"
+    />
+  )
 }

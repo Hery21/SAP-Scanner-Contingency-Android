@@ -7,10 +7,12 @@ import { createStyles, type FeedbackKind } from './FeedbackBanner.styles'
 export function FeedbackBanner({
   kind,
   text,
+  detail,
   testID,
 }: {
   kind: FeedbackKind
   text: string
+  detail?: string
   testID: string
 }) {
   const { theme } = useAppTheme()
@@ -23,9 +25,16 @@ export function FeedbackBanner({
       style={styles.banner}
     >
       <Icon name={kind} color={theme.colors[kind]} />
-      <Text testID={testID + '-text'} style={styles.text}>
-        {text}
-      </Text>
+      <View style={styles.words}>
+        <Text testID={testID + '-text'} style={styles.text}>
+          {text}
+        </Text>
+        {detail === undefined ? null : (
+          <Text testID={testID + '-detail'} style={styles.detail}>
+            {detail}
+          </Text>
+        )}
+      </View>
     </View>
   )
 }
