@@ -71,12 +71,12 @@ export function SignInScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           flexGrow: 1,
-          paddingBottom: theme.layout.screenPadding,
         }}
       >
         <View
           style={{
-            height: keyboardVisible ? undefined : theme.layout.signInPhotoHeight,
+            flexGrow: 1,
+            minHeight: theme.layout.signInPhotoHeight,
             overflow: 'hidden',
           }}
         >
@@ -138,7 +138,6 @@ export function SignInScreen() {
         <View
           testID="sign-in-card"
           style={{
-            marginTop: keyboardVisible ? 0 : -theme.spacing.xl,
             width: '100%',
             maxWidth: SIGN_IN_CARD_MAX_WIDTH,
             alignSelf: 'center',
