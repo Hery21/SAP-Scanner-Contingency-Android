@@ -183,4 +183,9 @@ describe('SelectField: inline', () => {
     expect(screen.getByTestId('select-value').props.children).toBe('MKC')
     expect(box().height).toBe(layout.touchTargetMinimum)
   })
+  it('shows the locked hint inside the box, not under it', () => {
+    renderSelect({ inline: true, locked: true })
+    expect(screen.getByTestId('select-hint').props.children).toBe('From your account')
+    expect(screen.getByTestId('select')).toContainElement(screen.getByTestId('select-hint'))
+  })
 })
