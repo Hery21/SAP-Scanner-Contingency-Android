@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen } from '@testing-library/react-native'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import type { Language } from '../../i18n/languages'
 import { SCREENS } from '../../modules/registry'
@@ -60,6 +60,21 @@ describe('FormField: a text field', () => {
       expect(screen.getByTestId('field-' + field.id).props.keyboardType).toBe('number-pad')
     },
   )
+  it.each([[F.quantity], [F.sloc], [F.odNumber], [F.odItem], [F.containerId]])(
+    'keeps only the digits that are typed in %p, and keeps the zeros',
+    (field) => {
+      const onChange = jest.fn()
+      renderField(field, { onChange })
+      fireEvent.changeText(screen.getByTestId('field-' + field.id), '0a1-2 3.4e')
+      expect(onChange).toHaveBeenCalledWith(field.id, '01234')
+    },
+  )
+  it('does not filter a text field that is not numeric', () => {
+    const onChange = jest.fn()
+    renderField(F.transId, { onChange })
+    fireEvent.changeText(screen.getByTestId('field-transId'), 'B 9123 XY')
+    expect(onChange).toHaveBeenCalledWith('transId', 'B 9123 XY')
+  })
   it.each([[F.transId], [F.deliverTo], [F.material], [F.notaNo], [F.sealNo]])(
     'opens the normal keyboard for %p',
     (field) => {
