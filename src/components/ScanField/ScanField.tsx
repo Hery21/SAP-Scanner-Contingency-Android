@@ -52,6 +52,8 @@ export function ScanField({
         <View
           testID={part('-card')}
           style={{
+            minHeight: theme.layout.scanCardMinHeight,
+            justifyContent: 'center',
             alignItems: 'center',
             gap: theme.spacing.md,
             padding: theme.spacing.lg,

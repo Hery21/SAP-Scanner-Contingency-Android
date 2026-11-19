@@ -139,6 +139,7 @@ export const layout = {
   // The photo is a 1080 x 1920 portrait. It sits on the top of its box, so that the whole top half shows.
   signInPhotoAspect: 1080 / 1920,
   scanIcon: 72,
+  scanCardMinHeight: 190,
   progressHeight: 8,
   // The widest a menu that pops over the screen gets.
   popoverMaxWidth: 320,
