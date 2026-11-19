@@ -133,6 +133,8 @@ export const layout = {
   // The big buttons of the Home menu: tall enough for a gloved hand.
   menuButtonHeight: 56,
   heroIconCircle: 56,
+  scanIcon: 72,
+  progressHeight: 8,
   // The widest a menu that pops over the screen gets.
   popoverMaxWidth: 320,
   borderWidth: 1,

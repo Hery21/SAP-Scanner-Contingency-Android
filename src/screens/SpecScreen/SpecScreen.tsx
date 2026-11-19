@@ -6,6 +6,7 @@ import { BatchList } from '../../components/BatchList/BatchList'
 import { FormField } from '../../components/FormField/FormField'
 import { FormSection } from '../../components/FormSection/FormSection'
 import { Icon } from '../../components/Icon/Icon'
+import { ProgressBar } from '../../components/ProgressBar/ProgressBar'
 import { StepIndicator } from '../../components/StepIndicator/StepIndicator'
 import { ScanField } from '../../components/ScanField/ScanField'
 import { format } from '../../i18n/format'
@@ -85,6 +86,16 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
     ])
   }
 
+  const barStyle = {
+    gap: theme.spacing.sm,
+    paddingHorizontal: theme.layout.screenPadding,
+    paddingTop: theme.spacing.md,
+    paddingBottom: theme.spacing.md,
+    borderTopWidth: theme.layout.borderWidth,
+    borderTopColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+  }
+
   return (
     <View testID="spec-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScrollView
@@ -131,60 +142,70 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
           <>
             {scan === null ? null : (
               <>
-                <Button
-                  label={messages.form.back}
-                  variant="secondary"
-                  onPress={() => setWantsScan(false)}
-                  testID="spec-back"
-                />
                 <ScanField
                   label={localize(scan.input.label, language)}
                   ready={view.canScan && !posting}
                   lockedText={messages.form.scanLocked}
+                  readyText={messages.form.scanReady}
                   onScan={(code) => void controller.scan(code)}
                   inputRef={scanRef}
                   testID="spec-scan"
                 />
+                {view.target === null ? null : (
+                  <ProgressBar
+                    label={format(messages.form.batchesProgress, { count, target: view.target })}
+                    count={count}
+                    target={view.target}
+                    testID="spec-progress"
+                  />
+                )}
               </>
             )}
             <BatchList
               batches={state.batches}
-              progress={
-                view.target === null
-                  ? null
-                  : format(messages.form.batchesProgress, { count, target: view.target })
-              }
+              times={state.scannedAt}
               title={messages.form.batchesTitle}
+              latestFirst={messages.form.latestFirst}
               emptyText={messages.form.batchesEmpty}
-              numberHeader={messages.form.colNumber}
-              batchHeader={messages.form.colBatch}
               onPressBatch={scan === null || posting ? undefined : askToRemove}
               pressHint={messages.form.removeHint}
               testID="spec-batches"
             />
-            <Button
-              label={messages.form.saveButton}
-              onPress={() => void controller.save()}
-              loading={posting}
-              testID="spec-save"
-            />
+            {scan === null ? (
+              <Button
+                label={messages.form.saveButton}
+                onPress={() => void controller.save()}
+                loading={posting}
+                testID="spec-save"
+              />
+            ) : null}
           </>
         )}
       </ScrollView>
+      {onScanStep ? (
+        <SafeAreaView edges={['bottom']} testID="spec-actions" style={barStyle}>
+          <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={messages.form.back}
+                variant="secondary"
+                onPress={() => setWantsScan(false)}
+                testID="spec-back"
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={messages.form.saveButton}
+                onPress={() => void controller.save()}
+                loading={posting}
+                testID="spec-save"
+              />
+            </View>
+          </View>
+        </SafeAreaView>
+      ) : null}
       {onFormStep ? (
-        <SafeAreaView
-          edges={['bottom']}
-          testID="spec-actions"
-          style={{
-            gap: theme.spacing.sm,
-            paddingHorizontal: theme.layout.screenPadding,
-            paddingTop: theme.spacing.md,
-            paddingBottom: theme.spacing.md,
-            borderTopWidth: theme.layout.borderWidth,
-            borderTopColor: theme.colors.border,
-            backgroundColor: theme.colors.surface,
-          }}
-        >
+        <SafeAreaView edges={['bottom']} testID="spec-actions" style={barStyle}>
           {view.canScan ? null : (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
               <Icon name="warning" size={theme.layout.iconSmall} color={theme.colors.error} />

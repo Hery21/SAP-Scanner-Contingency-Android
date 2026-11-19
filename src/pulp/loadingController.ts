@@ -36,6 +36,8 @@ export type LoadingDeps = {
   loadGrades(): Promise<ApiResult>
   post(values: Values, batches: readonly string[], key: string): Promise<ApiResult>
   makeKey(): string
+  // The clock that stamps a scan. Date.now when it is not given.
+  now?(): number
 }
 
 // What the operator is told about the last thing that happened. The screen words it in the language of the moment.
@@ -54,6 +56,8 @@ export type LoadingState = {
   readonly rejected: Readonly<Record<string, string>>
   readonly grades: readonly Option[]
   readonly batches: readonly string[]
+  // When each scanned batch came in (ms). A batch that was retrieved and not scanned has no time.
+  readonly scannedAt: Readonly<Record<string, number>>
   // The question that the batches belong to. When it changes, the batches are dropped.
   readonly batchesFor: string
   readonly phase: Phase
@@ -86,6 +90,13 @@ async function settle(call: () => Promise<ApiResult>): Promise<ApiResult> {
   }
 }
 
+function kept(
+  times: Readonly<Record<string, number>>,
+  keep: (batch: string) => boolean,
+): Record<string, number> {
+  return Object.fromEntries(Object.entries(times).filter(([batch]) => keep(batch)))
+}
+
 export function createLoadingController(
   spec: ScreenSpec,
   user: UserProfile,
@@ -112,6 +123,7 @@ export function createLoadingController(
       rejected: {},
       grades,
       batches: [],
+      scannedAt: {},
       batchesFor: listSignature(spec.scanList, values),
       phase: 'filling',
       notice: null,
@@ -230,6 +242,7 @@ export function createLoadingController(
     set({
       ...state,
       batches: outcome.batches,
+      scannedAt: { ...state.scannedAt, [batch]: (deps.now ?? Date.now)() },
       phase: outcome.done ? 'confirming' : 'filling',
       notice: null,
     })
@@ -263,11 +276,12 @@ export function createLoadingController(
           ...next,
           key: null,
           batches: state.batches.filter((batch) => !gone.includes(batch)),
+          scannedAt: kept(state.scannedAt, (batch) => !gone.includes(batch)),
         }
       } else {
         // The retrieved list is out of date: ask for it again.
         loadedFor = null
-        next = { ...next, key: null, batches: [] }
+        next = { ...next, key: null, batches: [], scannedAt: {} }
       }
     }
     set(next)
@@ -304,6 +318,7 @@ export function createLoadingController(
         phase: 'filling',
         notice: null,
         batches: dropped ? [] : state.batches,
+        scannedAt: dropped ? {} : state.scannedAt,
         batchesFor: signature,
       })
     },
@@ -325,6 +340,7 @@ export function createLoadingController(
       set({
         ...state,
         batches: state.batches.filter((candidate) => candidate !== batch),
+        scannedAt: kept(state.scannedAt, (candidate) => candidate !== batch),
         phase: 'filling',
         notice: null,
       })

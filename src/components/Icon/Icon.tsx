@@ -54,6 +54,12 @@ const DRAWINGS = {
       <Path d="M12 9v4M12 17h.01" />
     </>
   ),
+  scan: (
+    <>
+      <Path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" />
+      <Path d="M8 9v6M11 8v8M14 9v6M17 8v8" />
+    </>
+  ),
   chevronRight: <Path d="m9 6 6 6-6 6" />,
   truck: (
     <>
