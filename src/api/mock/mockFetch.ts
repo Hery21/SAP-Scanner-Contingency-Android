@@ -76,6 +76,10 @@ function userOfSignIn(body: string): { token: string; user: MockUser } | null {
   }
 }
 
+const TOKEN_PREFIX = 'mock-access-token-'
+// The user name is in the token, so that a token that the app stored before it reloaded is still good: this fetch starts empty after a reload.
+const TOKEN_FORMAT = /^mock-access-token-\d+\.(.+)$/
+
 function tokenOf(headers: Readonly<Record<string, string>>): string | null {
   const found = headers.Authorization ?? headers.authorization ?? ''
   return found.startsWith('Bearer ') ? found.slice('Bearer '.length) : null
@@ -90,6 +94,15 @@ export function createMockFetch(options: MockFetchOptions = {}): FetchLike {
   const pulp = createPulpMock({ now, slowMs })
   // The tokens that this fetch has issued, and who each was issued to.
   const users = new Map<string, MockUser>()
+  function userOfToken(token: string | null): MockUser | null {
+    if (token === null) return null
+    const known = users.get(token)
+    if (known !== undefined) return known
+    const name = TOKEN_FORMAT.exec(token)?.[1]
+    if (name === undefined) return null
+    const reply = replyForSignIn(findScenario(name), name, { slowMs: 0, now: now(), token })
+    return reply.status === 200 ? (userOfSignIn(reply.body)?.user ?? null) : null
+  }
   return async (url, init) => {
     if (url.endsWith(SIGN_OUT_PATH)) return respond({ status: 204, body: '', delayMs: 0 })
     if (url.endsWith(SIGN_IN_PATH)) {
@@ -101,7 +114,7 @@ export function createMockFetch(options: MockFetchOptions = {}): FetchLike {
           : replyForSignIn(findScenario(userName), userName, {
               slowMs,
               now: now(),
-              token: 'mock-access-token-' + issued,
+              token: TOKEN_PREFIX + issued + '.' + userName.toLowerCase(),
             })
       const signedIn = reply.status === 200 ? userOfSignIn(reply.body) : null
       if (signedIn !== null) users.set(signedIn.token, signedIn.user)
@@ -111,7 +124,7 @@ export function createMockFetch(options: MockFetchOptions = {}): FetchLike {
     const token = tokenOf(init.headers)
     const answer = pulp.answer(
       { method: init.method, path: pathOf(url), headers: init.headers, body: init.body },
-      token === null ? null : (users.get(token) ?? null),
+      userOfToken(token),
     )
     if (answer === 'network-down') throw new TypeError('Network request failed')
     if (answer === null) return respond({ status: 404, body: '', delayMs: 0 })
