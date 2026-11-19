@@ -20,9 +20,11 @@ export const loadingLcrContainer: ScreenSpec = {
     F.containerType,
     F.sealNo,
     F.deliverTo,
-    F.sourceStorage,
+    // In the Warehouse card here, above IWI No and Material, because both are checked against it.
+    { ...F.sourceStorage, section: 'warehouse' },
     {
       id: 'iwiNo',
+      section: 'transaction',
       kind: 'text',
       label: { en: 'IWI No', id: 'No. IWI' },
       keyboard: 'numeric',

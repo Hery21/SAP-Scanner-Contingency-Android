@@ -47,6 +47,13 @@ const DRAWINGS = {
       <Path d="m9 5 9 5" />
     </>
   ),
+  check: <Path d="m5 12 5 5L20 7" />,
+  warning: (
+    <>
+      <Path d="M10.3 3.9 2.5 18a2 2 0 0 0 1.8 3h15.4a2 2 0 0 0 1.8-3l-7.8-14.1a2 2 0 0 0-3.4 0Z" />
+      <Path d="M12 9v4M12 17h.01" />
+    </>
+  ),
   chevronRight: <Path d="m9 6 6 6-6 6" />,
   truck: (
     <>

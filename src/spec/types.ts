@@ -24,9 +24,13 @@ export type Lookup = {
   readonly notFound: Localized
 }
 
+// The card of the form that a field is drawn in.
+export type Section = 'warehouse' | 'transaction' | 'storage'
+
 type FieldBase = {
   readonly id: string
   readonly label: Localized
+  readonly section?: Section
   readonly default?: string
   readonly lookup?: Lookup
 }

@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Alert, BackHandler, ScrollView, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '../../components/Button/Button'
 import { BatchList } from '../../components/BatchList/BatchList'
 import { FormField } from '../../components/FormField/FormField'
+import { FormSection } from '../../components/FormSection/FormSection'
+import { Icon } from '../../components/Icon/Icon'
+import { StepIndicator } from '../../components/StepIndicator/StepIndicator'
 import { ScanField } from '../../components/ScanField/ScanField'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { useFocusWhenScreenFocused } from '../../scan/useFocusWhenScreenFocused'
-import { localize, successText } from '../../spec/engine'
+import { groupBySection, localize, successText } from '../../spec/engine'
 import type { Notice, LoadingDeps } from '../../pulp/loadingController'
 import type { ScreenSpec } from '../../spec/types'
 import { useAppTheme } from '../../theme/useAppTheme'
@@ -35,6 +39,11 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
   const [wantsScan, setWantsScan] = useState(false)
   const onScanStep = scan !== null && wantsScan && view.canScan
   const onFormStep = scan !== null && !onScanStep
+  const sectionTitle = {
+    warehouse: messages.form.sectionWarehouse,
+    transaction: messages.form.sectionTransaction,
+    storage: messages.form.sectionStorage,
+  }
 
   // The count is reached, or the list of the IWI has come: ask to save.
   useEffect(() => {
@@ -79,6 +88,7 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
   return (
     <View testID="spec-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScrollView
+        testID="spec-scroll"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           padding: theme.layout.screenPadding,
@@ -86,47 +96,37 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
           gap: theme.layout.sectionGap,
         }}
       >
-        {state.notice === null ? null : <NoticeBanner notice={state.notice} spec={spec} />}
-        {onScanStep ? null : (
-          <View style={{ gap: theme.spacing.lg }}>
-            {spec.fields.map((field) => (
-              <FormField
-                key={field.id}
-                field={field}
-                value={state.values[field.id] ?? ''}
-                onChange={(id, value) => controller.setValue(id, value)}
-                onBlur={(id) => void controller.blur(id)}
-                error={view.errors[field.id] ?? null}
-                user={user}
-                grades={state.grades}
-                disabled={posting}
-              />
-            ))}
-          </View>
+        {scan === null ? null : (
+          <StepIndicator
+            step={onScanStep ? 2 : 1}
+            total={2}
+            caption={format(messages.form.stepOf, { step: onScanStep ? 2 : 1, total: 2 })}
+          />
         )}
-        {onFormStep ? (
-          <View style={{ gap: theme.spacing.sm }}>
-            {view.canScan ? null : (
-              <Text
-                testID="spec-next-locked"
-                style={{
-                  color: theme.colors.textSecondary,
-                  fontFamily: theme.typography.family.regular,
-                  fontSize: theme.typography.size.caption,
-                  lineHeight: theme.typography.lineHeight.caption,
-                }}
+        {state.notice === null ? null : <NoticeBanner notice={state.notice} spec={spec} />}
+        {onScanStep
+          ? null
+          : groupBySection(spec.fields).map((group) => (
+              <FormSection
+                key={group.section}
+                title={sectionTitle[group.section]}
+                testID={`spec-section-${group.section}`}
               >
-                {messages.form.scanLocked}
-              </Text>
-            )}
-            <Button
-              label={messages.form.next}
-              onPress={() => setWantsScan(true)}
-              disabled={!view.canScan}
-              testID="spec-next"
-            />
-          </View>
-        ) : null}
+                {group.fields.map((field) => (
+                  <FormField
+                    key={field.id}
+                    field={field}
+                    value={state.values[field.id] ?? ''}
+                    onChange={(id, value) => controller.setValue(id, value)}
+                    onBlur={(id) => void controller.blur(id)}
+                    error={view.errors[field.id] ?? null}
+                    user={user}
+                    grades={state.grades}
+                    disabled={posting}
+                  />
+                ))}
+              </FormSection>
+            ))}
         {onFormStep ? null : (
           <>
             {scan === null ? null : (
@@ -171,6 +171,45 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
           </>
         )}
       </ScrollView>
+      {onFormStep ? (
+        <SafeAreaView
+          edges={['bottom']}
+          testID="spec-actions"
+          style={{
+            gap: theme.spacing.sm,
+            paddingHorizontal: theme.layout.screenPadding,
+            paddingTop: theme.spacing.md,
+            paddingBottom: theme.spacing.md,
+            borderTopWidth: theme.layout.borderWidth,
+            borderTopColor: theme.colors.border,
+            backgroundColor: theme.colors.surface,
+          }}
+        >
+          {view.canScan ? null : (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
+              <Icon name="warning" size={theme.layout.iconSmall} color={theme.colors.error} />
+              <Text
+                testID="spec-next-locked"
+                style={{
+                  flexShrink: 1,
+                  color: theme.colors.error,
+                  fontFamily: theme.typography.family.medium,
+                  fontSize: theme.typography.size.caption,
+                  lineHeight: theme.typography.lineHeight.caption,
+                }}
+              >
+                {messages.form.scanLocked}
+              </Text>
+            </View>
+          )}
+          <Button
+            label={messages.form.next}
+            onPress={() => setWantsScan(true)}
+            disabled={!view.canScan}
+            testID="spec-next"
+          />
+        </SafeAreaView>
+      ) : null}
     </View>
   )
 }

@@ -31,6 +31,10 @@ export const idMessages: Messages = {
     selected: 'Terpilih',
     noOptions: 'Tidak ada pilihan.',
     scanLocked: 'Lengkapi formulir sebelum memindai.',
+    sectionWarehouse: 'Informasi Gudang',
+    sectionTransaction: 'Informasi Transaksi',
+    sectionStorage: 'Informasi Penyimpanan',
+    stepOf: 'Langkah {step} dari {total}',
     previewTitle: 'Pratinjau formulir',
     previewIntro:
       'Formulir {screen}, digambar dari spesifikasinya. Hanya untuk pengembangan: tidak ada yang dikirim.',

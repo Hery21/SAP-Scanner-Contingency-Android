@@ -6,6 +6,7 @@ import type {
   MenuNode,
   ScanList,
   ScreenSpec,
+  Section,
   UserProfile,
   Values,
 } from './types'
@@ -14,6 +15,14 @@ import type {
 // listed, with its reason, in src/spec/README.md.
 
 export const localize = (text: Localized, language: Language): string => text[language]
+
+// The cards of a form, top to bottom. A field that names no section is in Transaction. The spec keeps the order of the PRD; this is only how it is drawn.
+const SECTIONS: readonly Section[] = ['warehouse', 'transaction', 'storage']
+export const groupBySection = (fields: readonly FieldDef[]) =>
+  SECTIONS.map((section) => ({
+    section,
+    fields: fields.filter((field) => (field.section ?? 'transaction') === section),
+  })).filter((group) => group.fields.length > 0)
 
 export const requiredMessage = (label: Localized): Localized => ({
   en: label.en + ' is required',

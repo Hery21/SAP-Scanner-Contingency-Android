@@ -6,6 +6,7 @@ import {
   fieldCheckSignature,
   fieldError,
   formErrors,
+  groupBySection,
   holds,
   initialValues,
   isComplete,
@@ -626,5 +627,38 @@ describe('visibleMenu and resolvePath', () => {
     const shown = visibleMenu(MENU, { ...USER, loading: '' })
     expect(shown === null ? null : resolvePath(shown, ['pulp', 'iwi'])).toBeNull()
     expect(shown === null ? null : resolvePath(shown, ['pulp', 'open'])?.node.id).toBe('open')
+  })
+})
+
+describe('groupBySection', () => {
+  const field = (id: string, section?: FieldDef['section']): FieldDef => ({
+    id,
+    kind: 'text',
+    label: label(id),
+    ...(section === undefined ? {} : { section }),
+  })
+  const ids = (groups: ReturnType<typeof groupBySection>) =>
+    groups.map((group) => [group.section, group.fields.map((one) => one.id)])
+
+  it('puts the fields in the cards Warehouse, Transaction, Storage, keeping their order inside a card', () => {
+    const fields = [
+      field('a', 'warehouse'),
+      field('b', 'storage'),
+      field('c', 'transaction'),
+      field('d', 'storage'),
+      field('e', 'warehouse'),
+    ]
+    expect(ids(groupBySection(fields))).toEqual([
+      ['warehouse', ['a', 'e']],
+      ['transaction', ['c']],
+      ['storage', ['b', 'd']],
+    ])
+  })
+  it('leaves out a card that has no field', () => {
+    expect(ids(groupBySection([field('a', 'storage')]))).toEqual([['storage', ['a']]])
+    expect(groupBySection([])).toEqual([])
+  })
+  it('puts a field that names no section in Transaction', () => {
+    expect(ids(groupBySection([field('a')]))).toEqual([['transaction', ['a']]])
   })
 })

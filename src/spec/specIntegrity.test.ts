@@ -1,5 +1,5 @@
 import { SCREENS } from '../modules/registry'
-import { fieldError } from './engine'
+import { fieldError, groupBySection } from './engine'
 import type { FieldDef, Localized, Lookup, ScreenSpec } from './types'
 
 const bilingual = (text: Localized) => text.en.trim() !== '' && text.id.trim() !== ''
@@ -90,8 +90,13 @@ describe.each(SCREENS.map((screen) => [screen.id, screen] as const))('%s', (_id,
       expect(bilingual(lookup.notFound)).toBe(true)
     }
   })
+  it('puts every field in a card of the form', () => {
+    for (const field of spec.fields) expect(field.section).toBeDefined()
+  })
   it('asks a server check only about fields that come before it on the form, so that the operator fills them first', () => {
-    const order = spec.fields.map((field) => field.id)
+    const order = groupBySection(spec.fields).flatMap((group) =>
+      group.fields.map((field) => field.id),
+    )
     for (const { owner, lookup } of lookupsOf(spec)) {
       if (owner === null) continue
       for (const param of lookup.params)

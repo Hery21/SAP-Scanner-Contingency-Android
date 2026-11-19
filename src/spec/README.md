@@ -45,6 +45,7 @@ A new kind (a date, a photo) is one new member of `FieldDef`, one component, and
 | B10 | A menu that the user may not see is removed, and a category with no visible child is removed too. Pulp needs WHCode = A01 and Loading = X. | PRD visibility rule |
 | B11 | Every label has an English and an Indonesian text, in the spec. Codes (5100, MKW) are the same in both. A test fails on an empty one. | the app has two languages |
 | B12 | When a field that a list depends on changes, the batches that were scanned or retrieved are dropped (`listSignature`). | decision: they were checked against other values |
+| B13 | The form is drawn in three cards, Warehouse, Transaction, Storage (`section` of a field, `groupBySection`). The spec keeps the PRD order; inside a card the fields keep it. On LCR Container, Source Storage Type is in the Warehouse card, because IWI No and Material are checked against it and a check only uses fields drawn above it. | Visual Dashboard mockup (owner, unit 9.6) |
 
 ## What the PRD says that does not agree with itself, and what is used meanwhile
 

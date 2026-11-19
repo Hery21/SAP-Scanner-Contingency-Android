@@ -1,15 +1,17 @@
-import { render, screen } from '@testing-library/react-native'
+import { render, screen, within } from '@testing-library/react-native'
 import type { ApiResult } from '../../api/callApi'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { NOW, makeWorld } from '../../auth/authTestSupport'
 import { createMemoryAdapter, createSessionStore } from '../../auth/sessionStore'
-import { isDisabled } from '../../components/componentTestSupport'
+import { isDisabled, styleOf } from '../../components/componentTestSupport'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import type { Language } from '../../i18n/languages'
 import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { SCREENS } from '../../modules/registry'
 import type { LoadingDeps } from '../../pulp/loadingController'
+import { groupBySection } from '../../spec/engine'
+import { lightPalette } from '../../theme/tokens'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { SpecScreen } from './SpecScreen'
 
@@ -58,12 +60,24 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
         expect(screen.queryByTestId('field-' + field.id, hidden)).not.toBeNull()
       }
     })
-    it('draws the fields in the order of the spec, which is the order of the PRD', () => {
+    it('draws the fields card by card: Warehouse, Transaction, Storage, in the order of the spec inside a card', () => {
       renderScreen(type)
       const drawn = screen
         .getAllByTestId(/^field-[A-Za-z]+$/, hidden)
         .map((field) => field.props.testID)
-      expect(drawn).toEqual(spec(type).fields.map((field) => 'field-' + field.id))
+      expect(drawn).toEqual(
+        groupBySection(spec(type).fields).flatMap((group) =>
+          group.fields.map((field) => 'field-' + field.id),
+        ),
+      )
+    })
+    it('puts each field in the card of its section', () => {
+      renderScreen(type)
+      for (const group of groupBySection(spec(type).fields)) {
+        const card = screen.getByTestId('spec-section-' + group.section, hidden)
+        for (const field of group.fields)
+          expect(within(card).queryByTestId('field-' + field.id, hidden)).not.toBeNull()
+      }
     })
     it('shows no notice when it is opened', () => {
       renderScreen(type)
@@ -83,6 +97,34 @@ describe('SpecScreen: a screen that scans', () => {
     expect(screen.getByText(idMessages.form.next)).toBeTruthy()
     expect(isDisabled(screen.getByTestId('spec-next'))).toBe(true)
     expect(screen.getByText(idMessages.form.scanLocked)).toBeTruthy()
+  })
+  it('has the three cards of Loading IWI, titled in Indonesian, and in English', () => {
+    renderScreen(1)
+    for (const title of [
+      idMessages.form.sectionWarehouse,
+      idMessages.form.sectionTransaction,
+      idMessages.form.sectionStorage,
+    ])
+      expect(screen.getByRole('header', { name: title })).toBeTruthy()
+    screen.unmount()
+    renderScreen(1, 'en')
+    expect(screen.getByRole('header', { name: 'Warehouse Information' })).toBeTruthy()
+  })
+  it('says it is step 1 of 2', () => {
+    renderScreen(1)
+    expect(screen.getByText('Langkah 1 dari 2')).toBeTruthy()
+  })
+  it('keeps Next and its reason below the form, where they stay while the form scrolls', () => {
+    renderScreen(1)
+    const scroll = screen.getByTestId('spec-scroll')
+    expect(within(scroll).queryByTestId('spec-next')).toBeNull()
+    expect(within(scroll).queryByTestId('spec-next-locked')).toBeNull()
+    expect(within(screen.getByTestId('spec-actions')).getByTestId('spec-next')).toBeTruthy()
+  })
+  it('says the reason in red, with a warning icon', () => {
+    renderScreen(1)
+    expect(styleOf(screen.getByTestId('spec-next-locked')).color).toBe(lightPalette.error)
+    expect(within(screen.getByTestId('spec-actions')).getByTestId('icon-warning')).toBeTruthy()
   })
   it('shows neither the scan field, the table nor Save on the form step', () => {
     renderScreen(1)
@@ -110,6 +152,10 @@ describe('SpecScreen: a screen that retrieves its batches', () => {
       enMessages.form.batchesTitle,
     )
     expect(screen.getByText(enMessages.form.saveButton)).toBeTruthy()
+  })
+  it('has no steps, because it has one page', () => {
+    renderScreen(3)
+    expect(screen.queryByText(/Langkah/)).toBeNull()
   })
   it('has no scan field at all, and no count', () => {
     renderScreen(3)
