@@ -48,6 +48,7 @@ export const idMessages: Messages = {
     batchesProgress: '{count} dari {target}',
     removeHint: 'Tekan untuk menghapus',
     saveButton: 'Simpan',
+    retry: 'Coba lagi',
     next: 'Lanjut',
     back: 'Kembali',
     saveTitle: 'Simpan loading ini?',

@@ -13,7 +13,7 @@ export const createStyles = (theme: AppTheme, kind: FeedbackKind) => ({
     borderColor: theme.colors[kind],
     backgroundColor: theme.colors[`${kind}Container`],
   },
-  words: { flex: 1 },
+  words: { flex: 1, gap: theme.spacing.xs },
   text: {
     color: theme.colors.text,
     fontFamily: theme.typography.family.medium,

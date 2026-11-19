@@ -44,7 +44,7 @@ export type LoadingDeps = {
 export type Notice =
   | { readonly kind: 'posted'; readonly docId: string }
   | { readonly kind: 'refused'; readonly message: Localized }
-  | { readonly kind: 'failed'; readonly code: ApiErrorCode }
+  | { readonly kind: 'failed'; readonly code: ApiErrorCode; readonly retryable?: true }
 
 export type Phase = 'filling' | 'confirming' | 'posting'
 
@@ -138,7 +138,8 @@ export function createLoadingController(
     for (const listener of [...listeners]) listener()
   }
 
-  const failed = (code: ApiErrorCode): Notice => ({ kind: 'failed', code })
+  const failed = (code: ApiErrorCode, retryable = false): Notice =>
+    retryable ? { kind: 'failed', code, retryable: true } : { kind: 'failed', code }
   const signatureOf = (field: FieldDef): string => fieldCheckSignature(field, state.values) ?? ''
   const ready = (): boolean => canUseList(spec.fields, state.values, state.passed)
 
@@ -267,7 +268,12 @@ export function createLoadingController(
       return
     }
     const error = answer.error
-    let next: LoadingState = { ...state, phase: 'filling', notice: failed(error.code) }
+    // A failed post can be sent again as it is, except after a conflict: the batches have changed.
+    let next: LoadingState = {
+      ...state,
+      phase: 'filling',
+      notice: failed(error.code, error.code !== 'BATCH_CONFLICT'),
+    }
     if (error.code === 'IDEMPOTENCY_KEY_REUSED') next = { ...next, key: null }
     if (error.code === 'BATCH_CONFLICT') {
       const gone = error.batches ?? []

@@ -122,7 +122,9 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
             caption={format(messages.form.stepOf, { step: onScanStep ? 2 : 1, total: 2 })}
           />
         )}
-        {state.notice === null ? null : <NoticeBanner notice={state.notice} spec={spec} />}
+        {state.notice === null ? null : (
+          <NoticeBanner notice={state.notice} spec={spec} onRetry={() => void controller.save()} />
+        )}
         {onScanStep
           ? null
           : groupBySection(spec.fields).map((group) => (
@@ -244,7 +246,15 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
 }
 
 // What happened last, in words: the document that was made, a scan that was refused, or something that failed.
-function NoticeBanner({ notice, spec }: { notice: Notice; spec: ScreenSpec }) {
+function NoticeBanner({
+  notice,
+  spec,
+  onRetry,
+}: {
+  notice: Notice
+  spec: ScreenSpec
+  onRetry: () => void
+}) {
   const { language, messages } = useI18n()
   const kind =
     notice.kind === 'posted' ? 'success' : notice.kind === 'refused' ? 'warning' : 'error'
@@ -256,8 +266,12 @@ function NoticeBanner({ notice, spec }: { notice: Notice; spec: ScreenSpec }) {
         : messages.errors[notice.code]
   // A posted text is "<sentence>. <Name># <number>": the sentence is the title, the document number is the line under it.
   const split = notice.kind === 'posted' ? words.indexOf('. ') : -1
+  const action =
+    notice.kind === 'failed' && notice.retryable
+      ? { label: messages.form.retry, onPress: onRetry }
+      : undefined
   return split < 0 ? (
-    <FeedbackBanner kind={kind} text={words} testID="spec-notice" />
+    <FeedbackBanner kind={kind} text={words} action={action} testID="spec-notice" />
   ) : (
     <FeedbackBanner
       kind={kind}

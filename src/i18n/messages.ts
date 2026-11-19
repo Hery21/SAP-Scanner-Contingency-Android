@@ -63,6 +63,7 @@ export type Messages = {
     batchesProgress: string
     removeHint: string
     saveButton: string
+    retry: string
     next: string
     back: string
     saveTitle: string

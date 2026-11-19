@@ -47,6 +47,7 @@ export const enMessages: Messages = {
     batchesProgress: '{count} of {target}',
     removeHint: 'Press to remove',
     saveButton: 'Save',
+    retry: 'Retry',
     next: 'Next',
     back: 'Back',
     saveTitle: 'Save this loading?',
