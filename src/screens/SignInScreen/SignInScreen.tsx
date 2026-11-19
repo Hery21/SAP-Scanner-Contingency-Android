@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import {
   KeyboardAvoidingView,
   Platform,
+  Image,
   ScrollView,
   Text,
   View,
@@ -21,6 +22,8 @@ import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { APP_TITLE } from '../../navigation/stackOptions'
 import { useAppTheme } from '../../theme/useAppTheme'
+
+const signInPhoto = require('../../../assets/images/hero-signin.jpg') as number
 
 // A password setup is not a failure: the server sent an e-mail, so the message is a notice and not an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
@@ -74,9 +77,25 @@ export function SignInScreen() {
           padding: theme.layout.screenPadding,
         }}
       >
+        {keyboardVisible ? null : (
+          <Image
+            testID="sign-in-photo"
+            source={signInPhoto}
+            accessibilityIgnoresInvertColors
+            resizeMode="cover"
+            style={{
+              width: '100%',
+              maxWidth: SIGN_IN_CARD_MAX_WIDTH,
+              alignSelf: 'center',
+              height: theme.layout.photoHeight,
+              borderRadius: theme.radius.large,
+            }}
+          />
+        )}
         <View
           testID="sign-in-card"
           style={{
+            marginTop: keyboardVisible ? 0 : -theme.spacing.xl,
             width: '100%',
             maxWidth: SIGN_IN_CARD_MAX_WIDTH,
             alignSelf: 'center',

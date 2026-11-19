@@ -73,6 +73,8 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
         <View
           testID="operator-card"
           style={{
+            marginTop: -theme.spacing.xl,
+            marginHorizontal: theme.spacing.md,
             flexDirection: 'row',
             alignItems: 'center',
             gap: theme.spacing.md,
