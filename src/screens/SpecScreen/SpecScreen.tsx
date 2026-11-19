@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert, BackHandler, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '../../components/Button/Button'
@@ -34,6 +34,7 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
   const { language, messages } = useI18n()
   const { controller, state, view, user } = useLoadingForm(spec, deps)
   const scanRef = useFocusWhenScreenFocused()
+  const scrollRef = useRef<ScrollView>(null)
   const posting = state.phase === 'posting'
   const scan = spec.scanList.mode === 'scan' ? spec.scanList : null
   const count = state.batches.length
@@ -65,6 +66,11 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
   useEffect(() => {
     if (onScanStep) scanRef.current?.focus()
   }, [onScanStep, scanRef])
+
+  // The form may have been scrolled down to reach Next; the scan step starts at the top.
+  useEffect(() => {
+    if (onScanStep) scrollRef.current?.scrollTo({ y: 0, animated: false })
+  }, [onScanStep])
 
   // The back button of Android goes from the scan step to the form, and only from the form does it leave the screen.
   useEffect(() => {
@@ -100,6 +106,7 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
   return (
     <View testID="spec-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScrollView
+        ref={scrollRef}
         testID="spec-scroll"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
