@@ -72,6 +72,12 @@ describe('AppStack', () => {
     const home = mockStack.screens.find((screen) => screen.name === 'index')
     expect(home?.options.title).toBe(APP_TITLE)
   })
+  it('has no back button on Home, even when it is reached by going back from a submenu', () => {
+    renderStack()
+    const home = mockStack.screens.find((screen) => screen.name === 'index')
+    expect(home?.options.headerBackVisible).toBe(false)
+    expect((home?.options.headerLeft as () => unknown)()).toBeNull()
+  })
   it('presents the sign-in as a modal, with a transparent header and the language toggle, and no back button', () => {
     mockStatus = 'signedOut'
     renderStack()

@@ -1,10 +1,10 @@
+import { Stack } from 'expo-router'
 import { Image, Pressable, ScrollView, Text, View } from 'react-native'
+import { useAuth } from '../../auth/useAuth'
 import { Button } from '../../components/Button/Button'
 import { Icon, isIconName } from '../../components/Icon/Icon'
 import { TaskTile } from '../../components/TaskTile/TaskTile'
 import { readApiMode } from '../../config/apiMode/apiMode'
-import { Stack } from 'expo-router'
-import { useAuth } from '../../auth/useAuth'
 import { useI18n } from '../../i18n/useI18n'
 import { MENU } from '../../modules/registry'
 import { localize, resolvePath, visibleMenu } from '../../spec/engine'
@@ -12,7 +12,7 @@ import type { MenuNode } from '../../spec/types'
 import { userProfileOf } from '../../spec/userProfile'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-const homePhoto = require('../../../assets/images/hero-home.jpg') as number
+const homePhoto = require('../../../assets/images/IMG_1442.jpeg') as number
 const pulpPhoto = require('../../../assets/images/hero-pulp.jpg') as number
 
 export type MenuScreenProps = {
@@ -73,8 +73,8 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
         <View
           testID="operator-card"
           style={{
-            marginTop: -theme.spacing.xl,
-            marginHorizontal: theme.spacing.md,
+            marginTop: -theme.spacing.xxxl,
+            // marginHorizontal: theme.spacing.md,
             flexDirection: 'row',
             alignItems: 'center',
             gap: theme.spacing.md,
