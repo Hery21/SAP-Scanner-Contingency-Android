@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Alert, BackHandler, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '../../components/Button/Button'
+import { FeedbackBanner } from '../../components/FeedbackBanner/FeedbackBanner'
 import { BatchList } from '../../components/BatchList/BatchList'
 import { FormField } from '../../components/FormField/FormField'
 import { FormSection } from '../../components/FormSection/FormSection'
@@ -235,47 +236,16 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
   )
 }
 
-// What happened last, in words: the document that was made, a scan that was refused, or something that failed. A success is green, a refusal is amber, a
-// failure is red, and the words say which, so that the colour is not the only message.
+// What happened last, in words: the document that was made, a scan that was refused, or something that failed.
 function NoticeBanner({ notice, spec }: { notice: Notice; spec: ScreenSpec }) {
-  const { theme } = useAppTheme()
   const { language, messages } = useI18n()
-  const tone =
-    notice.kind === 'posted'
-      ? { text: theme.colors.success, fill: theme.colors.successContainer }
-      : notice.kind === 'refused'
-        ? { text: theme.colors.warning, fill: theme.colors.warningContainer }
-        : { text: theme.colors.error, fill: theme.colors.errorContainer }
+  const kind =
+    notice.kind === 'posted' ? 'success' : notice.kind === 'refused' ? 'warning' : 'error'
   const words =
     notice.kind === 'posted'
       ? localize(successText(spec.post.success, notice.docId), language)
       : notice.kind === 'refused'
         ? localize(notice.message, language)
         : messages.errors[notice.code]
-  return (
-    <View
-      testID="spec-notice"
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      style={{
-        padding: theme.spacing.md,
-        borderRadius: theme.radius.medium,
-        borderWidth: theme.layout.borderWidth,
-        borderColor: tone.text,
-        backgroundColor: tone.fill,
-      }}
-    >
-      <Text
-        testID="spec-notice-text"
-        style={{
-          color: tone.text,
-          fontFamily: theme.typography.family.medium,
-          fontSize: theme.typography.size.body,
-          lineHeight: theme.typography.lineHeight.body,
-        }}
-      >
-        {words}
-      </Text>
-    </View>
-  )
+  return <FeedbackBanner kind={kind} text={words} testID="spec-notice" />
 }

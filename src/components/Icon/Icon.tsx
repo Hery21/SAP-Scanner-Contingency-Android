@@ -48,6 +48,18 @@ const DRAWINGS = {
     </>
   ),
   check: <Path d="m5 12 5 5L20 7" />,
+  success: (
+    <>
+      <Circle cx={12} cy={12} r={9} />
+      <Path d="m8 12.5 3 3 5-6" />
+    </>
+  ),
+  error: (
+    <>
+      <Circle cx={12} cy={12} r={9} />
+      <Path d="M12 7.5v5.5M12 16.5h.01" />
+    </>
+  ),
   warning: (
     <>
       <Path d="M10.3 3.9 2.5 18a2 2 0 0 0 1.8 3h15.4a2 2 0 0 0 1.8-3l-7.8-14.1a2 2 0 0 0-3.4 0Z" />
