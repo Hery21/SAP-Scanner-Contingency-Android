@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Image, Pressable, ScrollView, Text, View } from 'react-native'
 import { Button } from '../../components/Button/Button'
 import { Icon, isIconName } from '../../components/Icon/Icon'
 import { TaskTile } from '../../components/TaskTile/TaskTile'
@@ -11,6 +11,9 @@ import { localize, resolvePath, visibleMenu } from '../../spec/engine'
 import type { MenuNode } from '../../spec/types'
 import { userProfileOf } from '../../spec/userProfile'
 import { useAppTheme } from '../../theme/useAppTheme'
+
+const homePhoto = require('../../../assets/images/hero-home.jpg') as number
+const pulpPhoto = require('../../../assets/images/hero-pulp.jpg') as number
 
 export type MenuScreenProps = {
   // The ids below Home: [] is Home, ['pulp'] is the menu of Pulp.
@@ -53,6 +56,19 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
       contentContainerStyle={{ padding: theme.layout.screenPadding, gap: theme.spacing.lg }}
     >
       <Stack.Screen options={{ title: localize(found?.node.title ?? MENU.title, language) }} />
+      {isHome || path.join('/') === 'pulp' ? (
+        <Image
+          testID="menu-photo"
+          source={isHome ? homePhoto : pulpPhoto}
+          accessibilityIgnoresInvertColors
+          style={{
+            width: '100%',
+            height: theme.layout.photoHeight,
+            borderRadius: theme.radius.card,
+          }}
+          resizeMode="cover"
+        />
+      ) : null}
       {isHome && who !== null ? (
         <View
           testID="operator-card"
