@@ -775,7 +775,7 @@ describe('save', () => {
     f.on.post = async () => fail('TIMEOUT', null)
     const { controller, state } = await fullIwi(f)
     await controller.save()
-    expect(state().notice).toEqual({ kind: 'failed', code: 'TIMEOUT' })
+    expect(state().notice).toEqual({ kind: 'failed', code: 'TIMEOUT', retryable: true })
     expect(state().phase).toBe('filling')
     f.on.post = async () => POSTED
     await controller.save()
@@ -837,7 +837,11 @@ describe('save', () => {
     const { controller, state } = await fullIwi(f)
     await controller.save()
     expect(state().key).toBeNull()
-    expect(state().notice).toEqual({ kind: 'failed', code: 'IDEMPOTENCY_KEY_REUSED' })
+    expect(state().notice).toEqual({
+      kind: 'failed',
+      code: 'IDEMPOTENCY_KEY_REUSED',
+      retryable: true,
+    })
     f.on.post = async () => POSTED
     await controller.save()
     expect(f.calls.post.map((call) => call.key)).toEqual(['key-1', 'key-2'])
@@ -848,14 +852,14 @@ describe('save', () => {
     const { controller, state } = await fullIwi(f)
     await controller.save()
     expect(state().batches).toEqual(['B1', 'B2', 'B3'])
-    expect(state().notice).toEqual({ kind: 'failed', code: 'FORBIDDEN' })
+    expect(state().notice).toEqual({ kind: 'failed', code: 'FORBIDDEN', retryable: true })
   })
   it('treats an answer that is not a document as a failure that cannot be read', async () => {
     const f = fake()
     f.on.post = async () => ok({ nothing: true }, 201)
     const { controller, state } = await fullIwi(f)
     await controller.save()
-    expect(state().notice).toEqual({ kind: 'failed', code: 'UNEXPECTED_RESPONSE' })
+    expect(state().notice).toEqual({ kind: 'failed', code: 'UNEXPECTED_RESPONSE', retryable: true })
     expect(state().batches).toHaveLength(3)
   })
   it('does not post after a field that was checked has changed and not been checked again', async () => {

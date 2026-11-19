@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen } from '@testing-library/react-native'
 import { lightPalette, radius } from '../../theme/tokens'
 import { Themed, styleOf } from '../componentTestSupport'
 import { FeedbackBanner } from './FeedbackBanner'
@@ -31,6 +31,22 @@ describe('FeedbackBanner', () => {
       </Themed>,
     )
     expect(screen.queryByTestId('banner-detail')).toBeNull()
+  })
+  it('shows a button when it has an action, and presses it', () => {
+    const onPress = jest.fn()
+    render(
+      <Themed>
+        <FeedbackBanner
+          kind="error"
+          text="x"
+          action={{ label: 'Retry', onPress }}
+          testID="banner"
+        />
+      </Themed>,
+    )
+    fireEvent.press(screen.getByTestId('banner-action'))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Retry')).toBeTruthy()
   })
   it('has 12 dp corners', () => {
     render(

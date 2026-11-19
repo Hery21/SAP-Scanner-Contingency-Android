@@ -358,6 +358,31 @@ describe('SpecScreen: saving', () => {
     await waitFor(() => expect(deps.post).toHaveBeenCalledTimes(2))
     expect(deps.post.mock.calls.map((call) => call[2])).toEqual(['key-1', 'key-1'])
   })
+  it('offers a retry that sends the same document again, and keeps the batches', async () => {
+    const deps = fakeDeps({
+      post: async () => ({ ok: false, error: { code: 'TIMEOUT', status: null } }),
+    })
+    await fullIwi(deps)
+    await pressAlert(idMessages.form.saveButton)
+    await waitFor(() => screen.getByTestId('spec-notice-action'))
+    expect(screen.getByText(idMessages.form.retry)).toBeTruthy()
+    deps.post.mockImplementation(async () => POSTED)
+    fireEvent.press(screen.getByTestId('spec-notice-action'))
+    await waitFor(() => expect(deps.post).toHaveBeenCalledTimes(2))
+    expect(deps.post.mock.calls.map((call) => call[2])).toEqual(['key-1', 'key-1'])
+  })
+  it('offers no retry after a conflict, because the batches have changed', async () => {
+    const deps = fakeDeps({
+      post: async () => ({
+        ok: false,
+        error: { code: 'BATCH_CONFLICT', status: 409, batches: ['B002'] },
+      }),
+    })
+    await fullIwi(deps)
+    await pressAlert(idMessages.form.saveButton)
+    await waitFor(() => screen.getByTestId('spec-notice'))
+    expect(screen.queryByTestId('spec-notice-action')).toBeNull()
+  })
   it('takes the batches that the server names off the table after a conflict, and says why', async () => {
     const deps = fakeDeps({
       post: async () => ({
