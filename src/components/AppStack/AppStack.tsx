@@ -16,7 +16,10 @@ export function AppStack() {
   return (
     <Stack screenOptions={{ ...createStackOptions(theme), headerRight: () => <HeaderActions /> }}>
       <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="index" options={{ title: APP_TITLE }} />
+        <Stack.Screen
+          name="index"
+          options={{ title: APP_TITLE, headerBackVisible: false, headerLeft: () => null }}
+        />
         <Stack.Screen name="menu/[...path]" />
         <Stack.Screen name="loading/[id]" />
         <Stack.Screen name="not-available" />
