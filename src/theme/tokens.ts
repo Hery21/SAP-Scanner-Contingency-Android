@@ -134,6 +134,7 @@ export const layout = {
   menuButtonHeight: 56,
   heroIconCircle: 56,
   photoHeight: 140,
+  signInPhotoHeight: 220,
   scanIcon: 72,
   progressHeight: 8,
   // The widest a menu that pops over the screen gets.

@@ -70,12 +70,16 @@ export function SignInScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           flexGrow: 1,
-          justifyContent: 'center',
-          gap: theme.spacing.md,
-          padding: theme.layout.screenPadding,
+          paddingBottom: theme.layout.screenPadding,
         }}
       >
-        <View style={{ alignItems: 'center', gap: theme.spacing.md }}>
+        <View
+          style={{
+            alignItems: 'center',
+            gap: theme.spacing.md,
+            padding: theme.layout.screenPadding,
+          }}
+        >
           <Text
             testID="sign-in-brand"
             style={{
@@ -109,10 +113,7 @@ export function SignInScreen() {
             resizeMode="cover"
             style={{
               width: '100%',
-              maxWidth: SIGN_IN_CARD_MAX_WIDTH,
-              alignSelf: 'center',
-              height: theme.layout.photoHeight,
-              borderRadius: theme.radius.large,
+              height: theme.layout.signInPhotoHeight,
             }}
           />
         )}
