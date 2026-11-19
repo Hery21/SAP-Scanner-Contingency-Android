@@ -175,3 +175,12 @@ describe('SelectField: the look comes from the theme', () => {
     )
   })
 })
+
+describe('SelectField: inline', () => {
+  it('puts the label at the left and the value in a box at the right', () => {
+    renderSelect({ inline: true })
+    expect(screen.getByTestId('select-label').props.children).toBe('Source Storage Type')
+    expect(screen.getByTestId('select-value').props.children).toBe('MKC')
+    expect(box().height).toBe(layout.touchTargetMinimum)
+  })
+})

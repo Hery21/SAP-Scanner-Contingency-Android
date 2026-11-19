@@ -268,3 +268,13 @@ describe('TextField: colours and shape come from the theme, in both colour schem
     expect(label().color).toBe(darkPalette.textSecondary)
   })
 })
+
+describe('TextField: inline', () => {
+  it('puts the label at the left of a plain box, with no floating label', () => {
+    renderField({ inline: true })
+    expect(screen.getByTestId('field-label').props.children).toBe('User name')
+    expect(screen.queryByTestId('field-label-box')).toBeNull()
+    expect(screen.getByLabelText('User name')).toBeTruthy()
+    expect(box().height).toBe(layout.touchTargetMinimum)
+  })
+})
