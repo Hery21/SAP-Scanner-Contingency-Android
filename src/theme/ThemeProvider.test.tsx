@@ -48,13 +48,24 @@ beforeEach(() => {
   mockDeviceScheme = 'light'
 })
 
+const chooseSystem = () => fireEvent.press(screen.getByRole('button', { name: 'System' }))
+
 describe('ThemeProvider', () => {
+  it('starts in the light theme, even when the device is dark', () => {
+    mockDeviceScheme = 'dark'
+    renderProvider()
+
+    expect(screen.getByTestId('preference')).toHaveTextContent('light')
+    expect(screen.getByTestId('mode')).toHaveTextContent('light')
+  })
+
   it.each([
     ['light', 'light'],
     ['dark', 'dark'],
   ] as const)('follows the %s device scheme in system mode', (scheme, expected) => {
     mockDeviceScheme = scheme
     renderProvider()
+    chooseSystem()
 
     expect(screen.getByTestId('preference')).toHaveTextContent('system')
     expect(screen.getByTestId('mode')).toHaveTextContent(expected)
@@ -65,6 +76,7 @@ describe('ThemeProvider', () => {
     (scheme) => {
       mockDeviceScheme = scheme
       renderProvider()
+      chooseSystem()
 
       expect(screen.getByTestId('mode')).toHaveTextContent('light')
     },
@@ -85,6 +97,7 @@ describe('ThemeProvider', () => {
   it('toggles the theme currently on screen, including from system mode', () => {
     mockDeviceScheme = 'dark'
     renderProvider()
+    chooseSystem()
 
     fireEvent.press(screen.getByRole('button', { name: 'Toggle' }))
     expect(screen.getByTestId('preference')).toHaveTextContent('light')
@@ -93,6 +106,7 @@ describe('ThemeProvider', () => {
 
   it('follows a device-scheme change while the preference is system', () => {
     const view = renderProvider()
+    chooseSystem()
     expect(screen.getByTestId('mode')).toHaveTextContent('light')
 
     mockDeviceScheme = 'dark'
