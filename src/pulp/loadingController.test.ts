@@ -122,6 +122,31 @@ async function ready(screen: ScreenSpec = IWI, form: Values = IWI_FORM, f: Fake 
   return world
 }
 
+describe('createLoadingController: the time of a scan', () => {
+  it('records when each batch was scanned, by the clock of the deps', async () => {
+    const f = fake()
+    let clock = Date.UTC(2026, 0, 1, 10, 0, 0)
+    f.deps.now = () => clock
+    const { controller, state } = await ready(IWI, IWI_FORM, f)
+    await controller.scan('B001')
+    clock += 5000
+    await controller.scan('B002')
+    expect(state().scannedAt).toEqual({
+      B001: Date.UTC(2026, 0, 1, 10, 0, 0),
+      B002: Date.UTC(2026, 0, 1, 10, 0, 5),
+    })
+  })
+  it('forgets the time of a batch that is removed', async () => {
+    const { controller, state } = await ready()
+    await controller.scan('B001')
+    controller.removeBatch('B001')
+    expect(state().scannedAt).toEqual({})
+  })
+  it('starts with no time at all', () => {
+    expect(setup().state().scannedAt).toEqual({})
+  })
+})
+
 describe('createLoadingController: the start', () => {
   it('starts with the values of the user, the default of the screen, and nothing else', () => {
     const { state } = setup()

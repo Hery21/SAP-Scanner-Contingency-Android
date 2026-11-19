@@ -14,6 +14,7 @@ function renderScan(props: Partial<ScanFieldProps> = {}) {
           label="Batch"
           ready={false}
           lockedText="Complete the form before scanning."
+          readyText="Ready"
           onScan={jest.fn()}
           inputRef={createRef<TextInput>()}
           testID="scan"
@@ -23,6 +24,18 @@ function renderScan(props: Partial<ScanFieldProps> = {}) {
     </Themed>,
   )
 }
+
+describe('ScanField: when it is ready', () => {
+  it('is a card with the scan symbol and the instruction for the device button, above the field', () => {
+    renderScan({ ready: true, readyText: 'Ready to scan, press the scan button on the device' })
+    expect(screen.getByTestId('icon-scan')).toBeTruthy()
+    expect(screen.getByText('Ready to scan, press the scan button on the device')).toBeTruthy()
+    expect(screen.getByTestId('scan-input')).toBeTruthy()
+    expect(styleOf(screen.getByTestId('scan-card')).backgroundColor).toBe(
+      lightPalette.primaryContainer,
+    )
+  })
+})
 
 describe('ScanField: before the form is complete', () => {
   it('says why a scan cannot be taken, instead of the field', () => {

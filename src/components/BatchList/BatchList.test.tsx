@@ -8,11 +8,9 @@ function renderList(props: Partial<BatchListProps> = {}) {
     <Themed>
       <BatchList
         batches={[]}
-        progress={null}
         title="Scanned barcode"
+        latestFirst="Latest first"
         emptyText="Nothing scanned yet."
-        numberHeader="No"
-        batchHeader="Batch"
         pressHint="Press to remove"
         testID="list"
         {...props}
@@ -29,45 +27,41 @@ describe('BatchList: with no batch', () => {
     expect(screen.getByTestId('list-title').props.accessibilityRole).toBe('header')
     expect(screen.getByTestId('list-empty').props.children).toBe('Nothing scanned yet.')
   })
-  it('has no header row of columns and no row', () => {
+  it('has no row, and does not say latest first', () => {
     renderList()
-    expect(screen.queryByText('No')).toBeNull()
     expect(screen.queryAllByTestId(/^list-row-/)).toHaveLength(0)
-  })
-  it('shows no count when there is none to show', () => {
-    renderList()
-    expect(screen.queryByTestId('list-progress')).toBeNull()
-  })
-  it('shows the count when it is given, and announces a change to it', () => {
-    renderList({ progress: '0 of 5' })
-    expect(screen.getByTestId('list-progress').props.children).toBe('0 of 5')
-    expect(screen.getByTestId('list-progress').props.accessibilityLiveRegion).toBe('polite')
+    expect(screen.queryByText('Latest first')).toBeNull()
   })
 })
 
 describe('BatchList: with batches', () => {
   const batches = ['B001', 'B002', 'B003']
-  it('has the two columns of the PRD in a header row', () => {
+  it('says that the newest is first, and has no empty text', () => {
     renderList({ batches })
-    expect(screen.getByText('No')).toBeTruthy()
-    expect(screen.getByText('Batch')).toBeTruthy()
+    expect(screen.getByText('Latest first')).toBeTruthy()
     expect(screen.queryByTestId('list-empty')).toBeNull()
   })
-  it('shows the newest batch first, and numbers the rows downwards, as the PRD asks', () => {
+  it('shows the newest batch first', () => {
     renderList({ batches })
     expect(rowIds()).toEqual(['list-row-B003', 'list-row-B002', 'list-row-B001'])
-    expect(String(screen.getByTestId('list-row-B003-number').props.children)).toBe('3')
-    expect(String(screen.getByTestId('list-row-B001-number').props.children)).toBe('1')
     expect(screen.getByTestId('list-row-B002-batch').props.children).toBe('B002')
+  })
+  it('shows the time of a batch at the right of its row, and nothing for a batch with no time', () => {
+    const at = new Date(2026, 0, 1, 10, 24, 17).getTime()
+    renderList({ batches, times: { B002: at } })
+    expect(screen.getByTestId('list-row-B002-time').props.children).toBe('10:24:17')
+    expect(screen.queryByTestId('list-row-B001-time')).toBeNull()
   })
   it('does not change the list that it is given', () => {
     const given = ['B001', 'B002']
     renderList({ batches: given })
     expect(given).toEqual(['B001', 'B002'])
   })
-  it('says the number and the batch together to a screen reader', () => {
-    renderList({ batches })
-    expect(screen.getByTestId('list-row-B002').props.accessibilityLabel).toBe('2, B002')
+  it('says the batch and its time together to a screen reader', () => {
+    const at = new Date(2026, 0, 1, 10, 24, 17).getTime()
+    renderList({ batches, times: { B002: at } })
+    expect(screen.getByTestId('list-row-B002').props.accessibilityLabel).toBe('B002, 10:24:17')
+    expect(screen.getByTestId('list-row-B001').props.accessibilityLabel).toBe('B001')
   })
   it('keeps a long batch number whole, and a batch with special characters as it is', () => {
     const long = '<b>' + 'X'.repeat(60) + '</b>'
@@ -95,10 +89,10 @@ describe('BatchList: pressing a row', () => {
 })
 
 describe('BatchList: the look comes from the theme', () => {
-  it('is a card like the others: surface, border, large corner', () => {
+  it('is a card like the others: raised surface, border, large corner', () => {
     renderList()
     const card = styleOf(screen.getByTestId('list'))
-    expect(card.backgroundColor).toBe(lightPalette.surface)
+    expect(card.backgroundColor).toBe(lightPalette.surfaceRaised)
     expect(card.borderColor).toBe(lightPalette.border)
     expect(card.borderWidth).toBe(layout.borderWidth)
   })

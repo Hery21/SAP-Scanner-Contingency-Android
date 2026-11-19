@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
 import { Alert, BackHandler } from 'react-native'
 import type { PropsWithChildren } from 'react'
 import type { ApiResult } from '../../api/callApi'
@@ -190,11 +190,11 @@ describe('SpecScreen: scanning', () => {
     await fillIwi()
     await scan('B001')
     await waitFor(() =>
-      expect(screen.getByTestId('spec-batches-progress').props.children).toBe('1 dari 3'),
+      expect(screen.getByTestId('spec-progress-label').props.children).toBe('1 dari 3'),
     )
     await scan('B002')
     await waitFor(() =>
-      expect(screen.getByTestId('spec-batches-progress').props.children).toBe('2 dari 3'),
+      expect(screen.getByTestId('spec-progress-label').props.children).toBe('2 dari 3'),
     )
     expect(screen.getByTestId('spec-batches-row-B002')).toBeTruthy()
     expect(screen.queryByTestId('spec-batches-empty')).toBeNull()
@@ -248,6 +248,18 @@ describe('SpecScreen: the two steps', () => {
     expect(screen.getByTestId('spec-batches-title')).toBeTruthy()
     expect(screen.getByTestId('spec-save')).toBeTruthy()
     expect(screen.queryByTestId('field-plant', hidden)).toBeNull()
+  })
+  it('pins Back and Save in a bar at the bottom of the scan step, and shows the scan time of a batch', async () => {
+    await open()
+    await fillIwi()
+    await scan('B001')
+    await waitFor(() => screen.getByTestId('spec-batches-row-B001'))
+    const bar = within(screen.getByTestId('spec-actions'))
+    expect(bar.getByTestId('spec-back')).toBeTruthy()
+    expect(bar.getByTestId('spec-save')).toBeTruthy()
+    expect(screen.getByTestId('spec-batches-row-B001-time').props.children).toMatch(
+      /^\d\d:\d\d:\d\d$/,
+    )
   })
   it('goes back to the form with the Back button, with the values kept', async () => {
     await open()
