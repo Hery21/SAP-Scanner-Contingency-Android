@@ -67,6 +67,7 @@ export function FormField({
         }}
         onBlur={() => onBlur?.(field.id)}
         locked={isLocked(field)}
+        inline
         error={errorText}
         placeholder={messages.form.choose}
         title={format(messages.form.chooseTitle, { field: label })}
@@ -103,6 +104,7 @@ export function FormField({
       }
       onBlur={() => onBlur?.(field.id)}
       keyboardType={keyboardOf(field)}
+      inline
       error={errorText}
       disabled={disabled}
       autoCapitalize="none"

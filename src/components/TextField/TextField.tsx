@@ -11,6 +11,8 @@ export type TextFieldProps = {
   // The text under the field, announced to a screen reader. The border and the label turn to the error colour.
   error?: string
   disabled?: boolean
+  // The label at the left and a plain box at the right, in one row of the height of a touch target, as in the form of the mockup.
+  inline?: boolean
   secureTextEntry?: boolean
   autoCapitalize?: TextInputProps['autoCapitalize']
   autoComplete?: TextInputProps['autoComplete']
@@ -38,6 +40,7 @@ export function TextField({
   onChangeText,
   error,
   disabled = false,
+  inline = false,
   secureTextEntry,
   autoCapitalize,
   autoComplete,
@@ -71,98 +74,123 @@ export function TextField({
   const labelColor = accent ?? theme.colors.textSecondary
   const part = (suffix: string) => (testID === undefined ? undefined : testID + suffix)
   return (
-    <View style={{ gap: theme.spacing.xs }}>
-      <View
-        testID={part('-box')}
-        style={{
-          height: theme.layout.floatingFieldHeight,
-          minHeight: theme.layout.touchTargetMinimum,
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingLeft: theme.spacing.md,
-          paddingRight: hasAdornment ? 0 : theme.spacing.md,
-          borderRadius: theme.radius.medium,
-          borderWidth: theme.layout.borderWidth,
-          borderColor,
-          backgroundColor: theme.colors.fieldFill,
-          opacity: disabled ? theme.opacity.disabled : 1,
-        }}
-      >
-        <TextInput
-          ref={inputRef}
-          accessibilityLabel={label}
-          value={value}
-          onChangeText={onChangeText}
-          editable={!disabled}
-          secureTextEntry={secureTextEntry}
-          autoCapitalize={autoCapitalize}
-          autoComplete={autoComplete}
-          autoCorrect={autoCorrect}
-          textContentType={textContentType}
-          returnKeyType={returnKeyType}
-          keyboardType={keyboardType}
-          onSubmitEditing={onSubmitEditing}
-          onFocus={() => setFocused(true)}
-          onBlur={() => {
-            setFocused(false)
-            onBlur?.()
-          }}
-          testID={testID}
-          style={{
-            flex: 1,
-            alignSelf: 'stretch',
-            margin: 0,
-            paddingTop: theme.spacing.xl,
-            paddingBottom: theme.spacing.xs,
-            paddingHorizontal: 0,
-            color: theme.colors.text,
-            fontFamily: theme.typography.family.regular,
-            fontSize: theme.typography.size.bodyLarge,
-            ...browserFocusReset(Platform.OS),
-          }}
-        />
-        <Animated.View
-          pointerEvents="none"
-          testID={part('-label-box')}
-          style={{
-            position: 'absolute',
-            left: theme.spacing.md,
-            right: hasAdornment ? theme.layout.touchTargetMinimum : theme.spacing.md,
-            top: geometry.restingTop,
-            transformOrigin: 'left top',
-            transform: [{ translateY }, { scale }],
-          }}
-        >
-          <Text
-            testID={part('-label')}
-            numberOfLines={1}
-            style={{
-              color: labelColor,
-              fontFamily: theme.typography.family.regular,
-              fontSize: theme.typography.size.bodyLarge,
-              lineHeight: theme.typography.lineHeight.bodyLarge,
-            }}
-          >
-            {label}
-          </Text>
-        </Animated.View>
-        {endAdornment}
-      </View>
-      {hasError ? (
+    <View
+      style={
+        inline
+          ? { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }
+          : { gap: theme.spacing.xs }
+      }
+    >
+      {inline ? (
         <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          testID={part('-error')}
+          numberOfLines={2}
+          testID={part('-label')}
           style={{
-            color: theme.colors.error,
-            fontFamily: theme.typography.family.regular,
-            fontSize: theme.typography.size.bodySmall,
-            lineHeight: theme.typography.lineHeight.bodySmall,
+            flexBasis: '38%',
+            color: hasError ? theme.colors.error : theme.colors.text,
+            fontFamily: theme.typography.family.medium,
+            fontSize: theme.typography.size.body,
+            lineHeight: theme.typography.lineHeight.body,
           }}
         >
-          {error}
+          {label}
         </Text>
       ) : null}
+      <View style={inline ? { flex: 1, gap: theme.spacing.xs } : { gap: theme.spacing.xs }}>
+        <View
+          testID={part('-box')}
+          style={{
+            height: inline ? theme.layout.touchTargetMinimum : theme.layout.floatingFieldHeight,
+            minHeight: theme.layout.touchTargetMinimum,
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingLeft: theme.spacing.md,
+            paddingRight: hasAdornment ? 0 : theme.spacing.md,
+            borderRadius: theme.radius.medium,
+            borderWidth: theme.layout.borderWidth,
+            borderColor,
+            backgroundColor: theme.colors.fieldFill,
+            opacity: disabled ? theme.opacity.disabled : 1,
+          }}
+        >
+          <TextInput
+            ref={inputRef}
+            accessibilityLabel={label}
+            value={value}
+            onChangeText={onChangeText}
+            editable={!disabled}
+            secureTextEntry={secureTextEntry}
+            autoCapitalize={autoCapitalize}
+            autoComplete={autoComplete}
+            autoCorrect={autoCorrect}
+            textContentType={textContentType}
+            returnKeyType={returnKeyType}
+            keyboardType={keyboardType}
+            onSubmitEditing={onSubmitEditing}
+            onFocus={() => setFocused(true)}
+            onBlur={() => {
+              setFocused(false)
+              onBlur?.()
+            }}
+            testID={testID}
+            style={{
+              flex: 1,
+              alignSelf: 'stretch',
+              margin: 0,
+              paddingTop: inline ? 0 : theme.spacing.xl,
+              paddingBottom: inline ? 0 : theme.spacing.xs,
+              paddingHorizontal: 0,
+              color: theme.colors.text,
+              fontFamily: theme.typography.family.regular,
+              fontSize: theme.typography.size.bodyLarge,
+              ...browserFocusReset(Platform.OS),
+            }}
+          />
+          {inline ? null : (
+            <Animated.View
+              pointerEvents="none"
+              testID={part('-label-box')}
+              style={{
+                position: 'absolute',
+                left: theme.spacing.md,
+                right: hasAdornment ? theme.layout.touchTargetMinimum : theme.spacing.md,
+                top: geometry.restingTop,
+                transformOrigin: 'left top',
+                transform: [{ translateY }, { scale }],
+              }}
+            >
+              <Text
+                testID={part('-label')}
+                numberOfLines={1}
+                style={{
+                  color: labelColor,
+                  fontFamily: theme.typography.family.regular,
+                  fontSize: theme.typography.size.bodyLarge,
+                  lineHeight: theme.typography.lineHeight.bodyLarge,
+                }}
+              >
+                {label}
+              </Text>
+            </Animated.View>
+          )}
+          {endAdornment}
+        </View>
+        {hasError ? (
+          <Text
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            testID={part('-error')}
+            style={{
+              color: theme.colors.error,
+              fontFamily: theme.typography.family.regular,
+              fontSize: theme.typography.size.bodySmall,
+              lineHeight: theme.typography.lineHeight.bodySmall,
+            }}
+          >
+            {error}
+          </Text>
+        ) : null}
+      </View>
     </View>
   )
 }

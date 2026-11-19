@@ -19,6 +19,8 @@ export type SelectFieldProps = {
   onBlur?: () => void
   // The value comes from the account of the user and cannot be changed. It is shown, with a line that says so.
   locked?: boolean
+  // The label at the left and the box at the right, in one row of the height of a touch target, as in the form of the mockup.
+  inline?: boolean
   error?: string
   // The texts: the field holds none of its own.
   placeholder: string
@@ -42,6 +44,7 @@ export function SelectField({
   onChange,
   onBlur,
   locked = false,
+  inline = false,
   error,
   placeholder,
   title,
@@ -76,109 +79,134 @@ export function SelectField({
     label + ', ' + (empty ? placeholder : valueText) + (locked ? ', ' + lockedHint : '')
 
   return (
-    <View style={{ gap: theme.spacing.xs }}>
-      <Pressable
-        accessibilityRole={locked ? 'text' : 'button'}
-        accessibilityLabel={spoken}
-        accessibilityState={{ disabled: locked, expanded: open }}
-        disabled={locked}
-        onPress={() => setOpen(true)}
-        testID={testID}
-        style={{
-          height: theme.layout.floatingFieldHeight,
-          minHeight: theme.layout.touchTargetMinimum,
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingLeft: theme.spacing.md,
-          paddingRight: theme.spacing.sm,
-          borderRadius: theme.radius.medium,
-          borderWidth: theme.layout.borderWidth,
-          borderColor,
-          backgroundColor: theme.colors.fieldFill,
-        }}
-      >
-        <View style={{ flex: 1, justifyContent: 'center' }}>
-          <Text
-            numberOfLines={1}
-            testID={part('-label')}
-            style={{
-              color: hasError ? theme.colors.error : theme.colors.textSecondary,
-              fontFamily: theme.typography.family.regular,
-              fontSize: theme.typography.size.caption,
-              lineHeight: theme.typography.lineHeight.caption,
-            }}
-          >
-            {label}
-          </Text>
-          <Text
-            numberOfLines={1}
-            testID={part('-value')}
-            style={{
-              // A locked value is read, not chosen: the secondary colour, and still dark enough to read (4.5 to 1).
-              color: empty || locked ? theme.colors.textSecondary : theme.colors.text,
-              fontFamily: theme.typography.family.regular,
-              fontSize: theme.typography.size.bodyLarge,
-              lineHeight: theme.typography.lineHeight.bodyLarge,
-            }}
-          >
-            {empty ? placeholder : valueText}
-          </Text>
-        </View>
-        {locked ? null : (
-          <View
-            testID={part('-chevron')}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              width: theme.layout.touchTargetMinimum / 2,
-              height: theme.layout.touchTargetMinimum / 2,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <View
+    <View
+      style={
+        inline
+          ? { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }
+          : { gap: theme.spacing.xs }
+      }
+    >
+      {inline ? (
+        <Text
+          numberOfLines={2}
+          testID={part('-label')}
+          style={{
+            flexBasis: '38%',
+            color: hasError ? theme.colors.error : theme.colors.text,
+            fontFamily: theme.typography.family.medium,
+            fontSize: theme.typography.size.body,
+            lineHeight: theme.typography.lineHeight.body,
+          }}
+        >
+          {label}
+        </Text>
+      ) : null}
+      <View style={inline ? { flex: 1, gap: theme.spacing.xs } : { gap: theme.spacing.xs }}>
+        <Pressable
+          accessibilityRole={locked ? 'text' : 'button'}
+          accessibilityLabel={spoken}
+          accessibilityState={{ disabled: locked, expanded: open }}
+          disabled={locked}
+          onPress={() => setOpen(true)}
+          testID={testID}
+          style={{
+            height: inline ? theme.layout.touchTargetMinimum : theme.layout.floatingFieldHeight,
+            minHeight: theme.layout.touchTargetMinimum,
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingLeft: theme.spacing.md,
+            paddingRight: theme.spacing.sm,
+            borderRadius: theme.radius.medium,
+            borderWidth: theme.layout.borderWidth,
+            borderColor,
+            backgroundColor: theme.colors.fieldFill,
+          }}
+        >
+          <View style={{ flex: 1, justifyContent: 'center' }}>
+            {inline ? null : (
+              <Text
+                numberOfLines={1}
+                testID={part('-label')}
+                style={{
+                  color: hasError ? theme.colors.error : theme.colors.textSecondary,
+                  fontFamily: theme.typography.family.regular,
+                  fontSize: theme.typography.size.caption,
+                  lineHeight: theme.typography.lineHeight.caption,
+                }}
+              >
+                {label}
+              </Text>
+            )}
+            <Text
+              numberOfLines={1}
+              testID={part('-value')}
               style={{
-                width: theme.layout.iconSmall / 2,
-                height: theme.layout.iconSmall / 2,
-                borderRightWidth: theme.layout.iconStroke,
-                borderBottomWidth: theme.layout.iconStroke,
-                borderColor: theme.colors.textSecondary,
-                // A turned square: the corner points down.
-                marginTop: -theme.spacing.xs,
-                transform: [{ rotate: '45deg' }],
+                // A locked value is read, not chosen: the secondary colour, and still dark enough to read (4.5 to 1).
+                color: empty || locked ? theme.colors.textSecondary : theme.colors.text,
+                fontFamily: theme.typography.family.regular,
+                fontSize: theme.typography.size.bodyLarge,
+                lineHeight: theme.typography.lineHeight.bodyLarge,
               }}
-            />
+            >
+              {empty ? placeholder : valueText}
+            </Text>
           </View>
-        )}
-      </Pressable>
-      {locked ? (
-        <Text
-          testID={part('-hint')}
-          style={{
-            color: theme.colors.textSecondary,
-            fontFamily: theme.typography.family.regular,
-            fontSize: theme.typography.size.bodySmall,
-            lineHeight: theme.typography.lineHeight.bodySmall,
-          }}
-        >
-          {lockedHint}
-        </Text>
-      ) : null}
-      {hasError ? (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          testID={part('-error')}
-          style={{
-            color: theme.colors.error,
-            fontFamily: theme.typography.family.regular,
-            fontSize: theme.typography.size.bodySmall,
-            lineHeight: theme.typography.lineHeight.bodySmall,
-          }}
-        >
-          {error}
-        </Text>
-      ) : null}
+          {locked ? null : (
+            <View
+              testID={part('-chevron')}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                width: theme.layout.touchTargetMinimum / 2,
+                height: theme.layout.touchTargetMinimum / 2,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <View
+                style={{
+                  width: theme.layout.iconSmall / 2,
+                  height: theme.layout.iconSmall / 2,
+                  borderRightWidth: theme.layout.iconStroke,
+                  borderBottomWidth: theme.layout.iconStroke,
+                  borderColor: theme.colors.textSecondary,
+                  // A turned square: the corner points down.
+                  marginTop: -theme.spacing.xs,
+                  transform: [{ rotate: '45deg' }],
+                }}
+              />
+            </View>
+          )}
+        </Pressable>
+        {locked ? (
+          <Text
+            testID={part('-hint')}
+            style={{
+              color: theme.colors.textSecondary,
+              fontFamily: theme.typography.family.regular,
+              fontSize: theme.typography.size.bodySmall,
+              lineHeight: theme.typography.lineHeight.bodySmall,
+            }}
+          >
+            {lockedHint}
+          </Text>
+        ) : null}
+        {hasError ? (
+          <Text
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            testID={part('-error')}
+            style={{
+              color: theme.colors.error,
+              fontFamily: theme.typography.family.regular,
+              fontSize: theme.typography.size.bodySmall,
+              lineHeight: theme.typography.lineHeight.bodySmall,
+            }}
+          >
+            {error}
+          </Text>
+        ) : null}
+      </View>
       {open ? (
         <Modal visible transparent animationType="none" onRequestClose={close}>
           <View
