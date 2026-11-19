@@ -125,6 +125,8 @@ describe('SpecScreen: a screen that scans', () => {
     renderScreen(1)
     expect(styleOf(screen.getByTestId('spec-next-locked')).color).toBe(lightPalette.error)
     expect(within(screen.getByTestId('spec-actions')).getByTestId('icon-warning')).toBeTruthy()
+    const tree = JSON.stringify(screen.toJSON())
+    expect(tree.indexOf('spec-next-locked')).toBeGreaterThan(tree.indexOf('"spec-next"'))
   })
   it('shows neither the scan field, the table nor Save on the form step', () => {
     renderScreen(1)

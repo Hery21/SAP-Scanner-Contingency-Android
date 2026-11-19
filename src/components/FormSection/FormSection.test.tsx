@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { Text } from 'react-native'
-import { darkPalette, lightPalette, radius, shadow } from '../../theme/tokens'
+import { darkPalette, lightPalette, radius } from '../../theme/tokens'
 import { TOGGLE_THEME, ThemeToggle, Themed, styleOf } from '../componentTestSupport'
 import { FormSection } from './FormSection'
 
@@ -22,13 +22,13 @@ describe('FormSection', () => {
     expect(screen.getByText('a field')).toBeTruthy()
   })
 
-  it('is a raised card with the tile radius', () => {
+  it('is a flat card with the tile radius, with no shadow', () => {
     renderSection()
     const style = styleOf(screen.getByTestId('section'))
     expect(style.borderRadius).toBe(radius.tile)
     expect(style.backgroundColor).toBe(lightPalette.surfaceRaised)
     expect(style.borderColor).toBe(lightPalette.border)
-    expect(style.shadowColor).toBe(shadow.card.shadowColor)
+    expect(style.shadowColor).toBeUndefined()
   })
 
   it('follows the dark theme', () => {
