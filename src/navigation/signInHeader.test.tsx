@@ -23,19 +23,14 @@ describe('createSignInScreenOptions', () => {
     ['light', lightTheme],
     ['dark', darkTheme],
   ])(
-    'has a navy header with white controls and no line under it, in the %s theme',
+    'has a header in the colour of the screen and no line under it, in the %s theme',
     (_name, theme) => {
       const options = createSignInScreenOptions(theme)
-      expect(options.headerStyle.backgroundColor).toBe(theme.colors.brand)
-      expect(options.headerTintColor).toBe(theme.colors.onBrand)
+      expect(options.headerStyle.backgroundColor).toBe(theme.colors.background)
+      expect(options.headerTintColor).toBe(theme.colors.text)
       expect(options.headerShadowVisible).toBe(false)
     },
   )
-  it('has the same header in the light and in the dark theme, because the picture under it is navy in both', () => {
-    expect(createSignInScreenOptions(lightTheme).headerStyle).toEqual(
-      createSignInScreenOptions(darkTheme).headerStyle,
-    )
-  })
   it('has no back button: the sign-in is the only screen of a user who is signed out', () => {
     const options = createSignInScreenOptions(lightTheme)
     expect(options.headerBackVisible).toBe(false)

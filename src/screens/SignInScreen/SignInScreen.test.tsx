@@ -28,7 +28,6 @@ import { ThemeProvider } from '../../theme/ThemeProvider'
 import { darkPalette, lightPalette } from '../../theme/tokens'
 import { SignInScreen, SIGN_IN_CARD_MAX_WIDTH } from './SignInScreen'
 import { StatusBar } from 'expo-status-bar'
-import { SvgXml } from 'react-native-svg'
 import { keyboardEvents } from '../../components/useKeyboardVisible/useKeyboardVisible'
 import { APP_TITLE } from '../../navigation/stackOptions'
 
@@ -493,19 +492,20 @@ describe('SignInScreen: the look', () => {
   afterEach(() => keyboardSpy.mockRestore())
 
   const events = () => keyboardEvents(Platform.OS)
-  // The picture is hidden from a screen reader on purpose, so the lookup must ask for hidden elements.
-  const illustration = () =>
-    screen.queryByTestId('login-illustration', { includeHiddenElements: true })
+  const photo = () => screen.queryByTestId('sign-in-photo')
 
-  it('is drawn over the brand navy, with the picture behind the card', () => {
+  it('is drawn on the background colour of the theme', () => {
     renderScreen()
-    expect(styleOf(screen.getByTestId('sign-in-screen')).backgroundColor).toBe(lightPalette.brand)
-    expect(screen.getByTestId('login-background', { includeHiddenElements: true })).toBeTruthy()
+    expect(styleOf(screen.getByTestId('sign-in-screen')).backgroundColor).toBe(
+      lightPalette.background,
+    )
   })
-  it('has the same navy in the dark theme', () => {
+  it('is drawn on the dark background in the dark theme', () => {
     renderScreen({ children: <ThemeToggle /> })
     fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(styleOf(screen.getByTestId('sign-in-screen')).backgroundColor).toBe(darkPalette.brand)
+    expect(styleOf(screen.getByTestId('sign-in-screen')).backgroundColor).toBe(
+      darkPalette.background,
+    )
   })
   it('keeps the whole form in a card, as wide as the screen up to a limit and in the middle', () => {
     renderScreen()
@@ -528,7 +528,7 @@ describe('SignInScreen: the look', () => {
     expect(styleOf(screen.getByTestId('sign-in-card')).backgroundColor).toBe(darkPalette.surface)
     expect(styleOf(screen.getByTestId('sign-in-card')).borderColor).toBe(darkPalette.border)
   })
-  it('shows the name of the app in the card, in the primary colour, in light and in dark', () => {
+  it('shows the name of the app, in the primary colour, in light and in dark', () => {
     renderScreen({ children: <ThemeToggle /> })
     expect(screen.getByTestId('sign-in-brand').props.children).toBe(APP_TITLE)
     expect(styleOf(screen.getByTestId('sign-in-brand')).color).toBe(lightPalette.primary)
@@ -540,26 +540,22 @@ describe('SignInScreen: the look', () => {
     fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
     expect(screen.getByTestId('sign-in-brand').props.children).toBe(APP_TITLE)
   })
-  it('shows the illustration in the card, and a light status bar for the navy header', () => {
+  it('shows the photo above the card, and a status bar that follows the theme', () => {
     renderScreen()
-    expect(screen.getByTestId('sign-in-card')).toContainElement(
-      screen.getByTestId('login-illustration', { includeHiddenElements: true }),
-    )
-    expect(screen.UNSAFE_getAllByType(SvgXml)).toHaveLength(2)
-    expect(screen.UNSAFE_getByType(StatusBar).props.style).toBe('light')
+    expect(photo()).not.toBeNull()
+    expect(screen.UNSAFE_getByType(StatusBar).props.style).toBe('auto')
   })
-  it('hides the illustration while the keyboard is open, and shows it again when it closes', () => {
+  it('hides the photo while the keyboard is open, and shows it again when it closes', () => {
     renderScreen()
-    expect(illustration()).not.toBeNull()
+    expect(photo()).not.toBeNull()
     act(() => {
       handlers.get(events().show)?.()
     })
-    expect(illustration()).toBeNull()
-    expect(screen.UNSAFE_getAllByType(SvgXml)).toHaveLength(1)
+    expect(photo()).toBeNull()
     act(() => {
       handlers.get(events().hide)?.()
     })
-    expect(illustration()).not.toBeNull()
+    expect(photo()).not.toBeNull()
   })
   it('keeps the form and what was typed while the keyboard is open', () => {
     renderScreen()
