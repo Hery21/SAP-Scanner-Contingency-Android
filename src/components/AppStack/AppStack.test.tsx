@@ -72,16 +72,14 @@ describe('AppStack', () => {
     const home = mockStack.screens.find((screen) => screen.name === 'index')
     expect(home?.options.title).toBe(APP_TITLE)
   })
-  it('presents the sign-in as a modal, with a header in the colour of the screen and the language toggle, and no back button', () => {
+  it('presents the sign-in as a modal, with a transparent header and the language toggle, and no back button', () => {
     mockStatus = 'signedOut'
     renderStack()
     const signIn = mockStack.screens.find((screen) => screen.name === 'sign-in')
     expect(signIn?.options.presentation).toBe('modal')
     expect(signIn?.options.headerBackVisible).toBe(false)
     expect(typeof signIn?.options.headerRight).toBe('function')
-    expect((signIn?.options.headerStyle as { backgroundColor: string }).backgroundColor).toBe(
-      lightTheme.colors.background,
-    )
+    expect(signIn?.options.headerTransparent).toBe(true)
   })
   it('gives every screen the colours of the theme, in light and in dark', () => {
     renderStack()

@@ -5,6 +5,7 @@ import {
   Platform,
   Image,
   ScrollView,
+  StyleSheet,
   Text,
   View,
   type TextInput,
@@ -75,48 +76,65 @@ export function SignInScreen() {
       >
         <View
           style={{
-            alignItems: 'center',
-            gap: theme.spacing.md,
-            padding: theme.layout.screenPadding,
+            height: keyboardVisible ? undefined : theme.layout.signInPhotoHeight,
+            overflow: 'hidden',
           }}
         >
-          <Text
-            testID="sign-in-brand"
+          {keyboardVisible ? null : (
+            <Image
+              testID="sign-in-photo"
+              source={signInPhoto}
+              accessibilityIgnoresInvertColors
+              resizeMode="cover"
+              style={{
+                position: 'absolute',
+                top: 0,
+                width: '100%',
+                aspectRatio: theme.layout.signInPhotoAspect,
+              }}
+            />
+          )}
+          <View
             style={{
-              color: theme.colors.primary,
-              fontFamily: theme.typography.family.bold,
-              fontSize: theme.typography.size.display,
-              lineHeight: theme.typography.lineHeight.display,
-              textAlign: 'center',
+              alignItems: 'center',
+              gap: theme.spacing.md,
+              padding: theme.layout.screenPadding,
+              paddingTop: theme.layout.touchTargetMinimum + theme.spacing.lg,
             }}
           >
-            {APP_TITLE}
-          </Text>
-          <Text
-            testID="sign-in-tagline"
-            style={{
-              color: theme.colors.textSecondary,
-              fontFamily: theme.typography.family.regular,
-              fontSize: theme.typography.size.body,
-              lineHeight: theme.typography.lineHeight.body,
-              textAlign: 'center',
-            }}
-          >
-            {messages.signIn.tagline}
-          </Text>
+            <View
+              pointerEvents="none"
+              style={[
+                StyleSheet.absoluteFill,
+                { backgroundColor: theme.colors.background, opacity: 0.85 },
+              ]}
+            />
+            <Text
+              testID="sign-in-brand"
+              style={{
+                color: theme.colors.primary,
+                fontFamily: theme.typography.family.bold,
+                fontSize: theme.typography.size.display,
+                lineHeight: theme.typography.lineHeight.display,
+                textAlign: 'center',
+              }}
+            >
+              {APP_TITLE}
+            </Text>
+            <Text
+              testID="sign-in-tagline"
+              style={{
+                color: theme.colors.textSecondary,
+                fontFamily: theme.typography.family.regular,
+                fontSize: theme.typography.size.body,
+                lineHeight: theme.typography.lineHeight.body,
+                textAlign: 'center',
+              }}
+            >
+              {messages.signIn.tagline}
+            </Text>
+          </View>
         </View>
-        {keyboardVisible ? null : (
-          <Image
-            testID="sign-in-photo"
-            source={signInPhoto}
-            accessibilityIgnoresInvertColors
-            resizeMode="cover"
-            style={{
-              width: '100%',
-              height: theme.layout.signInPhotoHeight,
-            }}
-          />
-        )}
         <View
           testID="sign-in-card"
           style={{

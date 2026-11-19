@@ -23,10 +23,10 @@ describe('createSignInScreenOptions', () => {
     ['light', lightTheme],
     ['dark', darkTheme],
   ])(
-    'has a header in the colour of the screen and no line under it, in the %s theme',
+    'has a transparent header over the photo and no line under it, in the %s theme',
     (_name, theme) => {
       const options = createSignInScreenOptions(theme)
-      expect(options.headerStyle.backgroundColor).toBe(theme.colors.background)
+      expect(options.headerTransparent).toBe(true)
       expect(options.headerTintColor).toBe(theme.colors.text)
       expect(options.headerShadowVisible).toBe(false)
     },
