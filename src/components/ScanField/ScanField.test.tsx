@@ -35,6 +35,14 @@ describe('ScanField: when it is ready', () => {
       lightPalette.primaryContainer,
     )
   })
+
+  it('is at least 190 high and keeps its content in the middle, as the spec asks (180 to 210)', () => {
+    renderScan({ ready: true, readyText: 'Ready' })
+    const style = styleOf(screen.getByTestId('scan-card'))
+    expect(style.minHeight).toBe(layout.scanCardMinHeight)
+    expect(layout.scanCardMinHeight).toBe(190)
+    expect(style.justifyContent).toBe('center')
+  })
 })
 
 describe('ScanField: before the form is complete', () => {
