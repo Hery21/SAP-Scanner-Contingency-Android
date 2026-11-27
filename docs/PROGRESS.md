@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2278
-- Test files: 96
+- Total tests passing: 2297
+- Test files: 98
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -830,3 +830,18 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - Not verified: the backend does not implement the call yet; no client calls it yet (10.1); the mock does not answer it yet (10.1). There is no jest test in this unit because no code changed: the guard is `npm run api:lint`, which checks the new example against its schema. The test that the client path is in the contract comes with 10.1.
 - After this plan: tag the commit of the contract, once, as api/README.md asks: `git tag -a api-v0.3.0 -m "API contract 0.3.0" 4f7b0b5`.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass, and `npm run api:lint` passes.
+
+#### 10.1 — The client for forgot password, and the mock in the app — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| `forgotPassword(deps, userName, hooks)` and `FORGOT_PASSWORD_PATH`: posts the user name, takes only a 202, and returns `{ ok: true }` or the failure | src/auth/authClient.ts | 39e0582 (feat) |
+| The mock inside the app answers 202 with no body for every user name of 1 to 100 characters, and the validation error of the contract for any other body | src/api/mock/mockFetch.ts, src/api/README.md | 39e0582 (feat) |
+| Tests: the client (path in the contract, the example body, 202 only, 400, a retried 500, no connection, no address, onRetry) and the mock through the real client (the same answer for every scenario user name and for an unknown one) | src/auth/forgotPassword.test.ts, src/api/mock/forgotPasswordMock.test.ts | 063d4be (test) |
+- Seen failing first: the two test files were run before any code and failed, because `forgotPassword` and `FORGOT_PASSWORD_PATH` did not exist (the plan stops if they pass).
+- A 200 or a 204 is refused as `UNEXPECTED_RESPONSE`: the contract says 202, and a page of a proxy that answers 200 must not look like "the e-mail is on its way".
+- The call is retried on a server error or a lost connection, like a sign-in (two more times). The server is to limit the e-mails for one user name (api/README.md, forgot password), so a retry does not flood a mailbox.
+- The mock answers the same for every scenario user name on purpose (`locked`, `directory`, `newuser`, `broken` and the others too): the contract says that the call must not tell which accounts exist.
+- What you see on a screen: nothing. No screen calls it yet (10.2).
+- Not done: the mock server of tools/mock-api does not answer the path yet (10.1b); the "Forgot password?" link and its texts (10.2); the backend.
+- Not verified: no device, no emulator.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
