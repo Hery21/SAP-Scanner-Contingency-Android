@@ -3,7 +3,7 @@
 This folder is the contract between the mobile app and the backend. It is written first: the backend and the app are
 built to match it, and every change to the API starts here.
 
-Status: draft 0.2.0. It covers sign-in and sign-out, and the Pulp loading screens: the checks, the lists and the posting (Phase 7). Scan records and
+Status: draft 0.3.0. It covers sign-in, sign-out and forgot password, and the Pulp loading screens: the checks, the lists and the posting (Phase 7). Scan records and
 sync are added when question Q4 in docs/PLAN.md is answered.
 
 ## Layout
@@ -136,12 +136,22 @@ The details are in the path files under `paths/pulp.*.yaml`. The rules that matt
   says the number is a prefix and the plant (`IWI5100`), which would be the same for every loading of a plant, so the backend adds a running number, and the
   app shows what it gets.
 
+## Notes for the backend: forgot password
+
+- `POST /api/v1/auth/forgot-password` needs no token. It answers `202` with no body for every request that is well formed, and `400 VALIDATION_ERROR` for a missing user name. It says nothing
+  else about the account.
+- There are two kinds of account. A **Keycloak** account has its password in Keycloak: send the e-mail that lets the user set a new password. A **directory (LDAP)** account, or a user name that does
+  not exist: send nothing. The answer is the same for all three, so the call cannot be used to find out which user names exist or which kind of account they are.
+- Limit how often an e-mail is sent for one user name and for one address, and still answer `202`.
+- The e-mail, and the page that its link opens, belong to the identity service. The app does not draw a page of its own for this.
+- An account that is locked is unlocked by an administrator in the web app. The app has no call for that.
+
 ## Open items
 
 1. `operatorGroup`: the old mobile sign-in returned it for operators and its shape is not known here. It is left out of
    0.1.0 and is added as an optional field when the scanner phases need it.
-2. Local (non-LDAP) accounts: if mobile accounts are always LDAP, remove `PASSWORD_SETUP_REQUIRED`.
-3. Token refresh: not in the contract. An expired token means signing in again. Revisit in Phase 5 (offline sync).
+2. Decided in 10.0: there are two kinds of account. A directory (LDAP) account has its password in the company directory and cannot be reset through the app or the API. A Keycloak account can (`POST /api/v1/auth/forgot-password`). `PASSWORD_SETUP_REQUIRED` stays, for a Keycloak account that has no password yet.
+3. Decided in 10.0: no token refresh. A session is the one access token of 24 hours, and an expired token means signing in again; a write that was waiting is replayed after the sign-in (Sessions, above). Revisit only if Phase 5 (offline sync) needs a longer session.
 4. Lockout: the contract says "the same rule as the web sign-in". Write the numbers here when they are confirmed.
 5. Cross-origin calls from the web development origin must be allowed by the backend (development only).
 6. Decided in 1.1: the contract lives in the mobile repository and the backend copies it from a tag (see Using the contract from the backend repository).
