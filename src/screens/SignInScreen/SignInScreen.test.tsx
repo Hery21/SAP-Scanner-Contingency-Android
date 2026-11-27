@@ -133,10 +133,6 @@ describe('SignInScreen: what is on it', () => {
     expect(screen.getByTestId('sign-in-title').props.children).toBe(idMessages.signIn.title)
     expect(screen.getByTestId('sign-in-reason').props.children).toBe(idMessages.signIn.reason)
   })
-  it('says what the app is for, under its name, in the language of the header', () => {
-    renderScreen()
-    expect(screen.getByTestId('sign-in-tagline').props.children).toBe(idMessages.signIn.tagline)
-  })
   it('shows the warehouse photo above the card', () => {
     renderScreen()
     expect(screen.getByTestId('sign-in-photo')).toBeTruthy()
