@@ -7,7 +7,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
   type TextInput,
 } from 'react-native'
@@ -24,6 +23,7 @@ import { APP_TITLE } from '../../navigation/stackOptions'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { ForgotPasswordPanel } from './ForgotPasswordPanel'
 import { LinkButton } from './LinkButton'
+import { SignInPhotoOverlay } from './SignInPhotoOverlay'
 
 const signInPhoto = require('../../../assets/images/IMG_1477.jpeg') as number
 
@@ -33,12 +33,14 @@ const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
 // The card is as wide as the screen, up to this, so that it does not stretch over a tablet.
 export const SIGN_IN_CARD_MAX_WIDTH = 420
 
+// The name of the app on two lines, as in the mockup. The text is the name of the app; only the break is new.
+const BRAND = APP_TITLE.replace(' ', '\n')
+
 // The form of the sign-in modal, in a card over the navy background: the name of the app, the illustration, the title, the reason,
 // the two fields and the button. The choice of the language is in the header of its route, which
 // the stack sets: see navigation/signInHeader.tsx. The illustration is hidden while the keyboard is open, so that the fields stay in
 // view. The status bar is light, because the header above is navy in both colour schemes.
 export function SignInScreen() {
-  const { height: windowHeight } = useWindowDimensions()
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const { signIn } = useAuth()
@@ -95,53 +97,47 @@ export function SignInScreen() {
         <View
           style={{
             flexGrow: 1,
-            minHeight: theme.layout.signInPhotoHeight,
+
             overflow: 'hidden',
           }}
         >
-          {keyboardVisible ? null : (
-            <Image
-              testID="sign-in-photo"
-              source={signInPhoto}
-              accessibilityIgnoresInvertColors
-              resizeMode="cover"
-              style={{
-                position: 'absolute',
-                top: 0,
-                width: '100%',
-                maxHeight: windowHeight * 0.5,
-                // aspectRatio: theme.layout.signInPhotoAspect,
-              }}
-            />
-          )}
           <View
             style={{
               alignItems: 'center',
-              gap: theme.spacing.md,
               padding: theme.layout.screenPadding,
               paddingTop: theme.layout.touchTargetMinimum + theme.spacing.lg,
+              paddingBottom: theme.spacing.lg,
             }}
           >
-            <View
-              pointerEvents="none"
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: theme.colors.background, opacity: 0.67 },
-              ]}
-            />
             <Text
               testID="sign-in-brand"
+              accessibilityRole="header"
               style={{
-                color: theme.colors.primary,
+                color: theme.colors.onPrimaryContainer,
                 fontFamily: theme.typography.family.bold,
                 fontSize: theme.typography.size.display,
                 lineHeight: theme.typography.lineHeight.display,
                 textAlign: 'center',
               }}
             >
-              {APP_TITLE}
+              {BRAND}
             </Text>
           </View>
+          {keyboardVisible ? null : (
+            <View
+              testID="sign-in-photo-box"
+              style={{ flex: 1, minHeight: theme.layout.photoHeight, overflow: 'hidden' }}
+            >
+              <Image
+                testID="sign-in-photo"
+                source={signInPhoto}
+                accessibilityIgnoresInvertColors
+                resizeMode="cover"
+                style={StyleSheet.absoluteFill}
+              />
+              <SignInPhotoOverlay />
+            </View>
+          )}
         </View>
         <View
           testID="sign-in-card"
@@ -149,11 +145,12 @@ export function SignInScreen() {
             width: '100%',
             maxWidth: SIGN_IN_CARD_MAX_WIDTH,
             alignSelf: 'center',
+            // The card rises over the bottom of the photo and has no border: its top corners are round, as in the mockup.
+            marginTop: -theme.spacing.xl,
             padding: theme.spacing.xl,
             gap: theme.layout.sectionGap,
-            borderRadius: theme.radius.large,
-            borderWidth: theme.layout.borderWidth,
-            borderColor: theme.colors.border,
+            borderTopLeftRadius: theme.radius.panel,
+            borderTopRightRadius: theme.radius.panel,
             backgroundColor: theme.colors.surface,
             ...theme.shadow.card,
           }}
@@ -162,33 +159,19 @@ export function SignInScreen() {
             <ForgotPasswordPanel onBack={() => setForgot(false)} />
           ) : (
             <>
-              <View style={{ gap: theme.spacing.sm }}>
-                <Text
-                  accessibilityRole="header"
-                  testID="sign-in-title"
-                  style={{
-                    color: theme.colors.text,
-                    fontFamily: theme.typography.family.bold,
-                    fontSize: theme.typography.size.title,
-                    lineHeight: theme.typography.lineHeight.title,
-                    textAlign: 'center',
-                  }}
-                >
-                  {messages.signIn.title}
-                </Text>
-                {/* <Text
-                  testID="sign-in-reason"
-                  style={{
-                    color: theme.colors.textSecondary,
-                    fontFamily: theme.typography.family.regular,
-                    fontSize: theme.typography.size.body,
-                    lineHeight: theme.typography.lineHeight.body,
-                    textAlign: 'center',
-                  }}
-                >
-                  {messages.signIn.reason}
-                </Text> */}
-              </View>
+              {/* The title "Masuk" is gone (unit 9.22): the name of the app above the photo is the heading. The reason under it stays switched off (unit 7.5). */}
+              {/* <Text
+                testID="sign-in-reason"
+                style={{
+                  color: theme.colors.textSecondary,
+                  fontFamily: theme.typography.family.regular,
+                  fontSize: theme.typography.size.body,
+                  lineHeight: theme.typography.lineHeight.body,
+                  textAlign: 'center',
+                }}
+              >
+                {messages.signIn.reason}
+              </Text> */}
               <View style={{ gap: theme.spacing.lg }}>
                 <TextField
                   label={messages.signIn.userName}
