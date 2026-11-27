@@ -937,3 +937,14 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - The size of the name is the `display` size of the theme (32), smaller than in the mockup; the radius is `radius.panel` (18), smaller than the mockup. Both are one number in the theme if you want them bigger. The band, the tint and the fade are numbers at the top of SignInPhotoOverlay.tsx.
 - Not verified: no device, no emulator, and nobody looked at it on a screen, in either theme. How the photo is cropped (it is a 1080 x 1920 portrait photo in a wide box, so `cover` shows its middle), the height of the photo box on a small scanner screen, and whether the band looks like the mockup are for the eye. react-native-svg draws the overlay; the tests check its props, not its pixels.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 7.6a — A guide for adding a menu — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| A guide: how a menu works, the three files of a normal case, step by step with a template of the screen file and of the registry edit, what needs more than the library (and in which order), the rules, and what Phase 9 may have added | docs/ADDING-A-MENU.md | 794ce5e (fix) |
+- Why: the five other categories (APR, APR SMG, APY, BIN TO BIN, IHP) are one spec file for each screen (unit 7.6). The owner builds them from the PRD tables; this is the checklist.
+- Written from the files of main at unit 7.4 (src/spec, src/modules, MenuScreen, the two dynamic routes) and from this file. It was NOT checked against the trial branch: Phase 9 added icons on the Home tiles, a hero card on a submenu, rows with an icon, a form in three cards and in two steps. Section 6 of the guide gives the git grep commands that find the places that may need an entry for a new category.
+- Not read when it was written: pulpScreens.test.ts, registry.test.ts, specIntegrity.test.ts, pulpMock.ts, and the files of Phase 9. The guide says so where it matters.
+- What you see on a screen: nothing. This unit adds a document.
+- Not verified: that a category added by the guide works on the trial branch, on a device or on an emulator. Nobody has added a category with it yet.
+- Automated checks: format check passes on the two docs. No code changed.
