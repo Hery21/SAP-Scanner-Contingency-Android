@@ -123,3 +123,21 @@ export function replyForSignIn(
 export function validationReply(): MockReply {
   return problemReply('errors', 'validationError')
 }
+// The body of the 409 that a directory account gets. It is the same as the example in api/paths/auth.forgot-password.yaml.
+const PASSWORD_NOT_RESETTABLE_BODY = {
+  title: 'Password not resettable',
+  status: 409,
+  detail: 'The password of this account is kept in the company directory and cannot be reset here.',
+  code: 'PASSWORD_NOT_RESETTABLE',
+}
+
+// The answer to forgot password. A Keycloak account and a user name that is not known get the same 202 with no body, so that an unknown user name cannot be told
+// from a known one. A locked account and a directory account are told so, as the contract says: the user names locked and ldap.
+export function replyForForgotPassword(userName: string): MockReply {
+  const name = userName.toLowerCase()
+  if (name === 'locked') return problemReply('sign-in', 'accountLocked')
+  if (name === 'ldap') {
+    return { status: 409, body: JSON.stringify(PASSWORD_NOT_RESETTABLE_BODY), delayMs: 0 }
+  }
+  return { status: 202, body: '', delayMs: 0 }
+}

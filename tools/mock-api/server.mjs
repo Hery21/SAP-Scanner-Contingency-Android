@@ -10,6 +10,7 @@ import {
   buildSignInReply,
   describeScenario,
   findScenario,
+  forgotPasswordReply,
   unknownUserReply,
   validationReply,
 } from './scenarios.mjs'
@@ -144,7 +145,7 @@ async function handleForgotPassword(request, response) {
   const { text, tooLarge } = await readBody(request)
   const user = readUserName(text, tooLarge)
   if (user.detail) return sendReply(response, validationReply(user.detail))
-  return send(response, 202)
+  return sendReply(response, forgotPasswordReply(user.userName))
 }
 
 function handleScenarios(request, response, options) {

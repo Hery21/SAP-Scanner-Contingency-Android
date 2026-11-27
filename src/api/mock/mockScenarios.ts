@@ -33,6 +33,7 @@ export const MOCK_SCENARIOS: readonly MockScenario[] = [
     roles: ['Administrator', 'Operator'],
   },
   { userName: 'noroles', outcome: 'success', roles: [] },
+  { userName: 'ldap', outcome: 'success', roles: ['Operator'] },
   { userName: 'otherwh', outcome: 'success', roles: ['Operator'], whCode: 'B02', whLoc: 'L09' },
   { userName: 'noloading', outcome: 'success', roles: ['Operator'], loading: false },
   { userName: 'slow', outcome: 'success', roles: ['Operator'], slow: true },

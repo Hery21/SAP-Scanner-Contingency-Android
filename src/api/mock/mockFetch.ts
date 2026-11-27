@@ -1,6 +1,11 @@
 import { FORGOT_PASSWORD_PATH, SIGN_IN_PATH, SIGN_OUT_PATH } from '../../auth/authClient'
 import type { FetchLike } from '../sendOnce'
-import { replyForSignIn, validationReply, type MockReply } from './mockReplies'
+import {
+  replyForForgotPassword,
+  replyForSignIn,
+  validationReply,
+  type MockReply,
+} from './mockReplies'
 import { findScenario } from './mockScenarios'
 import { createPulpMock, type MockUser } from './pulpMock'
 
@@ -29,7 +34,7 @@ function readUserName(body: string | undefined): string | null {
   return userName
 }
 
-// A forgot-password call has a user name of 1 to 100 characters, as the contract says. Which user name it is does not matter: the answer is the same for all.
+// A forgot-password call has a user name of 1 to 100 characters, as the contract says. Which user name it is decides the answer (replyForForgotPassword).
 function readForgotUserName(body: string | undefined): string | null {
   if (body === undefined) return null
   let parsed: unknown
@@ -121,9 +126,10 @@ export function createMockFetch(options: MockFetchOptions = {}): FetchLike {
   return async (url, init) => {
     if (url.endsWith(SIGN_OUT_PATH)) return respond({ status: 204, body: '', delayMs: 0 })
     if (url.endsWith(FORGOT_PASSWORD_PATH)) {
-      // The same answer for every user name that is well formed, as the contract says: it never tells which accounts exist.
-      if (readForgotUserName(init.body) === null) return respond(validationReply())
-      return respond({ status: 202, body: '', delayMs: 0 })
+      // The answer depends on the user name (replyForForgotPassword): 202 for a Keycloak account and an unknown name, 403 for a locked account, 409 for a directory account.
+      const forgotUserName = readForgotUserName(init.body)
+      if (forgotUserName === null) return respond(validationReply())
+      return respond(replyForForgotPassword(forgotUserName))
     }
     if (url.endsWith(SIGN_IN_PATH)) {
       const userName = readUserName(init.body)

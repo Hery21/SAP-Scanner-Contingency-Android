@@ -36,6 +36,7 @@ contract examples (`api/components/examples`), so the mock cannot drift from the
 | `operator` | Signs in, role Operator, a token that lasts one day |
 | `admin` | Signs in as Example Administrator, roles Administrator and Operator |
 | `noroles` | Signs in, no roles |
+| `ldap` | Signs in, role Operator. It stands for a company-directory account: forgot password answers it that the password cannot be reset here |
 | `otherwh` | Signs in, warehouse B02: the Pulp menu is not shown to this user, and a Pulp call gets 403 |
 | `noloading` | Signs in, warehouse A01, but the Loading flag is false: no Pulp menu, and a Pulp call gets 403 |
 | `slow` | Signs in, but the answer takes 20 seconds: longer than one attempt of the client, so it times out and retries |
@@ -50,7 +51,7 @@ contract examples (`api/components/examples`), so the mock cannot drift from the
 | `badgateway` | A 502 HTML page from a proxy, not the contract |
 | `legacy` | The answer of the old signInMobile, not the contract |
 
-Any other user name is a wrong password. An empty user name or password is a validation error. Sign-out always works. Forgot password answers 202, with no body, for every user name that is well formed. `badgateway` and
+Any other user name is a wrong password. An empty user name or password is a validation error. Sign-out always works. Forgot password answers 202, with no body, for a user name that is well formed, except `locked` (403 ACCOUNT_LOCKED) and `ldap` (409 PASSWORD_NOT_RESETTABLE). `badgateway` and
 `legacy` exist to prove that the app refuses what the contract does not allow.
 
 ## Three ways to run without the real backend

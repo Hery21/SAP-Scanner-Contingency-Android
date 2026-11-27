@@ -40,6 +40,7 @@ export const SCENARIOS = [
     roles: ['Administrator', 'Operator'],
   },
   { userName: 'noroles', outcome: 'success', roles: [] },
+  { userName: 'ldap', outcome: 'success', roles: ['Operator'] },
   { userName: 'otherwh', outcome: 'success', roles: ['Operator'], whCode: 'B02', whLoc: 'L09' },
   { userName: 'noloading', outcome: 'success', roles: ['Operator'], loading: false },
   { userName: 'slow', outcome: 'success', roles: ['Operator'], slow: true },
@@ -152,4 +153,27 @@ export function buildSignInReply(scenario, userName, slowMs, now = new Date()) {
   if (scenario.outcome === 'problem') return problemReply(scenario.source, scenario.example)
   if (scenario.outcome === 'badGateway') return badGatewayReply()
   return legacyReply()
+}
+// The body of the 409 that a directory account gets. It is the same as the example in api/paths/auth.forgot-password.yaml.
+const PASSWORD_NOT_RESETTABLE_BODY = {
+  title: 'Password not resettable',
+  status: 409,
+  detail: 'The password of this account is kept in the company directory and cannot be reset here.',
+  code: 'PASSWORD_NOT_RESETTABLE',
+}
+
+// The answer to forgot password. A Keycloak account and a user name that is not known get the same 202 with no body, so that an unknown user name cannot be told
+// from a known one. A locked account and a directory account are told so, as the contract says: the user names locked and ldap.
+export function forgotPasswordReply(name) {
+  const lower = name.toLowerCase()
+  if (lower === 'locked') return problemReply('sign-in', 'accountLocked')
+  if (lower === 'ldap') {
+    return {
+      status: 409,
+      contentType: PROBLEM_TYPE,
+      body: JSON.stringify(PASSWORD_NOT_RESETTABLE_BODY),
+      delayMs: 0,
+    }
+  }
+  return { status: 202, contentType: undefined, body: '', delayMs: 0 }
 }
