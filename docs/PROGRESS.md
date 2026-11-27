@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2297
-- Test files: 98
+- Total tests passing: 2307
+- Test files: 99
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -843,5 +843,18 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - The mock answers the same for every scenario user name on purpose (`locked`, `directory`, `newuser`, `broken` and the others too): the contract says that the call must not tell which accounts exist.
 - What you see on a screen: nothing. No screen calls it yet (10.2).
 - Not done: the mock server of tools/mock-api does not answer the path yet (10.1b); the "Forgot password?" link and its texts (10.2); the backend.
+- Not verified: no device, no emulator.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 10.1b — Forgot password on the mock server — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| `POST /api/v1/auth/forgot-password` on the mock server: 202 with no body for every user name of 1 to 100 characters, 400 VALIDATION_ERROR for any other body, 405 for another method | tools/mock-api/server.mjs, tools/mock-api/README.md | e77b171 (feat) |
+| Test: the real server is started on a free port and called over HTTP (the same answer for every scenario user name and for an unknown one, 100 and 101 characters, six bad bodies, a GET) | tools/mock-api/forgotPassword.test.ts | 8281575 (test) |
+- Seen failing first: the new test file was run before the server changed, and failed, because the server answered 404 for the path (the plan stops if it passes).
+- The same answer for every scenario on purpose, including `slow`, `locked`, `directory` and `newuser`: the contract says that the call must not tell which accounts exist, and the answer does not wait.
+- A new file, tools/mock-api/forgotPassword.test.ts, and not a change of tools/mock-api/mockApi.test.ts: that file was not read for this unit.
+- What you see on a screen: nothing. No screen calls it yet (10.2). With `npm run mock:api` running and `EXPO_PUBLIC_API_MODE=api`, a POST to the path answers 202.
+- Not done: the "Forgot password?" link and its texts (10.2); the backend.
 - Not verified: no device, no emulator.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
