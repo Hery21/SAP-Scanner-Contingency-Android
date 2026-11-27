@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-11-18
+Last updated: 2026-11-27
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2545
-- Test files: 126
+- Total tests passing: 2278
+- Test files: 96
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -805,3 +805,15 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - 9.4 NOT verified: light theme, pressed state, tiles on a real 5-inch screen, device. No hero photo yet.
 - 9.1 NOT verified: no device, no emulator, neither theme looked at on a screen; the warning colour `#F59E0B` on white is below 4.5:1, so use it for icons only, not text; the dark `border` on `surface` is faint.
 - Not done / open: stock-take tile on Home; Phase 6.1 APK; legacy stock-take units 5.x.
+
+#### 9.21 — The sign-in tagline is removed for good — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The test of the sign-in tagline is deleted | src/screens/SignInScreen/SignInScreen.test.tsx | "test(9): drop the sign-in tagline test" (test, made by the first run of phase9.21) |
+| The commented-out tagline block is deleted from the screen | src/screens/SignInScreen/SignInScreen.tsx | 03e77d5 (fix) |
+- Why: the tagline was commented out of the screen, and its test failed: `npx jest src/screens/SignInScreen` gave 1 failed, 54 passed (the failing test: "says what the app is for, under its name, in the language of the header"). That is the red result. The owner decided that the tagline is gone for good.
+- The unit was made in two runs. The first run (phase9.21) committed the test deletion, and then stopped at `npm run lint` because of bundle-hana.mjs, a helper script in the repository root, which is not part of the app. The second run (phase9.21b) did the screen and this record.
+- What you see on a screen: nothing changes. The tagline was already not shown.
+- Left on purpose: the texts `signIn.tagline` in src/i18n/locales/en.ts and id.ts, and in the Messages type. The dictionary test wants both languages to have every key, and nothing is shown from them now. They can go in a later cleanup.
+- Not verified: no device, no emulator. The `act(...)` warnings that the sign-in tests print are not touched by this unit.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
