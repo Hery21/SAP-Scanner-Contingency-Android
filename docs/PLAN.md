@@ -165,7 +165,7 @@ Login, Home, a menu for each category and the screens under it, all drawn from o
 | 7.3 | The loading screens: SpecScreen draws a spec with the real fields, the server checks, the scan, the table of batches, the prompt to save and the posting; the behaviour is src/pulp/loadingController.ts. Opened from the development card on the Data tab until 7.4. | done |
 | 7.4a | The login gate: the screens of the app exist only for a signed-in user (Stack.Protected in AppStack); signed out, only the sign-in exists. | done |
 | 7.4 | Navigation, the rest: the menu screen, one dynamic route, menu access, Settings on Home. Replaces the bottom tabs (Q1). | done |
-| 7.5 | Login to the PRD: the limits, the inline errors on blur and on submit, the show / hide eye. | not started |
+| 7.5 | Login to the PRD: a field that is left empty says that it is required (the lengths have no error, by decision of the owner; the show / hide eye was there already), and the reason under the title is switched off. | done |
 | 7.6 | The other categories (APR, APR SMG, APY, BIN TO BIN, IHP): one spec file for each screen. Needs their PRD sections. | not started |
 | 7.7 | A draft: the form and the scanned batches kept on the device. Needs Q7. | not started |
 

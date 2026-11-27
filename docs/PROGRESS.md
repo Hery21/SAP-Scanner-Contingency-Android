@@ -13,7 +13,7 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2381
+- Total tests passing: 2398
 - Test files: 102
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
@@ -905,4 +905,20 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - `LinkButton` is a small component of this folder: it has no test of its own, and the tests of the screen cover its role, its height and its colour. A third place that needs a text link is the time to move it to src/components.
 - Not verified: no device, no emulator. The panel was not looked at on a screen, in the dark theme, or with the keyboard open. The back arrow of the header and the Android back button leave the whole sign-in, not only the panel.
 - Not done: the backend (it must answer the three cases of api/paths/auth.forgot-password.yaml, send the e-mail for a Keycloak account, and limit the calls for one user name); the tag of the contract (`api-v0.3.0`) is for when the contract is settled.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 7.5 — The sign-in of the PRD: a field that is left empty says that it is required — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| A user name or a password that is left empty says "required" under its field (the field uses its existing `error`, so the border and the label turn red and a screen reader announces it); the error goes when the field has text. A Return key that cannot send marks both fields. After a good sign-in, which empties the password, nothing is said | src/screens/SignInScreen/SignInScreen.tsx | 97cdda2 (feat) |
+| The two texts of the PRD, in both languages (`signIn.userNameRequired`, `signIn.passwordRequired`) | src/i18n/messages.ts, src/i18n/locales/en.ts, src/i18n/locales/id.ts | 97cdda2 (feat) |
+| The reason under the title (`sign-in-reason`) is switched off: its block is commented out | src/screens/SignInScreen/SignInScreen.tsx | 97cdda2 (feat) |
+| Tests: eleven new ones (nothing at first; the user name; the password; spaces only; one character is enough; the error goes and comes back; the button stays off; the language; the Return key, both and one; no error after a sign-in cleared the password), and the two tests that expected the reason now expect it not to be there | src/screens/SignInScreen/SignInScreen.test.tsx | 07259b2 (test) |
+- Seen failing first: the changed and the new tests were run before the code and failed (no error under a field that was left empty, and the reason was still on the screen). The plan stops if they pass.
+- Decided with the owner: the "Sign in" button stays off until both fields have text, so the "on submit" of the PRD only happens through the Return key; the lengths of the PRD (user name 3 to 30, password 6 to 50) have no error message and are not enforced. They are not capped either: `TextField` has no `maxLength` property, and a cap needs one. The password is not trimmed, the user name is, as before.
+- The English texts are the ones of the PRD, "Username is required" and "Password is required". The label of the field in the app is "User name", with a space. The Indonesian texts are proposals.
+- What you see on a screen: the sentence under "Masuk" ("Masuk diperlukan untuk mengirim data ke server.") is gone. A field that you leave while it is empty gets a red border, a red label and a red line under it: "Nama pengguna wajib diisi" or "Kata sandi wajib diisi" (in English "Username is required" and "Password is required"). It goes when you type. The "Masuk" button stays grey until both fields have text. The Return key on the password field with something missing shows what is missing.
+- The reason is commented out and not deleted, as the owner asked. Its text `signIn.reason` is still in both languages, because the dictionary test wants every key in both.
+- Not verified: no device, no emulator. Not looked at: the dark theme, the keyboard open, a small screen. The card grows by one line under a field that has an error, and the sign-in is in a scroll view. A user who taps "Forgot password?" while a field has the focus leaves that field first, so an error can be waiting when the form comes back.
+- Not done: the sign-in screen of the other project ("Board Competition") has a CAPTCHA and a refresh of the token; HANA has neither, on purpose (decisions of 2026-11-27).
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
