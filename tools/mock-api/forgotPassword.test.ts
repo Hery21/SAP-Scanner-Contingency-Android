@@ -5,6 +5,8 @@ import { resolve } from 'node:path'
 
 const FORGOT_PASSWORD_PATH = '/api/v1/auth/forgot-password'
 const START_WAIT_MS = 20000
+// The user names that forgot password does not answer with a 202: a locked account and a directory account are told so, as the contract says.
+const TOLD_APART = ['locked', 'ldap']
 
 let server: ChildProcess | undefined
 let port = 0
@@ -55,6 +57,8 @@ function call(method: string, path: string, body?: string): Promise<Answer> {
   })
 }
 
+const ask = (userName: string) => call('POST', FORGOT_PASSWORD_PATH, JSON.stringify({ userName }))
+
 beforeAll(start, START_WAIT_MS)
 
 afterAll(
@@ -68,23 +72,22 @@ afterAll(
 
 describe('the mock server: forgot password', () => {
   it('answers 202, with no body and no content type, for a user name that is well formed, and asks for no password', async () => {
-    const answer = await call(
-      'POST',
-      FORGOT_PASSWORD_PATH,
-      JSON.stringify({ userName: 'operator' }),
-    )
+    const answer = await ask('operator')
     expect(answer).toEqual({ status: 202, type: undefined, text: '' })
   })
 
-  it('answers every scenario user name, and one that is unknown, in the same way, so that it never tells which accounts exist', async () => {
+  it('answers every other scenario user name, and an unknown one, in the same way, so that an unknown user name cannot be told from a known one', async () => {
     const listed = await call('GET', '/__mock/scenarios')
     const names: string[] = JSON.parse(listed.text).scenarios.map(
       (scenario: { userName: string }) => scenario.userName,
     )
-    expect(names).toContain('locked')
-    expect(names).toContain('directory')
-    for (const userName of [...names, 'nobody', 'OPERATOR']) {
-      const answer = await call('POST', FORGOT_PASSWORD_PATH, JSON.stringify({ userName }))
+    for (const name of TOLD_APART) expect(names).toContain(name)
+    for (const userName of [
+      ...names.filter((name) => !TOLD_APART.includes(name)),
+      'nobody',
+      'OPERATOR',
+    ]) {
+      const answer = await ask(userName)
       expect({ userName, status: answer.status, text: answer.text }).toEqual({
         userName,
         status: 202,
@@ -93,18 +96,30 @@ describe('the mock server: forgot password', () => {
     }
   })
 
+  it.each(['locked', 'LOCKED'])(
+    'tells a locked account, written %s: 403 ACCOUNT_LOCKED',
+    async (userName) => {
+      const answer = await ask(userName)
+      expect(answer.status).toBe(403)
+      expect(answer.type).toContain('application/problem+json')
+      expect(JSON.parse(answer.text).code).toBe('ACCOUNT_LOCKED')
+    },
+  )
+
+  it.each(['ldap', 'LDAP'])(
+    'tells a directory account, written %s: 409 PASSWORD_NOT_RESETTABLE',
+    async (userName) => {
+      const answer = await ask(userName)
+      expect(answer.status).toBe(409)
+      expect(answer.type).toContain('application/problem+json')
+      expect(JSON.parse(answer.text).code).toBe('PASSWORD_NOT_RESETTABLE')
+    },
+  )
+
   it('takes a user name of 100 characters and refuses one of 101, as the contract says', async () => {
-    const long = await call(
-      'POST',
-      FORGOT_PASSWORD_PATH,
-      JSON.stringify({ userName: 'a'.repeat(100) }),
-    )
+    const long = await ask('a'.repeat(100))
     expect(long.status).toBe(202)
-    const tooLong = await call(
-      'POST',
-      FORGOT_PASSWORD_PATH,
-      JSON.stringify({ userName: 'a'.repeat(101) }),
-    )
+    const tooLong = await ask('a'.repeat(101))
     expect(tooLong.status).toBe(400)
   })
 
