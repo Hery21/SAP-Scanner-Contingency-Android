@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2398
-- Test files: 102
+- Total tests passing: 2407
+- Test files: 103
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -921,4 +921,19 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - The reason is commented out and not deleted, as the owner asked. Its text `signIn.reason` is still in both languages, because the dictionary test wants every key in both.
 - Not verified: no device, no emulator. Not looked at: the dark theme, the keyboard open, a small screen. The card grows by one line under a field that has an error, and the sign-in is in a scroll view. A user who taps "Forgot password?" while a field has the focus leaves that field first, so an error can be waiting when the form comes back.
 - Not done: the sign-in screen of the other project ("Board Competition") has a CAPTCHA and a refresh of the token; HANA has neither, on purpose (decisions of 2026-11-27).
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 9.22 — The sign-in screen, step 1 of 3 towards the mockup: the name on two lines, a tinted photo with a band, a card over the photo — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The name of the app on two lines ("HANA" / "Contigency"), in the deep blue of the theme (`onPrimaryContainer`, so light blue-white in the dark theme), on the colour of the page and above the photo; it is the heading of the screen for a screen reader. The translucent block behind it is gone | src/screens/SignInScreen/SignInScreen.tsx | 0105102 (feat) |
+| The photo fills its own box under the name (it was a picture hung from the top of the screen with a height limit); `SignInPhotoOverlay` lies over it: a blue tint, a fade from the colour of the page at the top, and a blue band that rises to the right. It is drawn with react-native-svg and is hidden from a screen reader | src/screens/SignInScreen/SignInPhotoOverlay.tsx | 0105102 (feat) |
+| The card rises 24 over the photo, has round top corners (`radius.panel`) and no border. The heading "Masuk" inside it is removed; the reason stays commented out | src/screens/SignInScreen/SignInScreen.tsx | 0105102 (feat) |
+| Tests: the new overlay (decoration, band, fade and tint colours in light and dark), and in the screen the box of the photo, the overlay with the photo and gone with it when the keyboard is open, the card over the photo with round corners and no border, the name on two lines as the one heading. Tests that looked for the title now look for the button, and the ones for the colours of the name and the card are changed | src/screens/SignInScreen/SignInPhotoOverlay.test.tsx, SignInScreen.test.tsx, SignInScreen.forgotPassword.test.tsx | a4fc9d4 (test) |
+- Seen failing first: the changed and the new tests were run before the code and failed. The plan stops if they pass.
+- Decided with the owner: no tagline (it stays out, as in unit 9.21), no "Masuk" heading in the card, the "Masuk" button stays off until both fields have text, and "Lupa kata sandi?" stays.
+- What you see on a screen: a pale-blue page (navy in the dark theme) with "HANA / Contigency" in big deep blue letters under the language pill, then the warehouse photo with a blue wash, which comes out of the page at the top and has a blue band across it; then the card, which rises over the bottom of the photo and has round top corners and no outline. The card holds the two fields, "Lupa kata sandi?" and the grey "Masuk" button, with no title above them.
+- Not changed on purpose (steps 2 and 3): the fields are still outlined boxes without the person and lock icons; the button is still the 14 dp grey one and not the tall blue one; no swooshes at the bottom; the dark page is the theme navy-black (#0B1220) and not the mockup navy; the header (the ID | EN pill and the sun and moon) is the shared one of the whole app.
+- The size of the name is the `display` size of the theme (32), smaller than in the mockup; the radius is `radius.panel` (18), smaller than the mockup. Both are one number in the theme if you want them bigger. The band, the tint and the fade are numbers at the top of SignInPhotoOverlay.tsx.
+- Not verified: no device, no emulator, and nobody looked at it on a screen, in either theme. How the photo is cropped (it is a 1080 x 1920 portrait photo in a wide box, so `cover` shows its middle), the height of the photo box on a small scanner screen, and whether the band looks like the mockup are for the eye. react-native-svg draws the overlay; the tests check its props, not its pixels.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
