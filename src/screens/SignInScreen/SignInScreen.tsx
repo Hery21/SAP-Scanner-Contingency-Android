@@ -7,6 +7,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
   type TextInput,
 } from 'react-native'
@@ -35,6 +36,7 @@ export const SIGN_IN_CARD_MAX_WIDTH = 420
 // the stack sets: see navigation/signInHeader.tsx. The illustration is hidden while the keyboard is open, so that the fields stay in
 // view. The status bar is light, because the header above is navy in both colour schemes.
 export function SignInScreen() {
+  const { height: windowHeight } = useWindowDimensions()
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const { signIn } = useAuth()
@@ -90,7 +92,7 @@ export function SignInScreen() {
                 position: 'absolute',
                 top: 0,
                 width: '100%',
-                maxHeight: '50vh',
+                maxHeight: windowHeight * 0.5,
                 // aspectRatio: theme.layout.signInPhotoAspect,
               }}
             />
