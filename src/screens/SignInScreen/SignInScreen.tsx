@@ -48,22 +48,35 @@ export function SignInScreen() {
   const [submitting, setSubmitting] = useState(false)
   const [failure, setFailure] = useState<ApiErrorCode | null>(null)
   const [retry, setRetry] = useState<RetryInfo | null>(null)
+  // The fields that were left once (unit 7.5). An empty one of them says that it is required, from then on.
+  const [touched, setTouched] = useState({ userName: false, password: false })
   // The panel of "Forgot password?" is shown in place of the sign-in form. The sign-in state above is kept while it is open.
   const [forgot, setForgot] = useState(false)
   const passwordInput = useRef<TextInput>(null)
   const canSubmit = !submitting && userName.trim() !== '' && password !== ''
+  const userNameError =
+    touched.userName && userName.trim() === '' ? messages.signIn.userNameRequired : undefined
+  const passwordError =
+    touched.password && password === '' ? messages.signIn.passwordRequired : undefined
   const notice = failure === NOTICE_CODE
 
   async function submit() {
-    if (!canSubmit) return
+    if (!canSubmit) {
+      // The button is off while a field is empty, so only a Return key gets here: it says what is missing.
+      setTouched({ userName: true, password: true })
+      return
+    }
     setSubmitting(true)
     setFailure(null)
     setRetry(null)
     const outcome = await signIn({ userName: userName.trim(), password }, { onRetry: setRetry })
     setRetry(null)
     setSubmitting(false)
-    if (outcome.ok) setPassword('')
-    else setFailure(outcome.error.code)
+    if (outcome.ok) {
+      setPassword('')
+      // The password is empty again, and that is no mistake: nothing is said about it.
+      setTouched({ userName: false, password: false })
+    } else setFailure(outcome.error.code)
   }
 
   return (
@@ -163,7 +176,7 @@ export function SignInScreen() {
                 >
                   {messages.signIn.title}
                 </Text>
-                <Text
+                {/* <Text
                   testID="sign-in-reason"
                   style={{
                     color: theme.colors.textSecondary,
@@ -174,7 +187,7 @@ export function SignInScreen() {
                   }}
                 >
                   {messages.signIn.reason}
-                </Text>
+                </Text> */}
               </View>
               <View style={{ gap: theme.spacing.lg }}>
                 <TextField
@@ -191,6 +204,8 @@ export function SignInScreen() {
                   textContentType="username"
                   returnKeyType="next"
                   onSubmitEditing={() => passwordInput.current?.focus()}
+                  error={userNameError}
+                  onBlur={() => setTouched((current) => ({ ...current, userName: true }))}
                   testID="sign-in-user-name"
                 />
                 <PasswordField
@@ -210,6 +225,8 @@ export function SignInScreen() {
                   returnKeyType="go"
                   onSubmitEditing={() => void submit()}
                   inputRef={passwordInput}
+                  error={passwordError}
+                  onBlur={() => setTouched((current) => ({ ...current, password: true }))}
                   testID="sign-in-password"
                 />
                 {retry !== null ? (

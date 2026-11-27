@@ -58,6 +58,8 @@ export const idMessages: Messages = {
     remove: 'Hapus',
   },
   signIn: {
+    userNameRequired: 'Nama pengguna wajib diisi',
+    passwordRequired: 'Kata sandi wajib diisi',
     forgotLink: 'Lupa kata sandi?',
     forgotTitle: 'Lupa kata sandi',
     forgotIntro:

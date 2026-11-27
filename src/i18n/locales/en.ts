@@ -57,6 +57,8 @@ export const enMessages: Messages = {
     remove: 'Remove',
   },
   signIn: {
+    userNameRequired: 'Username is required',
+    passwordRequired: 'Password is required',
     forgotLink: 'Forgot password?',
     forgotTitle: 'Forgot password',
     forgotIntro:

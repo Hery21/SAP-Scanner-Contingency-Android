@@ -73,6 +73,9 @@ export type Messages = {
     remove: string
   }
   signIn: {
+    // Under a field that was left empty (unit 7.5).
+    userNameRequired: string
+    passwordRequired: string
     // The panel that "Forgot password?" opens in the card of the sign-in. forgotSent is shown for a 202, which the server also answers for a user name
     // that it does not know, so it does not say that an e-mail was sent. A directory account and a locked account have their texts under errors.
     forgotLink: string
