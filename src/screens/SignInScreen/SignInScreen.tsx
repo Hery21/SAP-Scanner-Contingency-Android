@@ -22,6 +22,8 @@ import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { APP_TITLE } from '../../navigation/stackOptions'
 import { useAppTheme } from '../../theme/useAppTheme'
+import { ForgotPasswordPanel } from './ForgotPasswordPanel'
+import { LinkButton } from './LinkButton'
 
 const signInPhoto = require('../../../assets/images/IMG_1477.jpeg') as number
 
@@ -46,6 +48,8 @@ export function SignInScreen() {
   const [submitting, setSubmitting] = useState(false)
   const [failure, setFailure] = useState<ApiErrorCode | null>(null)
   const [retry, setRetry] = useState<RetryInfo | null>(null)
+  // The panel of "Forgot password?" is shown in place of the sign-in form. The sign-in state above is kept while it is open.
+  const [forgot, setForgot] = useState(false)
   const passwordInput = useRef<TextInput>(null)
   const canSubmit = !submitting && userName.trim() !== '' && password !== ''
   const notice = failure === NOTICE_CODE
@@ -141,118 +145,131 @@ export function SignInScreen() {
             ...theme.shadow.card,
           }}
         >
-          <View style={{ gap: theme.spacing.sm }}>
-            <Text
-              accessibilityRole="header"
-              testID="sign-in-title"
-              style={{
-                color: theme.colors.text,
-                fontFamily: theme.typography.family.bold,
-                fontSize: theme.typography.size.title,
-                lineHeight: theme.typography.lineHeight.title,
-                textAlign: 'center',
-              }}
-            >
-              {messages.signIn.title}
-            </Text>
-            <Text
-              testID="sign-in-reason"
-              style={{
-                color: theme.colors.textSecondary,
-                fontFamily: theme.typography.family.regular,
-                fontSize: theme.typography.size.body,
-                lineHeight: theme.typography.lineHeight.body,
-                textAlign: 'center',
-              }}
-            >
-              {messages.signIn.reason}
-            </Text>
-          </View>
-          <View style={{ gap: theme.spacing.lg }}>
-            <TextField
-              label={messages.signIn.userName}
-              value={userName}
-              onChangeText={(text) => {
-                setUserName(text)
-                setFailure(null)
-              }}
-              disabled={submitting}
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="username"
-              textContentType="username"
-              returnKeyType="next"
-              onSubmitEditing={() => passwordInput.current?.focus()}
-              testID="sign-in-user-name"
-            />
-            <PasswordField
-              label={messages.signIn.password}
-              value={password}
-              onChangeText={(text) => {
-                setPassword(text)
-                setFailure(null)
-              }}
-              showLabel={messages.signIn.showPassword}
-              hideLabel={messages.signIn.hidePassword}
-              disabled={submitting}
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="password"
-              textContentType="password"
-              returnKeyType="go"
-              onSubmitEditing={() => void submit()}
-              inputRef={passwordInput}
-              testID="sign-in-password"
-            />
-            {retry !== null ? (
-              <Text
-                accessibilityLiveRegion="polite"
-                testID="sign-in-retrying"
-                style={{
-                  color: theme.colors.textSecondary,
-                  fontFamily: theme.typography.family.regular,
-                  fontSize: theme.typography.size.bodySmall,
-                  lineHeight: theme.typography.lineHeight.bodySmall,
-                }}
-              >
-                {format(messages.signIn.retrying, {
-                  attempt: retry.attempt,
-                  maxAttempts: retry.maxAttempts,
-                })}
-              </Text>
-            ) : null}
-            {failure !== null ? (
-              <View
-                accessibilityLiveRegion="polite"
-                testID="sign-in-message"
-                style={{
-                  padding: theme.spacing.md,
-                  borderRadius: theme.radius.medium,
-                  backgroundColor: notice
-                    ? theme.colors.infoContainer
-                    : theme.colors.errorContainer,
-                }}
-              >
+          {forgot ? (
+            <ForgotPasswordPanel onBack={() => setForgot(false)} />
+          ) : (
+            <>
+              <View style={{ gap: theme.spacing.sm }}>
                 <Text
+                  accessibilityRole="header"
+                  testID="sign-in-title"
                   style={{
                     color: theme.colors.text,
-                    fontFamily: theme.typography.family.medium,
-                    fontSize: theme.typography.size.body,
-                    lineHeight: theme.typography.lineHeight.body,
+                    fontFamily: theme.typography.family.bold,
+                    fontSize: theme.typography.size.title,
+                    lineHeight: theme.typography.lineHeight.title,
+                    textAlign: 'center',
                   }}
                 >
-                  {messages.errors[failure]}
+                  {messages.signIn.title}
+                </Text>
+                <Text
+                  testID="sign-in-reason"
+                  style={{
+                    color: theme.colors.textSecondary,
+                    fontFamily: theme.typography.family.regular,
+                    fontSize: theme.typography.size.body,
+                    lineHeight: theme.typography.lineHeight.body,
+                    textAlign: 'center',
+                  }}
+                >
+                  {messages.signIn.reason}
                 </Text>
               </View>
-            ) : null}
-          </View>
-          <Button
-            label={submitting ? messages.signIn.submitting : messages.signIn.submit}
-            onPress={() => void submit()}
-            disabled={!canSubmit}
-            loading={submitting}
-            testID="sign-in-submit"
-          />
+              <View style={{ gap: theme.spacing.lg }}>
+                <TextField
+                  label={messages.signIn.userName}
+                  value={userName}
+                  onChangeText={(text) => {
+                    setUserName(text)
+                    setFailure(null)
+                  }}
+                  disabled={submitting}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="username"
+                  textContentType="username"
+                  returnKeyType="next"
+                  onSubmitEditing={() => passwordInput.current?.focus()}
+                  testID="sign-in-user-name"
+                />
+                <PasswordField
+                  label={messages.signIn.password}
+                  value={password}
+                  onChangeText={(text) => {
+                    setPassword(text)
+                    setFailure(null)
+                  }}
+                  showLabel={messages.signIn.showPassword}
+                  hideLabel={messages.signIn.hidePassword}
+                  disabled={submitting}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="password"
+                  textContentType="password"
+                  returnKeyType="go"
+                  onSubmitEditing={() => void submit()}
+                  inputRef={passwordInput}
+                  testID="sign-in-password"
+                />
+                {retry !== null ? (
+                  <Text
+                    accessibilityLiveRegion="polite"
+                    testID="sign-in-retrying"
+                    style={{
+                      color: theme.colors.textSecondary,
+                      fontFamily: theme.typography.family.regular,
+                      fontSize: theme.typography.size.bodySmall,
+                      lineHeight: theme.typography.lineHeight.bodySmall,
+                    }}
+                  >
+                    {format(messages.signIn.retrying, {
+                      attempt: retry.attempt,
+                      maxAttempts: retry.maxAttempts,
+                    })}
+                  </Text>
+                ) : null}
+                {failure !== null ? (
+                  <View
+                    accessibilityLiveRegion="polite"
+                    testID="sign-in-message"
+                    style={{
+                      padding: theme.spacing.md,
+                      borderRadius: theme.radius.medium,
+                      backgroundColor: notice
+                        ? theme.colors.infoContainer
+                        : theme.colors.errorContainer,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: theme.colors.text,
+                        fontFamily: theme.typography.family.medium,
+                        fontSize: theme.typography.size.body,
+                        lineHeight: theme.typography.lineHeight.body,
+                      }}
+                    >
+                      {messages.errors[failure]}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              <LinkButton
+                label={messages.signIn.forgotLink}
+                onPress={() => setForgot(true)}
+                disabled={submitting}
+                align="flex-end"
+                testID="sign-in-forgot"
+              />
+              <Button
+                label={submitting ? messages.signIn.submitting : messages.signIn.submit}
+                onPress={() => void submit()}
+                disabled={!canSubmit}
+                loading={submitting}
+                testID="sign-in-submit"
+              />
+            </>
+          )}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -9,10 +9,12 @@
 import { isSignInRequired } from '../api/apiErrors'
 import type { ApiClientDeps, ApiResult } from '../api/callApi'
 import {
+  forgotPassword as callForgotPassword,
   signIn as callSignIn,
   signOut as callSignOut,
   type CallHooks,
   type Credentials,
+  type ForgotPasswordOutcome,
   type SignInOutcome,
 } from './authClient'
 import type { Session } from './parseSignInResponse'
@@ -46,6 +48,8 @@ export type AuthController = {
   // Reads the stored session. Safe to call again: it reads once.
   restore(): Promise<void>
   signIn(credentials: Credentials, hooks?: CallHooks): Promise<SignInOutcome>
+  // Asks the server for an e-mail to set a new password (unit 10.1). It sends no token and changes no state: nobody is signed in or out by it.
+  forgotPassword(userName: string, hooks?: CallHooks): Promise<ForgotPasswordOutcome>
   // Signed out here at once; the server is told afterwards, and a failure there changes nothing.
   signOut(): Promise<void>
   runWrite(call: WriteCall): Promise<WriteOutcome>
@@ -245,6 +249,7 @@ export function createAuthController(options: AuthControllerOptions): AuthContro
     signIn,
     signOut,
     runWrite,
+    forgotPassword: (userName, hooks = {}) => callForgotPassword(deps, userName, hooks),
     cancelSignIn: () => finishPending(null),
   }
 }

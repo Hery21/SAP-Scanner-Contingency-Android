@@ -73,6 +73,15 @@ export type Messages = {
     remove: string
   }
   signIn: {
+    // The panel that "Forgot password?" opens in the card of the sign-in. forgotSent is shown for a 202, which the server also answers for a user name
+    // that it does not know, so it does not say that an e-mail was sent. A directory account and a locked account have their texts under errors.
+    forgotLink: string
+    forgotTitle: string
+    forgotIntro: string
+    forgotSubmit: string
+    forgotSubmitting: string
+    forgotSent: string
+    forgotBack: string
     title: string
     // Why the sign-in appeared: it opens when the app has to send data to the server.
     reason: string

@@ -58,6 +58,15 @@ export const idMessages: Messages = {
     remove: 'Hapus',
   },
   signIn: {
+    forgotLink: 'Lupa kata sandi?',
+    forgotTitle: 'Lupa kata sandi',
+    forgotIntro:
+      'Masukkan nama pengguna Anda. Jika kata sandi akun Anda dapat diatur ulang di sini, tautan untuk mengatur kata sandi baru dikirim ke alamat e-mail akun tersebut.',
+    forgotSubmit: 'Kirim tautan',
+    forgotSubmitting: 'Mengirim…',
+    forgotSent:
+      'Jika akun ini memiliki alamat e-mail, tautan untuk mengatur kata sandi baru telah dikirim ke alamat tersebut.',
+    forgotBack: 'Kembali ke masuk',
     title: 'Masuk',
     reason: 'Masuk diperlukan untuk mengirim data ke server.',
     tagline: 'Operasi Gudang di Ujung Jari Anda',

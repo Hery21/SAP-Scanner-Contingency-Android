@@ -7,6 +7,7 @@ export type AuthContextValue = {
   session: Session | null
   signIn: AuthController['signIn']
   signOut: AuthController['signOut']
+  forgotPassword: AuthController['forgotPassword']
   runWrite: AuthController['runWrite']
   cancelSignIn: AuthController['cancelSignIn']
 }

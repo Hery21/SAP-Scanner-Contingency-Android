@@ -33,6 +33,7 @@ export function AuthProvider({ children, store, deps, presenter, now }: AuthProv
       session: state.session,
       signIn: controller.signIn,
       signOut: controller.signOut,
+      forgotPassword: controller.forgotPassword,
       runWrite: controller.runWrite,
       cancelSignIn: controller.cancelSignIn,
     }),

@@ -57,6 +57,15 @@ export const enMessages: Messages = {
     remove: 'Remove',
   },
   signIn: {
+    forgotLink: 'Forgot password?',
+    forgotTitle: 'Forgot password',
+    forgotIntro:
+      'Enter your user name. If the password of your account can be reset here, a link to set a new one is sent to the e-mail address of the account.',
+    forgotSubmit: 'Send link',
+    forgotSubmitting: 'Sending…',
+    forgotSent:
+      'If this account has an e-mail address, a link to set a new password has been sent to it.',
+    forgotBack: 'Back to sign in',
     title: 'Sign in',
     reason: 'Sign in to send data to the server.',
     tagline: 'Warehouse Operations at Your Fingertips',
