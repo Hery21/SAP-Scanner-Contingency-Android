@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2307
-- Test files: 99
+- Total tests passing: 2317
+- Test files: 100
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -858,3 +858,20 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - Not done: the "Forgot password?" link and its texts (10.2); the backend.
 - Not verified: no device, no emulator.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 10.1c — Forgot password tells a directory account and a locked account — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The error code `PASSWORD_NOT_RESETTABLE`: in the contract, in the list of codes of the app, and with a text in both languages | api/components/schemas/ErrorCode.yaml, src/auth/errorCodes.ts, src/i18n/locales/en.ts, src/i18n/locales/id.ts | 80ae6ad (feat) |
+| `POST /api/v1/auth/forgot-password` answers 403 `ACCOUNT_LOCKED` for a locked account and 409 `PASSWORD_NOT_RESETTABLE` for a directory account; the notes for the backend and the changelog say so | api/paths/auth.forgot-password.yaml, api/README.md, api/CHANGELOG.md | 80ae6ad (feat) |
+| Tests: the path file has the two answers, the client reports each one in one call and with no wait, and both languages have the new text | src/auth/forgotPassword.outcomes.test.ts | 3f038d1 (test) |
+- Seen failing first: after the contract got the new code, `npx jest src/auth/errorCodes.test.ts src/auth/forgotPassword.outcomes.test.ts` failed (the app did not list the code, the path file had no 403 or 409, there was no text). The plan stops if that run passes.
+- Decided with the owner: a locked account is told to contact the administrator (an administrator unlocks it in the web app), a directory account is told that its password cannot be reset here, and a Keycloak account gets the e-mail. This replaces the answer of 10.0, which was 202 for every user name. The cost: the 403 and the 409 tell anyone who asks which kind of account a user name is. An unknown user name still gets the 202 of a Keycloak account. The backend is to limit how often a user name can be asked about (api/README.md).
+- The client needed no change: `callApi` already turns a 403 or a 409 with a code that the app knows into that code, and does not retry it. The new tests show that.
+- The text of a locked account is the existing `ACCOUNT_LOCKED` text, which says to contact the administrator.
+- The 409 example is inside the path file and not in api/components/examples: a new error example there has to be reachable from a scenario of the mock server (tools/mock-api/README.md).
+- The contract is still 0.3.0 (a draft) and was changed in place. If api-v0.3.0 was already tagged and given to the backend, this is a change after the tag: tell the assistant, and the version becomes 0.4.0.
+- What you see on a screen: nothing. No screen calls the client yet (10.2).
+- Not done: the two mocks answer 202 for every user name until unit 10.1d, so their tests from 10.1 and 10.1b describe the old behaviour until then; the screen (10.2); the backend.
+- Not verified: no device, no emulator.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass, and `npm run api:lint` passes.

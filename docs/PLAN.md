@@ -179,6 +179,8 @@ A session is the one access token of 24 hours: there is no refresh token. A lock
 | 10.0 | The API contract 0.3.0: a forgot-password call. An e-mail for a Keycloak account, nothing for a directory account, the same answer for both. | done |
 | 10.1 | The client for it (`forgotPassword`) and the answer of the mock inside the app. | done |
 | 10.1b | The same answer on the mock server (tools/mock-api). | done |
+| 10.1c | Forgot password tells a directory account (409) and a locked account (403): the contract, the code and its texts. | done |
+| 10.1d | The two mocks answer the same: `ldap` gets 409, `locked` gets 403, every other user name gets 202. | not started |
 | 10.2 | The "Forgot password?" link on the sign-in screen, its texts in both languages, and what it tells a directory user and a Keycloak user. | not started |
 
 ### Rules for every unit (the checklist a plan must satisfy)
