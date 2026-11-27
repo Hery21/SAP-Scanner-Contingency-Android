@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2328
-- Test files: 100
+- Total tests passing: 2381
+- Test files: 102
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -890,4 +890,19 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - What you see on a screen: nothing yet. With the mock on, forgot password for `locked` or `ldap` will show its message once the screen of unit 10.2 calls it.
 - Not done: the screen (10.2); the backend.
 - Not verified: no device, no emulator.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 10.2 — "Forgot password?" on the sign-in screen — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| `forgotPassword(userName, hooks)` on the auth controller, in the auth context and in the provider: a plain call of the client, which changes no state and sends no token | src/auth/authController.ts, src/auth/authContext.ts, src/auth/AuthProvider.tsx | 89b4c8c (feat) |
+| The link "Forgot password?" under the two fields of the sign-in (off while a sign-in waits), and the panel that replaces the form in the same card: a user name of its own that starts empty, "Send link" and "Back to sign in". The sign-in state is kept while the panel is open | src/screens/SignInScreen/SignInScreen.tsx, ForgotPasswordPanel.tsx, LinkButton.tsx | 89b4c8c (feat) |
+| Seven texts for the panel, in both languages (`signIn.forgot...`) | src/i18n/messages.ts, src/i18n/locales/en.ts, src/i18n/locales/id.ts | 89b4c8c (feat) |
+| Tests: the controller call (path, body, no token, no change of state, onRetry); the link (role, touch target, language, off while signing in); the panel (what is on it, when it can be sent, trimmed user name, no password, busy, the 202, the 409 and the 403, a server that does not answer, no connection, language, retry). The fake server of the auth tests has a `forgotPassword` route | src/auth/authController.forgotPassword.test.ts, src/screens/SignInScreen/SignInScreen.forgotPassword.test.tsx, src/auth/authTestSupport.ts | 85c022d (test) |
+- Seen failing first: the two test files were run before the code and failed (the controller had no `forgotPassword`, the screen had no link). The plan stops if they pass.
+- What you see on a screen: a text link "Lupa kata sandi?" (in English "Forgot password?") at the right, between the two fields and the "Masuk" button. A press replaces the form, in the same card, with the title "Lupa kata sandi", one sentence, an empty user name field, the button "Kirim tautan" and the link "Kembali ke masuk". Sending shows a blue notice for a link that was sent (or a directory account: its password cannot be reset here) and a red message for a locked account ("Contact your administrator") or a failure. With the mock on (the default in development) the user name `ldap` gives the directory answer, `locked` the locked answer, and any other name the notice that a link was sent.
+- Decided with the owner: the user name of the panel is its own and starts empty (it is not filled from the sign-in field, which may hold another name); the answer for a Keycloak account says "if this account has an e-mail address", because the server answers 202 also for a name it does not know; the panel needs no new route. The texts are proposals and are in src/i18n/locales.
+- `LinkButton` is a small component of this folder: it has no test of its own, and the tests of the screen cover its role, its height and its colour. A third place that needs a text link is the time to move it to src/components.
+- Not verified: no device, no emulator. The panel was not looked at on a screen, in the dark theme, or with the keyboard open. The back arrow of the header and the Android back button leave the whole sign-in, not only the panel.
+- Not done: the backend (it must answer the three cases of api/paths/auth.forgot-password.yaml, send the e-mail for a Keycloak account, and limit the calls for one user name); the tag of the contract (`api-v0.3.0`) is for when the contract is settled.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
