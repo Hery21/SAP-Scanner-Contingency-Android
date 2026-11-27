@@ -169,6 +169,17 @@ Login, Home, a menu for each category and the screens under it, all drawn from o
 | 7.6 | The other categories (APR, APR SMG, APY, BIN TO BIN, IHP): one spec file for each screen. Needs their PRD sections. | not started |
 | 7.7 | A draft: the form and the scanned batches kept on the device. Needs Q7. | not started |
 
+#### Phase 10 — The real sign-in (outline)
+
+The app signs in against the HANA backend, and the backend checks the user in the company directory (LDAP) or in Keycloak. The app never talks to Keycloak and never draws a Keycloak page.
+A session is the one access token of 24 hours: there is no refresh token. A locked account is unlocked by an administrator in the web app.
+
+| Unit | What | Status |
+| --- | --- | --- |
+| 10.0 | The API contract 0.3.0: a forgot-password call. An e-mail for a Keycloak account, nothing for a directory account, the same answer for both. | done |
+| 10.1 | The client for it, the mock in the app and on the mock server, and the texts in both languages. | not started |
+| 10.2 | The "Forgot password?" link on the sign-in screen and what it tells a directory user and a Keycloak user. | not started |
+
 ### Rules for every unit (the checklist a plan must satisfy)
 
 1. The tests come from the unit's test list, are written first, and are seen failing (`run` with `expectFail`) before the code.

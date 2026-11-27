@@ -817,3 +817,16 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - Left on purpose: the texts `signIn.tagline` in src/i18n/locales/en.ts and id.ts, and in the Messages type. The dictionary test wants both languages to have every key, and nothing is shown from them now. They can go in a later cleanup.
 - Not verified: no device, no emulator. The `act(...)` warnings that the sign-in tests print are not touched by this unit.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 10.0 — The API contract 0.3.0: forgot password — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| `POST /api/v1/auth/forgot-password`: a user name in, `202` with no body out for every request that is well formed | api/paths/auth.forgot-password.yaml, api/components/schemas/ForgotPasswordRequest.yaml, api/components/examples/auth.forgot-password.json, api/openapi.yaml | 4f7b0b5 (feat) |
+| Version 0.3.0, the changelog, the notes for the backend, and the two open items that this settles | api/CHANGELOG.md, api/README.md | 4f7b0b5 (feat) |
+- What was decided with the owner: there are two kinds of account, a directory (LDAP) account and a Keycloak account. A directory password cannot be reset through the app or the API. A locked account is unlocked by an administrator in the web app, so the app has no call for it. There is no refresh token: a session is the one access token of 24 hours, and an expired token means signing in again (the write that was waiting is replayed after it, as since unit 1.6).
+- The answer is `202` with no body for every request that is well formed, and it is the same for an unknown user name, a directory account and a Keycloak account. If it differed, the call would tell anyone which user names exist and which kind of account they have. The screen of unit 10.2 therefore says the same thing to everybody.
+- No new error code, so there is no new text to translate in this unit. A request with no user name is the existing `VALIDATION_ERROR`.
+- What you see on a screen: nothing. This unit changes the contract and the docs only.
+- Not verified: the backend does not implement the call yet; no client calls it yet (10.1); the mock does not answer it yet (10.1). There is no jest test in this unit because no code changed: the guard is `npm run api:lint`, which checks the new example against its schema. The test that the client path is in the contract comes with 10.1.
+- After this plan: tag the commit of the contract, once, as api/README.md asks: `git tag -a api-v0.3.0 -m "API contract 0.3.0" 4f7b0b5`.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass, and `npm run api:lint` passes.
