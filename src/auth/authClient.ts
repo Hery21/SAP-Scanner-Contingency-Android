@@ -1,4 +1,4 @@
-// Sign in and sign out, as api/openapi.yaml describes them. The transport (timeout, retries) is src/api.
+// Sign in, sign out and forgot password, as api/openapi.yaml describes them. The transport (timeout, retries) is src/api.
 import { failureOf, callApi, performCall, type ApiClientDeps, type RetryInfo } from '../api/callApi'
 import type { ApiFailure } from '../api/apiErrors'
 import { parseSignInResponse, type Session } from './parseSignInResponse'
@@ -6,6 +6,7 @@ import { parseSignInResponse, type Session } from './parseSignInResponse'
 // Keep these equal to the paths of the contract. authClient.test.ts checks that they are there.
 export const SIGN_IN_PATH = '/api/v1/auth/sign-in'
 export const SIGN_OUT_PATH = '/api/v1/auth/sign-out'
+export const FORGOT_PASSWORD_PATH = '/api/v1/auth/forgot-password'
 
 export type Credentials = {
   userName: string
@@ -18,6 +19,7 @@ export type CallHooks = {
 
 export type SignInOutcome = { ok: true; session: Session } | { ok: false; error: ApiFailure }
 export type SignOutOutcome = { ok: true } | { ok: false; error: ApiFailure }
+export type ForgotPasswordOutcome = { ok: true } | { ok: false; error: ApiFailure }
 
 // A wrong password is answered 401 and is called once. A server error is retried; no 4xx is (src/api/retryPolicy.ts).
 // The result never holds the password or any text from the server.
@@ -49,4 +51,24 @@ export async function signOut(
     onRetry: hooks.onRetry,
   })
   return result.ok ? { ok: true } : result
+}
+// Asks for an e-mail to set a new password. The contract answers 202 for every user name that is well formed, whatever the account is, so a 202 does
+// not say that an e-mail was sent. Any other 2xx is not the answer of the contract, and is refused: a page of a proxy must not look like a success.
+// Like a sign-in, a server error is retried; the server limits how many e-mails one user name gets.
+export async function forgotPassword(
+  deps: ApiClientDeps,
+  userName: string,
+  hooks: CallHooks = {},
+): Promise<ForgotPasswordOutcome> {
+  const result = await callApi(deps, {
+    method: 'POST',
+    path: FORGOT_PASSWORD_PATH,
+    body: { userName },
+    onRetry: hooks.onRetry,
+  })
+  if (!result.ok) return result
+  if (result.status !== 202) {
+    return { ok: false, error: { code: 'UNEXPECTED_RESPONSE', status: result.status } }
+  }
+  return { ok: true }
 }

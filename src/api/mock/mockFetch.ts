@@ -1,4 +1,4 @@
-import { SIGN_IN_PATH, SIGN_OUT_PATH } from '../../auth/authClient'
+import { FORGOT_PASSWORD_PATH, SIGN_IN_PATH, SIGN_OUT_PATH } from '../../auth/authClient'
 import type { FetchLike } from '../sendOnce'
 import { replyForSignIn, validationReply, type MockReply } from './mockReplies'
 import { findScenario } from './mockScenarios'
@@ -26,6 +26,21 @@ function readUserName(body: string | undefined): string | null {
   const { userName, password } = parsed as { userName?: unknown; password?: unknown }
   if (typeof userName !== 'string' || userName.trim() === '') return null
   if (typeof password !== 'string' || password === '') return null
+  return userName
+}
+
+// A forgot-password call has a user name of 1 to 100 characters, as the contract says. Which user name it is does not matter: the answer is the same for all.
+function readForgotUserName(body: string | undefined): string | null {
+  if (body === undefined) return null
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(body)
+  } catch {
+    return null
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null
+  const { userName } = parsed as { userName?: unknown }
+  if (typeof userName !== 'string' || userName.length < 1 || userName.length > 100) return null
   return userName
 }
 
@@ -85,7 +100,7 @@ function tokenOf(headers: Readonly<Record<string, string>>): string | null {
   return found.startsWith('Bearer ') ? found.slice('Bearer '.length) : null
 }
 
-// A fetch that answers by itself, for the API client of the app. It knows sign-in and sign-out, and the Pulp calls of the contract (pulpMock.ts). A path that it
+// A fetch that answers by itself, for the API client of the app. It knows sign-in, sign-out, forgot password, and the Pulp calls of the contract (pulpMock.ts). A path that it
 // does not know is a 404.
 export function createMockFetch(options: MockFetchOptions = {}): FetchLike {
   const now = options.now ?? Date.now
@@ -105,6 +120,11 @@ export function createMockFetch(options: MockFetchOptions = {}): FetchLike {
   }
   return async (url, init) => {
     if (url.endsWith(SIGN_OUT_PATH)) return respond({ status: 204, body: '', delayMs: 0 })
+    if (url.endsWith(FORGOT_PASSWORD_PATH)) {
+      // The same answer for every user name that is well formed, as the contract says: it never tells which accounts exist.
+      if (readForgotUserName(init.body) === null) return respond(validationReply())
+      return respond({ status: 202, body: '', delayMs: 0 })
+    }
     if (url.endsWith(SIGN_IN_PATH)) {
       const userName = readUserName(init.body)
       issued += 1

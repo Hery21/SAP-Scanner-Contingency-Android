@@ -50,7 +50,7 @@ contract examples (`api/components/examples`), so the mock cannot drift from the
 | `badgateway` | A 502 HTML page from a proxy, not the contract |
 | `legacy` | The answer of the old signInMobile, not the contract |
 
-Any other user name is a wrong password. An empty user name or password is a validation error. Sign-out always works. `badgateway` and
+Any other user name is a wrong password. An empty user name or password is a validation error. Sign-out always works. Forgot password answers 202, with no body, for every user name that is well formed. `badgateway` and
 `legacy` exist to prove that the app refuses what the contract does not allow.
 
 ## Three ways to run without the real backend
