@@ -13,7 +13,7 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2317
+- Total tests passing: 2328
 - Test files: 100
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
@@ -875,3 +875,19 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - Not done: the two mocks answer 202 for every user name until unit 10.1d, so their tests from 10.1 and 10.1b describe the old behaviour until then; the screen (10.2); the backend.
 - Not verified: no device, no emulator.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass, and `npm run api:lint` passes.
+
+#### 10.1d — The two mocks tell a directory account and a locked account — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| A new scenario `ldap` (signs in as an operator; forgot password answers it 409), in the app and on the mock server | src/api/mock/mockScenarios.ts, tools/mock-api/scenarios.mjs | ab61df1 (feat) |
+| Forgot password in the mock of the app: 202 with no body, 403 `ACCOUNT_LOCKED` for `locked`, 409 `PASSWORD_NOT_RESETTABLE` for `ldap` | src/api/mock/mockReplies.ts, src/api/mock/mockFetch.ts | ab61df1 (feat) |
+| The same on the mock server | tools/mock-api/scenarios.mjs, tools/mock-api/server.mjs | ab61df1 (feat) |
+| The two README tables have the new scenario, and say what forgot password answers | src/api/README.md, tools/mock-api/README.md | ab61df1 (feat) |
+| Tests, written again from 10.1 and 10.1b: every scenario user name but `locked` and `ldap`, and an unknown one, get the same 202; `locked` and `ldap` (also in capitals) get their answers; 100 and 101 characters; bad bodies; a GET | src/api/mock/forgotPasswordMock.test.ts, tools/mock-api/forgotPassword.test.ts | 325f60b (test) |
+- Seen failing first: the two rewritten test files were run before the code and failed (`locked` and `ldap` got a 202, and `ldap` was not a scenario). The plan stops if they pass.
+- The two test files of 10.1 and 10.1b said that every user name gets a 202. That is no longer true (unit 10.1c), so they were replaced as a whole.
+- The mock of the app builds the 403 from the sign-in example `accountLocked`, and the 409 from a body in the code that is the same as the example in the path file. The mock server does the same.
+- What you see on a screen: nothing yet. With the mock on, forgot password for `locked` or `ldap` will show its message once the screen of unit 10.2 calls it.
+- Not done: the screen (10.2); the backend.
+- Not verified: no device, no emulator.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
