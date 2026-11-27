@@ -1,5 +1,5 @@
 // The mock API server, for development. Start it with: npm run mock:api
-// It answers sign-in and sign-out as api/openapi.yaml says. See tools/mock-api/README.md.
+// It answers sign-in, sign-out and forgot password as api/openapi.yaml says. See tools/mock-api/README.md.
 import { Buffer } from 'node:buffer'
 import { createServer } from 'node:http'
 import process from 'node:process'
@@ -16,6 +16,7 @@ import {
 
 const SIGN_IN_PATH = '/api/v1/auth/sign-in'
 const SIGN_OUT_PATH = '/api/v1/auth/sign-out'
+const FORGOT_PASSWORD_PATH = '/api/v1/auth/forgot-password'
 const SCENARIOS_PATH = '/__mock/scenarios'
 const MAX_BODY_CHARS = 64 * 1024
 
@@ -118,6 +119,34 @@ async function handleSignOut(request, response) {
   return send(response, 204)
 }
 
+// Returns { userName } when the request body is valid, or { detail } saying what is wrong. There is no password in this call.
+function readUserName(text, tooLarge) {
+  if (tooLarge) return { detail: 'The body is too large.' }
+  let body
+  try {
+    body = JSON.parse(text)
+  } catch {
+    return { detail: 'The body must be JSON.' }
+  }
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    return { detail: 'The body must be a JSON object.' }
+  }
+  const { userName } = body
+  if (typeof userName !== 'string' || userName.length < 1 || userName.length > 100) {
+    return { detail: 'userName is required and may have up to 100 characters.' }
+  }
+  return { userName }
+}
+
+// 202 with no body for every user name that is well formed, whatever the scenario is: the contract says that the call must not tell which accounts exist.
+async function handleForgotPassword(request, response) {
+  if (request.method !== 'POST') return sendMethodNotAllowed(response, 'POST')
+  const { text, tooLarge } = await readBody(request)
+  const user = readUserName(text, tooLarge)
+  if (user.detail) return sendReply(response, validationReply(user.detail))
+  return send(response, 202)
+}
+
 function handleScenarios(request, response, options) {
   if (request.method !== 'GET') return sendMethodNotAllowed(response, 'GET')
   const body = JSON.stringify({
@@ -137,6 +166,7 @@ async function route(request, response, options) {
     if (request.method === 'OPTIONS') return send(response, 204)
     if (pathname === SIGN_IN_PATH) return await handleSignIn(request, response, options)
     if (pathname === SIGN_OUT_PATH) return await handleSignOut(request, response)
+    if (pathname === FORGOT_PASSWORD_PATH) return await handleForgotPassword(request, response)
     if (pathname === SCENARIOS_PATH) return handleScenarios(request, response, options)
     const body = JSON.stringify({ title: 'Not found', status: 404 })
     return send(response, 404, 'application/json; charset=utf-8', body)

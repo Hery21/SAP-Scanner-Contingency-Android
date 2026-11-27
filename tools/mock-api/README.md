@@ -46,9 +46,9 @@ listed is answered like a wrong password.
 | `badgateway` | 502 with an HTML page, as a proxy would send |
 | `legacy` | 201 in the shape of the old signInMobile, which the app must refuse |
 
-A request without a user name or a password is answered 400 VALIDATION_ERROR. Sign-out always answers 204.
+A request without a user name or a password is answered 400 VALIDATION_ERROR. Sign-out always answers 204. Forgot password (`POST /api/v1/auth/forgot-password`) answers 202 with no body for every user name that is well formed, whatever the scenario is, and 400 VALIDATION_ERROR for any other body.
 
-The sign-in answer carries the profile of the user (`whCode`, `whLoc`, `loading`). This server answers sign-in and sign-out only: the calls of the Pulp loading screens
+The sign-in answer carries the profile of the user (`whCode`, `whLoc`, `loading`). This server answers sign-in, sign-out and forgot password only: the calls of the Pulp loading screens
 are answered by the mock inside the app (`src/api/README.md`).
 
 ## Also
