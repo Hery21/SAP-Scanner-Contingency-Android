@@ -128,10 +128,10 @@ function WriteButton({ onOutcome }: { onOutcome: (outcome: WriteOutcome) => void
 }
 
 describe('SignInScreen: what is on it', () => {
-  it('shows the title and the reason, in Indonesian at first', () => {
+  it('shows the title, in Indonesian at first, and not the reason under it: that is switched off', () => {
     renderScreen()
     expect(screen.getByTestId('sign-in-title').props.children).toBe(idMessages.signIn.title)
-    expect(screen.getByTestId('sign-in-reason').props.children).toBe(idMessages.signIn.reason)
+    expect(screen.queryByTestId('sign-in-reason')).toBeNull()
   })
   it('shows the warehouse photo above the card', () => {
     renderScreen()
@@ -166,11 +166,10 @@ describe('SignInScreen: what is on it', () => {
 })
 
 describe('SignInScreen: it follows the language of the header', () => {
-  it('changes the title, the labels and the reason to English, and back', () => {
+  it('changes the title and the labels to English, and back', () => {
     renderScreen()
     fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
     expect(screen.getByTestId('sign-in-title').props.children).toBe(enMessages.signIn.title)
-    expect(screen.getByTestId('sign-in-reason').props.children).toBe(enMessages.signIn.reason)
     expect(screen.getByLabelText(enMessages.signIn.userName)).toBeTruthy()
     expect(screen.getByLabelText(enMessages.signIn.password)).toBeTruthy()
     expect(screen.getByLabelText(enMessages.signIn.showPassword)).toBeTruthy()
@@ -567,5 +566,112 @@ describe('SignInScreen: the look', () => {
     renderScreen()
     expect(screen.getByTestId('sign-in-title').props.accessibilityRole).toBe('header')
     expect(screen.getByTestId('sign-in-brand').props.accessibilityRole).toBeUndefined()
+  })
+})
+describe('SignInScreen: a field that is left empty', () => {
+  // A field is left when it loses the focus: the TextInput gets its blur event.
+  const leave = (label: string) => fireEvent(screen.getByLabelText(label), 'blur')
+  const userNameError = () => screen.queryByTestId('sign-in-user-name-error')
+  const passwordError = () => screen.queryByTestId('sign-in-password-error')
+
+  it('says nothing at first', () => {
+    renderScreen()
+    expect(userNameError()).toBeNull()
+    expect(passwordError()).toBeNull()
+  })
+
+  it('says that the user name is required when it is left empty, and says nothing of the password', () => {
+    renderScreen()
+    leave(idMessages.signIn.userName)
+    const error = screen.getByTestId('sign-in-user-name-error')
+    expect(error.props.children).toBe(idMessages.signIn.userNameRequired)
+    expect(error.props.accessibilityRole).toBe('alert')
+    expect(passwordError()).toBeNull()
+  })
+
+  it('says that the password is required when it is left empty, and says nothing of the user name', () => {
+    renderScreen()
+    leave(idMessages.signIn.password)
+    expect(screen.getByTestId('sign-in-password-error').props.children).toBe(
+      idMessages.signIn.passwordRequired,
+    )
+    expect(userNameError()).toBeNull()
+  })
+
+  it('counts a user name that is only spaces as empty', () => {
+    renderScreen()
+    fireEvent.changeText(screen.getByLabelText(idMessages.signIn.userName), '   ')
+    leave(idMessages.signIn.userName)
+    expect(screen.getByTestId('sign-in-user-name-error').props.children).toBe(
+      idMessages.signIn.userNameRequired,
+    )
+  })
+
+  it('says nothing about the length: one character is enough, as the owner decided', () => {
+    renderScreen()
+    fill(idMessages, 'a', 'b')
+    leave(idMessages.signIn.userName)
+    leave(idMessages.signIn.password)
+    expect(userNameError()).toBeNull()
+    expect(passwordError()).toBeNull()
+    expect(isDisabled(screen.getByTestId('sign-in-submit'))).toBe(false)
+  })
+
+  it('takes the error away as soon as the field has something, and brings it back when it is emptied again', () => {
+    renderScreen()
+    leave(idMessages.signIn.userName)
+    expect(userNameError()).not.toBeNull()
+    fireEvent.changeText(screen.getByLabelText(idMessages.signIn.userName), 'o')
+    expect(userNameError()).toBeNull()
+    fireEvent.changeText(screen.getByLabelText(idMessages.signIn.userName), '')
+    expect(userNameError()).not.toBeNull()
+  })
+
+  it('keeps the button off while a field is empty, with the error shown', () => {
+    renderScreen()
+    leave(idMessages.signIn.userName)
+    fireEvent.changeText(screen.getByLabelText(idMessages.signIn.password), PASSWORD)
+    expect(userNameError()).not.toBeNull()
+    expect(isDisabled(screen.getByTestId('sign-in-submit'))).toBe(true)
+  })
+
+  it('follows the language of the header', () => {
+    renderScreen()
+    leave(idMessages.signIn.userName)
+    leave(idMessages.signIn.password)
+    fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
+    expect(screen.getByTestId('sign-in-user-name-error').props.children).toBe(
+      enMessages.signIn.userNameRequired,
+    )
+    expect(screen.getByTestId('sign-in-password-error').props.children).toBe(
+      enMessages.signIn.passwordRequired,
+    )
+  })
+
+  it('says what is missing when the Return key cannot send, and sends nothing', () => {
+    const { world } = renderScreen()
+    fireEvent(screen.getByLabelText(idMessages.signIn.password), 'submitEditing')
+    expect(userNameError()).not.toBeNull()
+    expect(passwordError()).not.toBeNull()
+    expect(world.seen.signIn).toHaveLength(0)
+  })
+
+  it('says only what is missing when the Return key cannot send', () => {
+    renderScreen()
+    fireEvent.changeText(screen.getByLabelText(idMessages.signIn.userName), 'operator')
+    fireEvent(screen.getByLabelText(idMessages.signIn.password), 'submitEditing')
+    expect(userNameError()).toBeNull()
+    expect(passwordError()).not.toBeNull()
+  })
+
+  it('does not say that the password is required after a sign-in that cleared it', async () => {
+    renderScreen()
+    fill(idMessages)
+    leave(idMessages.signIn.password)
+    submit()
+    await waitFor(() =>
+      expect(screen.getByLabelText(idMessages.signIn.password).props.value).toBe(''),
+    )
+    expect(passwordError()).toBeNull()
   })
 })
