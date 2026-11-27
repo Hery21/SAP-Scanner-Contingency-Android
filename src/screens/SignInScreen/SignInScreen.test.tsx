@@ -33,6 +33,8 @@ import { APP_TITLE } from '../../navigation/stackOptions'
 
 const signIns: Record<string, ContractExample> = signInExamples
 const PASSWORD = 'S3cret-pass-for-tests'
+// The name of the app is drawn on two lines: the text is the same, with a line break in place of the space.
+const BRAND = APP_TITLE.replace(' ', '\n')
 
 // The whole suite runs next to 40 others, and these tests render a full screen and wait for it to settle. On a loaded machine the
 // default wait of one second was not always enough, and neither was five seconds (the same tests passed alone). A wait that is
@@ -128,10 +130,11 @@ function WriteButton({ onOutcome }: { onOutcome: (outcome: WriteOutcome) => void
 }
 
 describe('SignInScreen: what is on it', () => {
-  it('shows the title, in Indonesian at first, and not the reason under it: that is switched off', () => {
+  it('shows no title and no reason: the name of the app is the heading, and the reason is switched off', () => {
     renderScreen()
-    expect(screen.getByTestId('sign-in-title').props.children).toBe(idMessages.signIn.title)
+    expect(screen.getByText(idMessages.signIn.submit)).toBeTruthy()
     expect(screen.queryByTestId('sign-in-reason')).toBeNull()
+    expect(screen.queryByTestId('sign-in-title')).toBeNull()
   })
   it('shows the warehouse photo above the card', () => {
     renderScreen()
@@ -149,9 +152,9 @@ describe('SignInScreen: what is on it', () => {
     expect(screen.queryByTestId('sign-in-close')).toBeNull()
     expect(screen.queryByText('Tutup')).toBeNull()
   })
-  it('shows the title as a heading for a screen reader', () => {
+  it('shows the word of the button once, on the button, and not again as a title', () => {
     renderScreen()
-    expect(screen.getByTestId('sign-in-title').props.accessibilityRole).toBe('header')
+    expect(screen.getAllByText(idMessages.signIn.submit)).toHaveLength(1)
   })
   it('shows no message at first', () => {
     renderScreen()
@@ -160,21 +163,21 @@ describe('SignInScreen: what is on it', () => {
   })
   it('starts in the language it is given', () => {
     renderScreen({ initialLanguage: 'en' })
-    expect(screen.getByTestId('sign-in-title').props.children).toBe(enMessages.signIn.title)
+    expect(screen.getByText(enMessages.signIn.submit)).toBeTruthy()
     expect(screen.getByLabelText(enMessages.signIn.userName)).toBeTruthy()
   })
 })
 
 describe('SignInScreen: it follows the language of the header', () => {
-  it('changes the title and the labels to English, and back', () => {
+  it('changes the labels and the button to English, and back', () => {
     renderScreen()
     fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
-    expect(screen.getByTestId('sign-in-title').props.children).toBe(enMessages.signIn.title)
+    expect(screen.getByText(enMessages.signIn.submit)).toBeTruthy()
     expect(screen.getByLabelText(enMessages.signIn.userName)).toBeTruthy()
     expect(screen.getByLabelText(enMessages.signIn.password)).toBeTruthy()
     expect(screen.getByLabelText(enMessages.signIn.showPassword)).toBeTruthy()
     fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.id))
-    expect(screen.getByTestId('sign-in-title').props.children).toBe(idMessages.signIn.title)
+    expect(screen.getByText(idMessages.signIn.submit)).toBeTruthy()
   })
   it('keeps what was typed when the language changes', () => {
     renderScreen()
@@ -198,9 +201,9 @@ describe('SignInScreen: it follows the language of the header', () => {
 describe('SignInScreen: the colour scheme', () => {
   it('follows the light and the dark theme', () => {
     renderScreen({ children: <ThemeToggle /> })
-    expect(styleOf(screen.getByTestId('sign-in-title')).color).toBe(lightPalette.text)
+    expect(styleOf(screen.getByTestId('sign-in-brand')).color).toBe(lightPalette.onPrimaryContainer)
     fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(styleOf(screen.getByTestId('sign-in-title')).color).toBe(darkPalette.text)
+    expect(styleOf(screen.getByTestId('sign-in-brand')).color).toBe(darkPalette.onPrimaryContainer)
   })
 })
 
@@ -515,25 +518,25 @@ describe('SignInScreen: the look', () => {
       screen.getByLabelText(idMessages.signIn.userName),
     )
   })
-  it('draws the card in the surface colour with a border, in light and in dark', () => {
+  it('draws the card in the surface colour with no border, in light and in dark', () => {
     renderScreen({ children: <ThemeToggle /> })
     expect(styleOf(screen.getByTestId('sign-in-card')).backgroundColor).toBe(lightPalette.surface)
-    expect(styleOf(screen.getByTestId('sign-in-card')).borderColor).toBe(lightPalette.border)
+    expect(styleOf(screen.getByTestId('sign-in-card')).borderWidth).toBeUndefined()
     fireEvent.press(screen.getByText(TOGGLE_THEME))
     expect(styleOf(screen.getByTestId('sign-in-card')).backgroundColor).toBe(darkPalette.surface)
-    expect(styleOf(screen.getByTestId('sign-in-card')).borderColor).toBe(darkPalette.border)
+    expect(styleOf(screen.getByTestId('sign-in-card')).borderWidth).toBeUndefined()
   })
-  it('shows the name of the app, in the primary colour, in light and in dark', () => {
+  it('shows the name of the app, in the deep blue of the theme, in light and in dark', () => {
     renderScreen({ children: <ThemeToggle /> })
-    expect(screen.getByTestId('sign-in-brand').props.children).toBe(APP_TITLE)
-    expect(styleOf(screen.getByTestId('sign-in-brand')).color).toBe(lightPalette.primary)
+    expect(screen.getByTestId('sign-in-brand').props.children).toBe(BRAND)
+    expect(styleOf(screen.getByTestId('sign-in-brand')).color).toBe(lightPalette.onPrimaryContainer)
     fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(styleOf(screen.getByTestId('sign-in-brand')).color).toBe(darkPalette.primary)
+    expect(styleOf(screen.getByTestId('sign-in-brand')).color).toBe(darkPalette.onPrimaryContainer)
   })
   it('keeps the name of the app the same in both languages, because a brand is not translated', () => {
     renderScreen()
     fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
-    expect(screen.getByTestId('sign-in-brand').props.children).toBe(APP_TITLE)
+    expect(screen.getByTestId('sign-in-brand').props.children).toBe(BRAND)
   })
   it('shows the photo above the card, and a status bar that follows the theme', () => {
     renderScreen()
@@ -562,10 +565,53 @@ describe('SignInScreen: the look', () => {
     expect(screen.getByLabelText(idMessages.signIn.password).props.value).toBe(PASSWORD)
     expect(screen.getByTestId('sign-in-submit')).toBeTruthy()
   })
-  it('keeps the title as a heading and the brand name as plain text, so that a screen reader finds one heading', () => {
+  it('keeps the name of the app as the one heading for a screen reader, now that the title is gone', () => {
     renderScreen()
-    expect(screen.getByTestId('sign-in-title').props.accessibilityRole).toBe('header')
-    expect(screen.getByTestId('sign-in-brand').props.accessibilityRole).toBeUndefined()
+    expect(screen.getByTestId('sign-in-brand').props.accessibilityRole).toBe('header')
+    expect(screen.queryByTestId('sign-in-title')).toBeNull()
+  })
+  it('draws the name of the app on two lines', () => {
+    renderScreen()
+    expect(screen.getByTestId('sign-in-brand').props.children).toContain('\n')
+  })
+  it('keeps the tint inside the box of the photo, with the photo', () => {
+    renderScreen()
+    const box = screen.getByTestId('sign-in-photo-box')
+    expect(box.findAllByProps({ testID: 'sign-in-photo' }).length).toBeGreaterThan(0)
+    expect(box.findAllByProps({ testID: 'sign-in-photo-overlay' }).length).toBeGreaterThan(0)
+  })
+  it('lays a tint and a band over the photo, which a screen reader skips and a finger goes through', () => {
+    renderScreen()
+    const overlay = screen.getByTestId('sign-in-photo-overlay', { includeHiddenElements: true })
+    expect(overlay.props.accessibilityElementsHidden).toBe(true)
+    expect(overlay.props.importantForAccessibility).toBe('no-hide-descendants')
+    expect(overlay.props.pointerEvents).toBe('none')
+  })
+  it('takes the tint away with the photo while the keyboard is open, and brings it back', () => {
+    renderScreen()
+    expect(
+      screen.queryByTestId('sign-in-photo-overlay', { includeHiddenElements: true }),
+    ).not.toBeNull()
+    act(() => {
+      handlers.get(events().show)?.()
+    })
+    expect(
+      screen.queryByTestId('sign-in-photo-overlay', { includeHiddenElements: true }),
+    ).toBeNull()
+    act(() => {
+      handlers.get(events().hide)?.()
+    })
+    expect(
+      screen.queryByTestId('sign-in-photo-overlay', { includeHiddenElements: true }),
+    ).not.toBeNull()
+  })
+  it('lets the card overlap the photo, with rounded top corners and no border', () => {
+    renderScreen()
+    const card = styleOf(screen.getByTestId('sign-in-card'))
+    expect(card.marginTop).toBeLessThan(0)
+    expect(card.borderTopLeftRadius).toBeGreaterThan(0)
+    expect(card.borderTopRightRadius).toBe(card.borderTopLeftRadius)
+    expect(card.borderWidth).toBeUndefined()
   })
 })
 describe('SignInScreen: a field that is left empty', () => {
