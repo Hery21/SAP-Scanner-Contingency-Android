@@ -77,6 +77,8 @@ export const enMessages: Messages = {
       'Your account was deactivated after 30 days without a sign-in. Contact your administrator.',
     PASSWORD_SETUP_REQUIRED:
       'Your password has not been set yet. An e-mail to set it was sent. Check your inbox.',
+    PASSWORD_NOT_RESETTABLE:
+      'The password of this account is managed by the company directory and cannot be reset here.',
     DEVICE_NOT_ALLOWED: 'This account cannot be used in the mobile app.',
     TOKEN_INVALID: 'Your session is not valid. Please sign in again.',
     TOKEN_EXPIRED: 'Your session has expired. Please sign in again.',

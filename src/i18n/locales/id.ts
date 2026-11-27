@@ -78,6 +78,8 @@ export const idMessages: Messages = {
       'Akun Anda dinonaktifkan karena tidak digunakan selama 30 hari. Hubungi administrator.',
     PASSWORD_SETUP_REQUIRED:
       'Kata sandi Anda belum dibuat. Email untuk membuatnya sudah dikirim. Periksa kotak masuk Anda.',
+    PASSWORD_NOT_RESETTABLE:
+      'Kata sandi akun ini dikelola oleh direktori perusahaan dan tidak dapat diatur ulang di sini.',
     DEVICE_NOT_ALLOWED: 'Akun ini tidak dapat digunakan di aplikasi seluler.',
     TOKEN_INVALID: 'Sesi tidak valid. Silakan masuk lagi.',
     TOKEN_EXPIRED: 'Sesi Anda sudah berakhir. Silakan masuk lagi.',

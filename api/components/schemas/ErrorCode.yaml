@@ -10,6 +10,7 @@ enum:
   - ACCOUNT_INACTIVE
   - ACCOUNT_DEACTIVATED
   - PASSWORD_SETUP_REQUIRED
+  - PASSWORD_NOT_RESETTABLE
   - DEVICE_NOT_ALLOWED
   - TOKEN_INVALID
   - TOKEN_EXPIRED
@@ -25,6 +26,7 @@ x-enumDescriptions:
   ACCOUNT_INACTIVE: The account is no longer active.
   ACCOUNT_DEACTIVATED: The account was deactivated after 30 days without a sign-in.
   PASSWORD_SETUP_REQUIRED: A local account has no password yet. A password-setup e-mail was sent.
+  PASSWORD_NOT_RESETTABLE: The password of this account is kept in the company directory and cannot be reset through the app.
   DEVICE_NOT_ALLOWED: This account may not use the mobile app.
   TOKEN_INVALID: The access token is missing or malformed.
   TOKEN_EXPIRED: The access token has expired.

@@ -7,8 +7,9 @@ described under Versioning in README.md.
 
 ### Added
 
-- `POST /api/v1/auth/forgot-password`: asks for an e-mail to set a new password. It needs no token and answers `202` with no body for every request that is well formed,
-  whatever the account is. It answers `400` for a missing user name.
+- `POST /api/v1/auth/forgot-password`: asks for an e-mail to set a new password. It needs no token and answers `202` with no body for a Keycloak account and for a user name that is not known,
+  `409 PASSWORD_NOT_RESETTABLE` for a directory (LDAP) account, `403 ACCOUNT_LOCKED` for a locked account, and `400` for a missing user name.
+- The error code `PASSWORD_NOT_RESETTABLE`.
 
 ## [0.2.0] - draft
 

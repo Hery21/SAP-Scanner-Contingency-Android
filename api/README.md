@@ -138,13 +138,13 @@ The details are in the path files under `paths/pulp.*.yaml`. The rules that matt
 
 ## Notes for the backend: forgot password
 
-- `POST /api/v1/auth/forgot-password` needs no token. It answers `202` with no body for every request that is well formed, and `400 VALIDATION_ERROR` for a missing user name. It says nothing
+- `POST /api/v1/auth/forgot-password` needs no token. It answers `202` with no body for a Keycloak account and for a user name that is not known, `409 PASSWORD_NOT_RESETTABLE` for a directory (LDAP) account, `403 ACCOUNT_LOCKED` for a locked account, and `400 VALIDATION_ERROR` for a missing user name. It says nothing
   else about the account.
-- There are two kinds of account. A **Keycloak** account has its password in Keycloak: send the e-mail that lets the user set a new password. A **directory (LDAP)** account, or a user name that does
-  not exist: send nothing. The answer is the same for all three, so the call cannot be used to find out which user names exist or which kind of account they are.
+- There are two kinds of account. A **Keycloak** account has its password in Keycloak: send the e-mail that lets the user set a new password. A **directory (LDAP)** account (send nothing, answer 409) or a locked account (send nothing, answer 403) is not reset here. A user name that does
+  not exist: send nothing, and answer 202 as for a Keycloak account, so that an unknown user name cannot be told from a known one. The 409 and the 403 do show the kind of account to whoever asks (decided with the owner, so that the app can say it), so limit how often a user name can be asked about.
 - Limit how often an e-mail is sent for one user name and for one address, and still answer `202`.
 - The e-mail, and the page that its link opens, belong to the identity service. The app does not draw a page of its own for this.
-- An account that is locked is unlocked by an administrator in the web app. The app has no call for that.
+- A locked account is unlocked by an administrator in the web app. The app has no call for that: it tells the user to contact the administrator.
 
 ## Open items
 
