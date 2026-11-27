@@ -4,7 +4,7 @@ import errorExamples from '../../api/components/examples/errors.json'
 import { callApi, type ApiClientDeps, type ApiResult } from '../api/callApi'
 import type { FetchLike } from '../api/sendOnce'
 import { BASE_URL, problemOf, type ContractExample, type RecordedCall } from '../api/testSupport'
-import { SIGN_IN_PATH, SIGN_OUT_PATH } from './authClient'
+import { FORGOT_PASSWORD_PATH, SIGN_IN_PATH, SIGN_OUT_PATH } from './authClient'
 import type { SignInPresenter } from './authController'
 import { parseSignInResponse, type Session } from './parseSignInResponse'
 
@@ -40,7 +40,12 @@ export const validationErrorBody = () => problemOf(errors, 'validationError')
 export const invalidCredentialsBody = () => problemOf(signIns, 'invalidCredentials')
 
 export type Reply = { status: number; body?: unknown; delayMs?: number }
-export type Routes = { write?: Reply[]; signIn?: Reply[]; signOut?: Reply[] }
+export type Routes = {
+  write?: Reply[]
+  signIn?: Reply[]
+  signOut?: Reply[]
+  forgotPassword?: Reply[]
+}
 type RouteName = keyof Routes
 
 // The last reply repeats when there are more calls than replies.
@@ -48,11 +53,13 @@ const DEFAULT_REPLIES: Record<RouteName, Reply[]> = {
   write: [{ status: 200, body: { saved: true } }],
   signIn: [{ status: 200, body: signInBody('token-new') }],
   signOut: [{ status: 204 }],
+  forgotPassword: [{ status: 202 }],
 }
 
 function routeOf(url: string): RouteName {
   if (url.endsWith(SIGN_IN_PATH)) return 'signIn'
   if (url.endsWith(SIGN_OUT_PATH)) return 'signOut'
+  if (url.endsWith(FORGOT_PASSWORD_PATH)) return 'forgotPassword'
   return 'write'
 }
 
@@ -63,7 +70,7 @@ export type World = {
 
 // A fake server for the real client. Replies are chosen by URL, so the order of other calls does not matter.
 export function makeWorld(routes: Routes = {}): World {
-  const seen: World['seen'] = { write: [], signIn: [], signOut: [] }
+  const seen: World['seen'] = { write: [], signIn: [], signOut: [], forgotPassword: [] }
   const fetchImpl: FetchLike = async (url, init) => {
     const route = routeOf(url)
     seen[route].push({ url, method: init.method, headers: { ...init.headers }, body: init.body })
