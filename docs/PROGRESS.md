@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2547
-- Test files: 108
+- Total tests passing: 2634
+- Test files: 113
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -981,4 +981,21 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - What you see on a screen: nothing. `npm run builder` prints where it listens and which pages may use it.
 - Not done: the page (unit 11.2); deleting from the page and the preview (11.3). The server has not been used by a page yet, and has never run the real runner: the tests use a runner that only writes down how it was called.
 - Not verified: the tests need `git` and run `node` on a folder in the temporary folder. A real plan through the server, on a device or on the web build, has not been tried. The runner may count some files as changes that this server does not (the server leaves out .phase-runner and says the rest): the runner has the last word.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 11.2 — The logic of the menu builder page: the draft, the check, the plan and the client — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| `readDraft` reads the draft from the generated file (the screen of a menu node is found by its id; a file that is not as the builder writes it is refused, with the place that is wrong). The edits of the draft: add a category, a group and a screen; take out a category, a group or a screen; move one up or down; change the title of a category or a group; change a screen. Each gives the new draft or why it could not be made, and never changes the draft that came in | src/devtools/menuBuilder/draft.ts | 4258158 (feat) |
+| The fields and checks of the library (`LIBRARY_FIELDS`, `LIBRARY_LOOKUPS`), `newScreen` (the fields of a loading, a scan counted against the quantity, the posting of the Pulp loadings, a loading type that no other screen has), `freeLoadingType`, the edits of the fields of a screen (add, take out, replace, move) and `setListMode` | src/devtools/menuBuilder/screenEdit.ts | 4258158 (feat) |
+| `surroundingsOf`: the screens and categories that are written by hand, from the menu and the screens as the registry has them; `soonCategoryIds`: the categories that a category of the builder may take over | src/devtools/menuBuilder/surroundings.ts | 4258158 (feat) |
+| `planFor`: the check of the draft (an error stops it, a warning does not) and the plan of unit 11.0 in one call, with the words of the plan maker when it cannot (a unit that is not a number, nothing to do) and a stop for a title that gives a file name that the server would refuse (no letter or digit, or cut at a dash after 40 characters). `bodyOf`: what the server takes | src/devtools/menuBuilder/planFor.ts | 4258158 (feat) |
+| `createBuilderClient`: the token (asked for once, kept, asked for again once when the server does not know it), the state of the project, sending a plan, a job, and `run`, which sends a plan and looks at the job until it is over. A job that failed is an answer; only a call that did not work is an error, with words that say how to start the server | src/devtools/menuBuilder/builderClient.ts | 4258158 (feat) |
+| Tests: the draft read back from what `emitGeneratedFile` writes (the same draft), every edit and every way that it can fail; the library, `newScreen` passing the check of the builder and being written out and read back as the same screen, the field edits, `setListMode` in both directions; the surroundings; `planFor` and `bodyOf`; the client against a fake that answers as the server of unit 11.1 does (the token, a refused token, a server that is not there, an answer that is not JSON or has the wrong shape, a plan, a refused plan, a job followed to its end, a job that failed, too many looks) | src/devtools/menuBuilder/*.test.ts, menuBuilder.testSupport.ts | 35ba30c (test) |
+- Seen failing first: the five test files were run before the code and failed, because the modules did not exist (the plan stops if they pass).
+- Why the page is split: the page of the menu builder was to be this unit. Everything under it that does not need a screen is here, where it is tested with fakes; the screen is unit 11.3 (the route /dev/menu-builder in the web build, the list, the form with the en and id tabs, the apply button), and the preview of the draft with the real MenuScreen and SpecScreen is 11.4.
+- Decided with the owner (unit 11.1): the page calls the server at http://127.0.0.1:8004 from the web build at http://localhost:8081 only. The client takes `fetch` and the address as arguments, so the page gives it both and no test needs a server.
+- What you see on a screen: nothing. This unit has no screen.
+- Not verified: the client has not talked to the real server of unit 11.1: its tests use a fake that follows the answers of that server as they are written in tools/menu-builder/handler.mjs. The first real call will be from the page. No screen, no web build, no device.
+- Open: a category of the builder has no photo above its hero card, and the hero card of MenuScreen has a negative top margin that assumes one; this has not been looked at on a screen and is not changed here.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
