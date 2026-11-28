@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2477
-- Test files: 107
+- Total tests passing: 2547
+- Test files: 108
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -965,4 +965,20 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - What you see on a screen: nothing. The generated file is empty, so Home and Pulp are as before.
 - Not done: the page of the builder (unit 11.1); reading the draft from the generated file; the screens of Pulp are not editable by the builder.
 - Not verified: no device, no emulator. A plan of the builder has not run on this repository yet. The contract tests (pulpContract.test.ts, specIntegrity.test.ts) look at every screen in SCREENS, so the first screen that the builder writes may be stopped by them: that is what they are for.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 11.1 — The server of the menu builder page — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The server: `GET /__builder/token`, `GET /__builder/state`, `POST /__builder/apply-plan` and `GET /__builder/job/<id>`. It listens on 127.0.0.1 (port 8004), gives a token to the pages that it was told about (Host and Origin), writes a plan in .phase-runner/plans, and runs it with the phase-runner as a job: a dry run first, then for real | tools/menu-builder/server.mjs, handler.mjs | 9b286a9 (feat) |
+| What it takes as a plan: every step is checked against lists and built again from the parts that it knows (the files of the builder only, never Pulp; the commands of the builder only; a commit after the four checks) | tools/menu-builder/validatePlan.mjs | 9b286a9 (feat) |
+| The README, and `npm run builder` | tools/menu-builder/README.md, package.json | 9b286a9 (feat) |
+| Tests (70): the server is started for real over a folder of its own with a runner that only writes down how it was called, and called over HTTP. Who may use it (Origin, Host, token, preflight, methods, body); the plans of the menu builder for a new category, a changed title, a deleted screen, a deleted category and a renamed group are taken; 33 kinds of plan are refused and write nothing; the plan file can be imported by the runner; a dry run, then the real run; a dry run that stops is not followed; one plan at a time; not on main; a plan file with other content; the state; a plan that takes too long; the command line | tools/menu-builder/builderServer.test.ts | 06904a9 (test) |
+- Seen failing first: the test was run before the server existed and failed (the plan stops if it passes).
+- Decided with the owner: the flow of the mirror app (a list, an edit form, en and id), the token protocol of the table project, and the phase-runner underneath, so that a menu change gets its tests first, the four checks and the commits, and is put back if a check stops. Each apply makes up to three commits on the branch that is checked out.
+- builderHandler.ts of the table project (where its Host and Origin checks are) was not seen, only the plugin that loads it. The checks here are written for this server: the Host must be 127.0.0.1 or localhost with the port of the server, and the Origin must be on a list (http://localhost:8081 and http://127.0.0.1:8081, and `--origin`).
+- The page cannot send a regular expression, so the server puts the one of the branch check itself. A plan is written with the steps as JSON.
+- What you see on a screen: nothing. `npm run builder` prints where it listens and which pages may use it.
+- Not done: the page (unit 11.2); deleting from the page and the preview (11.3). The server has not been used by a page yet, and has never run the real runner: the tests use a runner that only writes down how it was called.
+- Not verified: the tests need `git` and run `node` on a folder in the temporary folder. A real plan through the server, on a device or on the web build, has not been tried. The runner may count some files as changes that this server does not (the server leaves out .phase-runner and says the rest): the runner has the last word.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
