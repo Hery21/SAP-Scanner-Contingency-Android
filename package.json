@@ -42,6 +42,7 @@
   },
   "scripts": {
     "mock:api": "node tools/mock-api/server.mjs",
+    "builder": "node tools/menu-builder/server.mjs",
     "release:bump": "node tools/release/bump-version.mjs",
     "release:check": "node tools/release/check-release.mjs",
     "release:sign": "node tools/release/patch-signing.mjs",
