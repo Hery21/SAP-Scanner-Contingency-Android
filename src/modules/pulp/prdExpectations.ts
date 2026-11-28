@@ -17,7 +17,7 @@ export type PrdField = {
 export type PrdScreen = {
   readonly id: string
   readonly title: string
-  readonly loadingType: 1 | 2 | 3
+  readonly loadingType: 1 | 2 | 3 | 4 | 5
   // IWI and Breakbulk scan the batches one by one. Container retrieves them.
   readonly list: 'scan' | 'retrieve'
   readonly successEn: string
