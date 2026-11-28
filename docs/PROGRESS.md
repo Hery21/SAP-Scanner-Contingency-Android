@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-11-27
+Last updated: 2026-11-28
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2407
-- Test files: 103
+- Total tests passing: 2477
+- Test files: 107
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -948,3 +948,21 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - What you see on a screen: nothing. This unit adds a document.
 - Not verified: that a category added by the guide works on the trial branch, on a device or on an emulator. Nobody has added a category with it yet.
 - Automated checks: format check passes on the two docs. No code changed.
+
+#### 11.0 — The core of the menu builder — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The draft (a category with groups and screens), the text of a screen file (the field library, a spread, or written out), of the file that holds the menu, of the entries of the PRD and of the tests of a category | src/devtools/menuBuilder/model.ts, emit.ts | d8495b7 (feat) |
+| What is wrong with a draft, as errors and warnings (ids, both languages, {docId}, the checks and the fields that they send, the target of the count, the path, the loading type, who sees it, an icon) | src/devtools/menuBuilder/validate.ts | d8495b7 (feat) |
+| A plan of the phase-runner for a change of the draft: it creates, rewrites and deletes the files, writes the tests first and sees them fail, writes the menu, checks, commits and records | src/devtools/menuBuilder/emitPlan.ts | d8495b7 (feat) |
+| The file that the builder writes (empty now), and `mergeGenerated`, which puts a category of the builder in the place of the hand-written node with its id. The registry reads both | src/modules/generated, src/modules/registry.ts | d8495b7 (feat) |
+| The entries of the PRD may have a loading type of 1 to 5, like a spec | src/modules/pulp/prdExpectations.ts | d8495b7 (feat) |
+| Tests: a screen that is written out is the same screen when it is read again (the three of Pulp and two of the builder); the file of the menu, the PRD file and the test of a category; every rule of the validation; the plan for a category that is new, a screen that is rewritten or deleted, a category that is gone, a change of the menu only, and what it refuses; mergeGenerated | src/devtools/menuBuilder/*.test.ts, src/modules/generated/mergeGenerated.test.ts | b0c14f9 (test) |
+- Seen failing first: the tests were run before the code and failed, because the modules did not exist (the plan stops if they pass).
+- How a plan of the builder works: it needs unit 11.0 (the registry reads src/modules/generated/generatedMenus.ts), and it stops at once if the generated file is not as the page of the builder last read it. A screen of Pulp is written by hand and is not touched. A category of the builder takes the place of a "soon" node with the same id (APR, APR SMG, APY, BIN TO BIN, IHP).
+- The icon of a tile on Home, and of the hero of a submenu, is the icon that is named like the id of the category (MenuScreen: isIconName(node.id)). The rows of a submenu all have the truck icon. So the builder offers the ids of the icons that exist, and warns about any other id: the tile is drawn without an icon until the developer adds one to src/components/Icon/Icon.tsx.
+- The entries of the PRD that a plan writes are made from the draft, and say so in the file (the line UNCHECKED AGAINST THE PRD): the owner compares them with the PRD by hand. The record of each plan lists the files that still have the mark.
+- What you see on a screen: nothing. The generated file is empty, so Home and Pulp are as before.
+- Not done: the page of the builder (unit 11.1); reading the draft from the generated file; the screens of Pulp are not editable by the builder.
+- Not verified: no device, no emulator. A plan of the builder has not run on this repository yet. The contract tests (pulpContract.test.ts, specIntegrity.test.ts) look at every screen in SCREENS, so the first screen that the builder writes may be stopped by them: that is what they are for.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
