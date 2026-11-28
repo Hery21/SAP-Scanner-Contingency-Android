@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2634
-- Test files: 113
+- Total tests passing: 2728
+- Test files: 117
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -998,4 +998,24 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - What you see on a screen: nothing. This unit has no screen.
 - Not verified: the client has not talked to the real server of unit 11.1: its tests use a fake that follows the answers of that server as they are written in tools/menu-builder/handler.mjs. The first real call will be from the page. No screen, no web build, no device.
 - Open: a category of the builder has no photo above its hero card, and the hero card of MenuScreen has a negative top margin that assumes one; this has not been looked at on a screen and is not changed here.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 11.3 — The page of the menu builder, at /dev/menu-builder — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The state of the page as a reducer: select; add a category, a group and a screen (a new screen is right as it stands, with a loading type that nobody has, hand-written screens included); delete; move; change a title in a language, the text of success, the loading type, the list and who sees it; add a field of the library, a text field and a dropdown (the choices are typed as `A\|Morning\|Pagi; B\|Night`), take a field out or move it; the unit and the title of the plan; "applied" (what was built is the new base) and "discard". An edit that cannot be made gives a notice and leaves the draft as it was | src/devtools/menuBuilder/builderReducer.ts | b5e504c (feat) |
+| The rows of the tree, the selections, where an add goes, the names that are taken, who sees a screen, and the reader of the choices of a dropdown | src/devtools/menuBuilder/treeRows.ts | b5e504c (feat) |
+| What the page does with the server: looking at the project, running a plan as a check (a dry run) or an apply, following the job, and looking at the project again; and when a plan may be sent (not while one runs, not on main, not with files that are changed, not with an error in the draft) | src/devtools/menuBuilder/runControl.ts | b5e504c (feat) |
+| The draft and the surroundings are read from the app (the generated menu, the registry, the icons), and the hook that holds the state, the problems, the plan and the run | src/devtools/menuBuilder/appContext.ts, useMenuBuilder.ts | b5e504c (feat) |
+| The screen: the menu with move and delete, the add panel (the id of a category names its icon, and the icons that exist and are free are offered, the tiles that say "not available yet" first), the editor, the fields, and the plan with its problems, buttons and the lines of the runner | src/screens/MenuBuilderScreen/*.tsx | b5e504c (feat) |
+| The route, which turns the page off outside the web build in development | src/app/dev/menu-builder.tsx | b5e504c (feat) |
+| Tests: the reducer, the tree helpers and the run control (67); and the page over a fake of the server (27): what it shows, selecting and editing, fields, adding, moving, deleting, the problems, a plan that is checked and one that is applied, files that are changed, a server that is not there, the page that is off | src/devtools/menuBuilder/*.test.ts, src/screens/MenuBuilderScreen/MenuBuilderScreen.test.tsx | 752e386 (test) |
+- Seen failing first: the four test files were run before the code and failed, because the modules did not exist (the plan stops if they pass).
+- How to use it: `npm run builder` in one terminal, `npm run web` in another, and open http://localhost:8081/dev/menu-builder. Edit the draft, type the unit number (like 11.5) and a title, press Check (a dry run, which writes nothing), then Apply. The tree of the project must be clean and the branch must not be main.
+- What you see on a screen: a page with the menu that the builder made (empty at first), an Add card, an Edit card, and a Plan card. Nothing in the app points to it: it is opened by its address.
+- Decided with the owner: the dropdown field is made here with its choices typed in one line (the real TextField has no multiline); a field that was made here is changed by taking it out and adding it again, and the checks of a field (what a field asks the server) are not edited here: only the fields of the library keep theirs; who sees a screen is "everyone" or the access of Pulp (A01 and X), and any other condition that is in a file is kept and shown as custom.
+- The inputs of a form that holds typed text start again from nothing through a `key`, and not through an effect that sets state: AddForm (in AddPanel, keyed by what was added and what is selected) and NewFieldForm (in FieldsPanel, keyed by the screen and the number of its fields). What is being added (the kind) and the kind of a new field stay in the panel, so that several can be added in a row. The first run of this unit was stopped by `npm run lint`: the rule react-hooks/set-state-in-effect of the project refused the effects that cleared the inputs (https://react.dev/learn/you-might-not-need-an-effect).
+- Not verified: no web build was opened, no screen and no device: how the page looks, scrolls and fits is not known. The page tests ran green in this plan, but they test the page over a fake of the server, with the real Button, TextField and SelectField, and have not been tried against the real server (that is the first Apply from the page). The theme names that it uses were checked in src/theme/tokens.ts by the plan.
+- Not done: the preview of the draft with the real MenuScreen and SpecScreen (unit 11.4); editing the checks of a field and the loading of a screen that is not the Pulp one; a link to the page from the app; the screens of Pulp (they are written by hand and the page does not edit them). The hero card of MenuScreen has a negative top margin that assumes a photo: a category that the builder made has none, and nobody has looked at it.
+- The page is part of the app that is built, because the route is in src/app. It draws nothing outside the web build in development (`enabled` is `__DEV__` and the web), but its code is in the bundle of a release build unless Metro leaves out the code behind `__DEV__`: not checked.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
