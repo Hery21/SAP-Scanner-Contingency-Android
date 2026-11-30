@@ -2,14 +2,15 @@ import type { PropsWithChildren } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-// The small pieces that the panels of the menu builder page are made of. The page is a tool for the developer, in English only (the texts that it edits are in both languages).
+// The small pieces that the cards of the menu builder page are made of. The page is a tool for the developer, in English (the texts that it edits are in both languages).
 
-// A card with a heading.
+// A card with a heading, and under it, when there is one, a sentence that says what the card is for.
 export function Section({
   title,
+  intro,
   testID,
   children,
-}: PropsWithChildren<{ title: string; testID?: string }>) {
+}: PropsWithChildren<{ title: string; intro?: string; testID?: string }>) {
   const { theme } = useAppTheme()
   return (
     <View
@@ -23,17 +24,20 @@ export function Section({
         backgroundColor: theme.colors.surface,
       }}
     >
-      <Text
-        accessibilityRole="header"
-        style={{
-          color: theme.colors.text,
-          fontFamily: theme.typography.family.bold,
-          fontSize: theme.typography.size.titleSmall,
-          lineHeight: theme.typography.lineHeight.titleSmall,
-        }}
-      >
-        {title}
-      </Text>
+      <View style={{ gap: theme.spacing.xs }}>
+        <Text
+          accessibilityRole="header"
+          style={{
+            color: theme.colors.text,
+            fontFamily: theme.typography.family.bold,
+            fontSize: theme.typography.size.titleSmall,
+            lineHeight: theme.typography.lineHeight.titleSmall,
+          }}
+        >
+          {title}
+        </Text>
+        {intro === undefined ? null : <Hint>{intro}</Hint>}
+      </View>
       {children}
     </View>
   )
@@ -184,6 +188,72 @@ export function MonoLines({ lines, testID }: { lines: readonly string[]; testID?
           {line}
         </Text>
       ))}
+    </View>
+  )
+}
+
+// A box that explains: what the thing on this step is, in a few plain lines.
+export function Explain({
+  title,
+  lines,
+  testID,
+}: {
+  title: string
+  lines: readonly string[]
+  testID?: string
+}) {
+  const { theme } = useAppTheme()
+  return (
+    <View
+      testID={testID}
+      style={{
+        gap: theme.spacing.xs,
+        padding: theme.spacing.md,
+        borderRadius: theme.radius.medium,
+        borderLeftWidth: 4,
+        borderLeftColor: theme.colors.primary,
+        backgroundColor: theme.colors.fieldFill,
+      }}
+    >
+      <Text
+        style={{
+          color: theme.colors.text,
+          fontFamily: theme.typography.family.semibold,
+          fontSize: theme.typography.size.body,
+          lineHeight: theme.typography.lineHeight.body,
+        }}
+      >
+        {title}
+      </Text>
+      {lines.map((line, at) => (
+        <Text
+          key={String(at)}
+          style={{
+            color: theme.colors.text,
+            fontFamily: theme.typography.family.regular,
+            fontSize: theme.typography.size.bodySmall,
+            lineHeight: theme.typography.lineHeight.bodySmall,
+          }}
+        >
+          {line}
+        </Text>
+      ))}
+    </View>
+  )
+}
+
+// An input with what it is for written under it: every input of the page has one, so that nobody has to guess. The help is required on purpose.
+export function FieldBlock({
+  help,
+  example,
+  testID,
+  children,
+}: PropsWithChildren<{ help: string; example?: string; testID?: string }>) {
+  const { theme } = useAppTheme()
+  return (
+    <View style={{ gap: theme.spacing.xs }}>
+      {children}
+      <Hint testID={testID}>{example === undefined ? help : help + ' Example: ' + example}</Hint>
     </View>
   )
 }

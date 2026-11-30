@@ -3,16 +3,18 @@ import { GENERATED_CATEGORIES, GENERATED_SCREENS } from '../../modules/generated
 import { MENU, SCREENS } from '../../modules/registry'
 import type { BuilderEnv } from './builderReducer'
 import { readDraft } from './draft'
+import type { BaseTile } from './guide'
 import type { BuilderState } from './model'
 import { soonCategoryIds, surroundingsOf } from './surroundings'
 
-// What the page needs to know to start: the draft that is on the disk, what the check needs to know about the rest of the app, the icons that exist, and the categories
-// that still say "not available yet" (a category of the builder with the same id takes their place).
+// What the page needs to know to start: the draft that is on the disk, what the check needs to know about the rest of the app, the icons that exist, the categories that still
+// say "not available yet" (a category of the builder with the same id takes their place), and the tiles of Home as the menu has them.
 export type BuilderContext = {
   readonly base: BuilderState
   readonly env: BuilderEnv
   readonly iconNames: readonly string[]
   readonly soonIds: readonly string[]
+  readonly homeTiles?: readonly BaseTile[]
 }
 export type LoadedContext =
   | { readonly ok: true; readonly context: BuilderContext }
@@ -24,6 +26,7 @@ export function loadAppContext(): LoadedContext {
   try {
     const base = readDraft(GENERATED_CATEGORIES, GENERATED_SCREENS)
     const made = new Set(GENERATED_SCREENS.map((spec) => spec.id))
+    const madeCategories = new Set(GENERATED_CATEGORIES.map((category) => category.id))
     const around = surroundingsOf({
       menu: MENU,
       screens: SCREENS,
@@ -34,6 +37,11 @@ export function loadAppContext(): LoadedContext {
     const handwrittenLoadingTypes = SCREENS.filter((spec) => !made.has(spec.id)).map(
       (spec) => spec.post.loadingType,
     )
+    const homeTiles = (MENU.children ?? []).map((node): BaseTile => ({
+      id: node.id,
+      title: node.title,
+      kind: node.soon === true ? 'soon' : madeCategories.has(node.id) ? 'builder' : 'handwritten',
+    }))
     return {
       ok: true,
       context: {
@@ -41,6 +49,7 @@ export function loadAppContext(): LoadedContext {
         env: { around, handwrittenLoadingTypes },
         iconNames: ICON_NAMES,
         soonIds: soonCategoryIds(MENU),
+        homeTiles,
       },
     }
   } catch (error) {
