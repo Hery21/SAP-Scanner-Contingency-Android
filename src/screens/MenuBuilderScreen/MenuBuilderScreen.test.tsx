@@ -63,6 +63,13 @@ function makeContext(base: BuilderState, tiles: BaseTile[]): LoadedContext {
       iconNames: ICONS,
       soonIds: ['aprSmg', 'apy'],
       homeTiles: tiles,
+      handwrittenItems: {
+        pulp: [
+          { id: 'loadingIwi', title: t('Loading IWI'), kind: 'form' },
+          { id: 'loadingLcrBreakbulk', title: t('Loading LCR Breakbulk'), kind: 'form' },
+          { id: 'loadingLcrContainer', title: t('Loading LCR Container'), kind: 'form' },
+        ],
+      },
     },
   }
 }
@@ -172,51 +179,66 @@ const type = (testID: string, text: string) =>
 const valueOf = (testID: string): unknown => screen.getByTestId(testID).props.value
 // The words of an element that holds text itself (a Text). A notice, a chip and a button hold a Text inside: those are found by their words.
 const textOf = (testID: string): string => String(screen.getByTestId(testID).props.children)
-const said = (words: string | RegExp): boolean => screen.queryByText(words) !== null
 const has = (testID: string): boolean => screen.queryByTestId(testID) !== null
-const step = (n: number) => tap('step-' + String(n))
-const row = (key: string) => 'tree-row-' + key
-const EXAMPLE = 'screen:apr/loadingExample'
-const TWO = 'screen:apr/more/loadingTwo'
+const said = (words: string | RegExp): boolean => screen.queryByText(words) !== null
+const idsOf = (pattern: RegExp): string[] => {
+  try {
+    return screen.getAllByTestId(pattern).map((element) => String(element.props.testID))
+  } catch {
+    return []
+  }
+}
+const crumbs = (): string[] => idsOf(/^crumb-label-/).map((id) => textOf(id))
+const tiles = (): string[] => idsOf(/^tile-(?!title-|note-|noicon-|plus$|grid$)/)
+const items = (): string[] => idsOf(/^item-(?!title-|sub-|earlier-|later-|delete-|plus$|grid$)/)
+const formFields = (): string[] =>
+  idsOf(/^field-(?!label-|inspector$|details$|earlier$|later$|remove$|close$)/).map((id) =>
+    id.replace('field-', ''),
+  )
 const projectReady = () =>
   waitFor(() => expect(textOf('server-state')).toBe('Branch feature · 0 files changed'))
-const selectedStep = (n: number): boolean =>
-  screen.getByTestId('step-' + String(n)).props.accessibilityState.selected === true
 
+// A change that makes the draft different from the disk, and a unit and a title, so that a plan can be made.
 async function readyToSend() {
   await projectReady()
-  step(2)
-  tap(row(EXAMPLE))
+  tap('tile-apr')
+  tap('item-apr.loadingExample')
   tap('editor-loading-2')
-  step(4)
+  tap('save-button')
   type('plan-unit', '11.5')
   type('plan-title', 'APR screens')
 }
+// Home, the tile APR, and the form Loading Example.
+const openExample = () => {
+  tap('tile-apr')
+  tap('item-apr.loadingExample')
+}
 
 describe('the menu builder page: the first look', () => {
-  it('says what it is for, shows the four steps with what is in each, and starts on the first', () => {
+  it('says what it is for, and starts on Home with every tile and a dotted tile that adds one', () => {
     renderPage()
-    expect(textOf('page-purpose')).toContain('Design the menu of the app here')
-    expect([1, 2, 3, 4].map((n) => has('step-' + String(n)))).toEqual([true, true, true, true])
-    expect(selectedStep(1)).toBe(true)
-    expect(textOf('step-note-1')).toBe('✓ 1 tile')
-    expect(textOf('step-note-2')).toBe('✓ 2 screens')
-    expect(textOf('step-note-4')).toBe('Nothing to apply')
-    expect(textOf('nav-position')).toBe('Step 1 of 4 · Tiles and submenus')
+    expect(textOf('page-purpose')).toContain('open a tile, then a submenu, then change its fields')
+    expect(crumbs()).toEqual(['Home'])
+    expect(textOf('view-hint')).toContain(
+      'Tap a tile to open it, or the dotted tile to add a new one',
+    )
+    expect(tiles()).toEqual(['tile-pulp', 'tile-apr', 'tile-aprSmg', 'tile-apy'])
+    expect(has('tile-plus')).toBe(true)
+    expect(said('Review and save')).toBe(true)
   })
 
-  it('explains how the page works and what a tile, a submenu and a screen are', () => {
+  it('says what each tile is: written by hand, built here, or not available yet', () => {
     renderPage()
-    expect(has('explain-how')).toBe(true)
-    expect(has('explain-structure')).toBe(true)
-    expect(screen.getByText(/A tile is a big button on the Home page, like Pulp/)).toBeTruthy()
-    expect(screen.getByText(/Nothing is saved until step 4/)).toBeTruthy()
+    expect(textOf('tile-note-pulp')).toBe('Written by hand · tap to look')
+    expect(textOf('tile-note-apr')).toBe('Built here · tap to open')
+    expect(textOf('tile-note-aprSmg')).toBe('Not available yet · tap to build it')
+    expect(textOf('tile-title-aprSmg')).toBe('APR SMG')
   })
 
   it('is off outside the web build in development, and says why', () => {
     renderPage({ enabled: false })
     expect(has('menu-builder-off')).toBe(true)
-    expect(has('step-bar')).toBe(false)
+    expect(has('breadcrumbs')).toBe(false)
   })
 
   it('says why it cannot start when the generated menu is not as the builder writes it', () => {
@@ -224,53 +246,57 @@ describe('the menu builder page: the first look', () => {
       ctx: { ok: false, error: 'The generated menu has apr / gone with the screen apr.gone.' },
     })
     expect(has('load-error')).toBe(true)
-    expect(screen.getByText(/apr\.gone/)).toBeTruthy()
-    expect(has('step-bar')).toBe(false)
+    expect(said(/apr\.gone/)).toBe(true)
+    expect(has('breadcrumbs')).toBe(false)
   })
 
-  it('draws the preview under the steps on a narrow window, and beside them on a wide one', () => {
+  it('draws the settings under the cards on a narrow window, and beside them on a wide one, and only where there are settings', () => {
     renderPage()
+    tap('tile-apr')
     expect(has('layout-narrow')).toBe(true)
-    expect(has('preview-panel')).toBe(true)
-    expect(has('preview-scroll')).toBe(false)
+    expect(has('inspector-scroll')).toBe(false)
+    expect(has('inspector')).toBe(true)
   })
 
-  it('draws the preview in a column of its own on a wide window', () => {
+  it('draws the settings in a column of their own on a wide window', () => {
     renderPage({ wide: true })
+    expect(has('layout-narrow')).toBe(true)
+    tap('tile-apr')
     expect(has('layout-wide')).toBe(true)
-    expect(has('preview-scroll')).toBe(true)
-    expect(has('preview-panel')).toBe(true)
+    expect(has('inspector-scroll')).toBe(true)
   })
 })
 
 describe('the menu builder page: the server', () => {
-  it('says how to start the server, in order, when it is not running, and that the design still works', async () => {
-    renderPage({ down: true })
-    await waitFor(() => expect(has('server-steps')).toBe(true))
-    expect(screen.getByText('The builder server is not running')).toBeTruthy()
-    expect(textOf('server-command')).toBe('npm run builder')
-    expect(screen.getByText(/You can still design your menu here/)).toBeTruthy()
-    expect(screen.getByText(/Open a second terminal in the project folder/)).toBeTruthy()
-    expect(textOf('server-error')).toContain('Cannot reach the menu builder server')
-  })
-
-  it('says that it is connected, with the branch and how many files are changed', async () => {
+  it('says in one line that it is connected, with the branch and how many files are changed', async () => {
     renderPage()
     await projectReady()
-    expect(screen.getByText('Connected to the builder server')).toBeTruthy()
+    expect(said('● Connected to the builder server')).toBe(true)
     expect(has('server-warning-0')).toBe(false)
+  })
+
+  it('says that the server is not running and that the design still works, and shows how to start it when asked', async () => {
+    renderPage({ down: true })
+    await waitFor(() => expect(has('server-down')).toBe(true))
+    expect(textOf('server-down')).toContain('You can still design here')
+    expect(has('server-steps')).toBe(false)
+    tap('server-help-toggle')
+    expect(textOf('server-command')).toBe('npm run builder')
+    expect(said(/Open a second terminal in the project folder/)).toBe(true)
+    expect(textOf('server-error')).toContain('Cannot reach the menu builder server')
+    tap('server-help-toggle')
+    expect(has('server-steps')).toBe(false)
   })
 
   it('warns about main and about files that are changed, before anyone presses Apply', async () => {
     renderPage({ server: { branch: 'main', dirty: ['a.ts', 'b.ts'] } })
     await waitFor(() => expect(textOf('server-state')).toBe('Branch main · 2 files changed'))
-    expect(has('server-warning-0')).toBe(true)
     expect(said(/You are on main/)).toBe(true)
     expect(said(/2 files have changes that are not committed/)).toBe(true)
   })
 
-  it('looks at the server again when "Look again" is pressed', async () => {
-    const builder = renderPage({ server: { dirty: [] } })
+  it('looks at the server again when Look again is pressed', async () => {
+    const builder = renderPage()
     await projectReady()
     const before = builder.looks().length
     tap('server-refresh')
@@ -278,106 +304,92 @@ describe('the menu builder page: the server', () => {
   })
 })
 
-describe('the menu builder page: moving between the steps', () => {
-  it('goes on with Next and back with Back, says where it is, and stops at the first and the last', () => {
+describe('Home: the tiles and the dotted tile', () => {
+  it('looks inside a tile that is written by hand, and cannot change it', () => {
     renderPage()
-    expect(isDisabled(screen.getByTestId('nav-back'))).toBe(true)
-    tap('nav-next')
-    expect(textOf('nav-position')).toBe('Step 2 of 4 · Screens')
-    expect(selectedStep(2)).toBe(true)
-    tap('nav-next')
-    tap('nav-next')
-    expect(textOf('nav-position')).toBe('Step 4 of 4 · Review and apply')
-    expect(isDisabled(screen.getByTestId('nav-next'))).toBe(true)
-    tap('nav-back')
-    expect(textOf('nav-position')).toBe('Step 3 of 4 · Fields')
+    tap('tile-pulp')
+    expect(crumbs()).toEqual(['Home', 'Pulp'])
+    expect(textOf('view-hint')).toContain('written by hand')
+    expect(idsOf(/^hw-item-(?!title-|note-)/)).toEqual([
+      'hw-item-loadingIwi',
+      'hw-item-loadingLcrBreakbulk',
+      'hw-item-loadingLcrContainer',
+    ])
+    expect(textOf('hw-item-title-loadingIwi')).toBe('Loading IWI')
+    expect(textOf('hw-item-note-loadingIwi')).toBe('Submenu · written by hand')
+    expect(has('item-plus')).toBe(false)
+    expect(has('inspector')).toBe(false)
   })
 
-  it('opens any step at any time: a step can be skipped', () => {
+  it('opens a tile that was built here, with its submenus and a dotted tile that adds one', () => {
     renderPage()
-    step(3)
-    expect(has('step-fields')).toBe(true)
-    expect(has('step-menu')).toBe(false)
-    step(1)
-    expect(has('step-menu')).toBe(true)
+    tap('tile-apr')
+    expect(crumbs()).toEqual(['Home', 'APR'])
+    expect(items()).toEqual(['item-apr.loadingExample', 'item-more'])
+    expect(has('item-plus')).toBe(true)
+    expect(textOf('view-hint')).toContain(
+      'Tap a submenu to open its form, or the dotted tile to add a submenu',
+    )
   })
 
-  it('has a box that explains each step', () => {
+  it('builds a tile that says not available yet when it is tapped: the tile is taken over, and opens empty with its dotted tile', () => {
     renderPage()
-    step(2)
-    expect(has('explain-screens')).toBe(true)
-    step(3)
-    expect(has('explain-fields')).toBe(true)
-    step(4)
-    expect(has('explain-review')).toBe(true)
+    tap('tile-aprSmg')
+    expect(crumbs()).toEqual(['Home', 'APR SMG'])
+    expect(items()).toEqual([])
+    expect(has('item-plus')).toBe(true)
+    expect(valueOf('editor-title-en')).toBe('APR SMG')
+    expect(said('Review and save (1)')).toBe(true)
+    tap('crumb-0')
+    expect(textOf('tile-note-aprSmg')).toBe('Built here · tap to open')
   })
 
-  it('shows on the step bar which step has an error, and says how many', () => {
+  it('shows the form that adds a tile when the dotted tile is pressed, in place of the tiles, and goes back when it is cancelled', () => {
     renderPage()
-    step(2)
-    tap(row(EXAMPLE))
-    type('editor-title-id', '')
-    expect(textOf('step-note-2')).toBe('! 1 error to fix')
-    expect(textOf('step-note-4')).toBe('! 1 error to fix')
-    expect(textOf('step-note-1')).toBe('✓ 1 tile')
+    tap('tile-plus')
+    expect(has('add-panel')).toBe(true)
+    expect(has('tile-grid')).toBe(false)
+    expect(textOf('view-hint')).toContain('Name the new tile')
+    expect(textOf('add-into')).toBe('It will be added to the Home page.')
+    tap('add-cancel')
+    expect(has('tile-grid')).toBe(true)
+    expect(has('add-panel')).toBe(false)
   })
-})
 
-describe('step 1: tiles and submenus', () => {
-  it('shows the tiles of the Home page, and what each one is', () => {
+  it('makes the code name from the English name as it is typed, adds the tile, and opens it empty', () => {
     renderPage()
-    expect(textOf('overview-tile-note-pulp')).toBe('Written by hand · not editable here')
-    expect(textOf('overview-tile-note-apr')).toBe('Built here')
-    expect(textOf('overview-tile-note-aprSmg')).toBe('Not available yet · tap to build it')
-    expect(textOf('overview-tile-title-pulp')).toBe('Pulp')
-  })
-
-  it('does not let a tile written by hand be built over', () => {
-    renderPage()
-    tap('overview-tile-pulp')
-    expect(valueOf('add-title-en')).toBe('')
-  })
-
-  it('starts a tile that says "not available yet" when it is pressed, with its name and code name filled in, and takes its place when it is added', () => {
-    renderPage()
-    tap('overview-tile-aprSmg')
-    expect(valueOf('add-title-en')).toBe('APR SMG')
-    expect(valueOf('add-id')).toBe('aprSmg')
-    tap('add-submit')
-    expect(has(row('category:aprSmg'))).toBe(true)
-    expect(textOf('overview-tile-note-aprSmg')).toBe('Built here')
-    expect(valueOf('add-title-en')).toBe('')
-  })
-
-  it('explains an empty menu, and says what to do about it', () => {
-    renderPage({ ctx: emptyContext })
-    expect(textOf('tree-empty')).toContain('Tap a "Not available yet" tile')
-    expect(has('tree-up')).toBe(false)
-    expect(has('tree-delete')).toBe(false)
-    expect(textOf('step-note-1')).toBe('No tile yet')
-  })
-
-  it('makes the code name from the English name as it is typed, and uses the English name when there is no Indonesian one', () => {
-    renderPage({ ctx: emptyContext })
+    tap('tile-plus')
     type('add-title-en', 'Bin To Bin')
     expect(valueOf('add-id')).toBe('binToBin')
     tap('add-submit')
-    expect(has(row('category:binToBin'))).toBe(true)
+    expect(crumbs()).toEqual(['Home', 'Bin To Bin'])
+    expect(has('item-plus')).toBe(true)
     expect(valueOf('editor-title-id')).toBe('Bin To Bin')
   })
 
   it('keeps the Indonesian name when there is one', () => {
-    renderPage({ ctx: emptyContext })
+    renderPage()
+    tap('tile-plus')
     type('add-title-en', 'Receiving')
     type('add-title-id', 'Penerimaan')
     tap('add-submit')
     expect(valueOf('editor-title-id')).toBe('Penerimaan')
   })
 
-  it('offers the icons that exist for tiles: the ones of tiles that say "not available yet" first, and not the ones that are drawn for screens', () => {
+  it('says why a tile is refused, and keeps the form and what was typed', () => {
     renderPage()
-    const ids = screen.getAllByTestId(/^add-icon-/).map((element) => String(element.props.testID))
-    expect(ids).toEqual([
+    tap('tile-plus')
+    type('add-title-en', 'APR')
+    tap('add-submit')
+    expect(said(/There is a category apr already/)).toBe(true)
+    expect(has('add-panel')).toBe(true)
+    expect(valueOf('add-title-en')).toBe('APR')
+  })
+
+  it('offers the icons that exist for tiles: the ones of tiles that say not available yet first, and not the ones drawn for screens', () => {
+    renderPage()
+    tap('tile-plus')
+    expect(idsOf(/^add-icon-/).filter((id) => id !== 'add-icons-help')).toEqual([
       'add-icon-aprSmg',
       'add-icon-apy',
       'add-icon-binToBin',
@@ -386,19 +398,15 @@ describe('step 1: tiles and submenus', () => {
       'add-icon-truck',
       'add-icon-user',
     ])
-    expect(has('add-icon-pulp')).toBe(false)
-    expect(has('add-icon-apr')).toBe(false)
-    expect(has('add-icon-back')).toBe(false)
-    expect(has('add-icon-chevronRight')).toBe(false)
   })
 
   it('takes the code name of an icon that is picked, keeps one that is typed, and goes back to the one that is made when that is asked', () => {
     renderPage({ ctx: emptyContext })
+    tap('tile-plus')
     type('add-title-en', 'Inbound')
     tap('add-icon-ihp')
     expect(valueOf('add-id')).toBe('ihp')
     type('add-id', 'inboundTile')
-    expect(valueOf('add-id')).toBe('inboundTile')
     type('add-title-en', 'Inbound goods')
     expect(valueOf('add-id')).toBe('inboundTile')
     tap('add-id-auto')
@@ -406,227 +414,301 @@ describe('step 1: tiles and submenus', () => {
     expect(has('add-id-auto')).toBe(false)
   })
 
-  it('says why a tile is refused, and keeps what was typed', () => {
+  it('shows a tile that has no icon of that name with the first letter of its name', () => {
     renderPage()
-    type('add-title-en', 'APR')
+    tap('tile-plus')
+    type('add-title-en', 'Zeta')
     tap('add-submit')
-    expect(said(/There is a category apr already/)).toBe(true)
-    expect(valueOf('add-title-en')).toBe('APR')
+    tap('crumb-0')
+    expect(has('tile-noicon-zeta')).toBe(true)
+    expect(has('tile-noicon-pulp')).toBe(false)
+  })
+})
+
+describe('a tile: the submenus and the dotted tile', () => {
+  it('shows each entry as a card with what it is and how big it is', () => {
+    renderPage()
+    tap('tile-apr')
+    expect(textOf('item-title-apr.loadingExample')).toBe('Loading Example')
+    expect(textOf('item-sub-apr.loadingExample')).toBe('Submenu · 9 fields · loading type 4')
+    expect(textOf('item-sub-more')).toBe('Folder · 1 item')
   })
 
-  it('asks for a tile to be selected before a submenu is added, and adds the submenu inside the one that is selected', () => {
+  it('opens a submenu to its form, and a folder to its own list, and shows the way from Home', () => {
     renderPage()
-    expect(has('add-submenu')).toBe(false)
-    expect(textOf('add-submenu-hint')).toContain('select a tile')
-    tap(row('category:apr'))
-    expect(has('add-submenu')).toBe(true)
-    type('add-submenu-title-en', 'Receiving')
-    expect(valueOf('add-submenu-id')).toBe('receiving')
-    expect(textOf('add-submenu-into')).toBe('It will be added inside: apr.')
-    tap('add-submenu-submit')
-    expect(has(row('group:apr/receiving'))).toBe(true)
+    tap('tile-apr')
+    tap('item-more')
+    expect(crumbs()).toEqual(['Home', 'APR', 'More'])
+    expect(items()).toEqual(['item-apr.loadingTwo'])
+    expect(textOf('view-hint')).toContain('This folder opens another list')
+    tap('item-apr.loadingTwo')
+    expect(crumbs()).toEqual(['Home', 'APR', 'More', 'Loading Two'])
+    expect(has('form-canvas')).toBe(true)
   })
 
-  it('renames the tile that is selected, and the tile on the page follows', () => {
+  it('goes back to any step of the way when it is pressed', () => {
     renderPage()
-    tap(row('category:apr'))
+    tap('tile-apr')
+    tap('item-more')
+    tap('item-apr.loadingTwo')
+    tap('crumb-2')
+    expect(crumbs()).toEqual(['Home', 'APR', 'More'])
+    tap('crumb-1')
+    expect(crumbs()).toEqual(['Home', 'APR'])
+    tap('crumb-0')
+    expect(crumbs()).toEqual(['Home'])
+    expect(has('tile-grid')).toBe(true)
+  })
+
+  it('adds a submenu from the dotted tile: its form opens, with the usual fields of a loading', () => {
+    renderPage()
+    tap('tile-apr')
+    tap('item-plus')
+    expect(textOf('view-hint')).toContain('Name the new submenu')
+    expect(textOf('add-into')).toBe('It will be added inside: apr.')
+    expect(isChecked(screen.getByTestId('add-kind-screen'))).toBe(true)
+    type('add-title-en', 'Loading New')
+    expect(valueOf('add-id')).toBe('loadingNew')
+    tap('add-submit')
+    expect(crumbs()).toEqual(['Home', 'APR', 'Loading New'])
+    expect(formFields()).toEqual([
+      'whCode',
+      'whLoc',
+      'plant',
+      'sloc',
+      'transId',
+      'quantity',
+      'material',
+      'specialGrade',
+    ])
+  })
+
+  it('hides the settings of the tile while something is being added, and brings them back when it is cancelled', () => {
+    renderPage()
+    tap('tile-apr')
+    expect(has('inspector')).toBe(true)
+    tap('item-plus')
+    expect(has('inspector')).toBe(false)
+    expect(has('item-grid')).toBe(false)
+    tap('add-cancel')
+    expect(has('inspector')).toBe(true)
+    expect(has('item-grid')).toBe(true)
+  })
+
+  it('adds a folder from the dotted tile when A folder is chosen, and opens it empty', () => {
+    renderPage()
+    tap('tile-apr')
+    tap('item-plus')
+    tap('add-kind-group')
+    expect(textOf('view-hint')).toContain('opens another list of submenus')
+    type('add-title-en', 'Receiving')
+    tap('add-submit')
+    expect(crumbs()).toEqual(['Home', 'APR', 'Receiving'])
+    expect(items()).toEqual([])
+    expect(has('item-plus')).toBe(true)
+  })
+
+  it('puts an entry earlier or later, and cannot put the first earlier or the last later', () => {
+    renderPage()
+    tap('tile-apr')
+    expect(isDisabled(screen.getByTestId('item-earlier-apr.loadingExample'))).toBe(true)
+    expect(isDisabled(screen.getByTestId('item-later-more'))).toBe(true)
+    tap('item-later-apr.loadingExample')
+    expect(items()).toEqual(['item-more', 'item-apr.loadingExample'])
+    expect(crumbs()).toEqual(['Home', 'APR'])
+    tap('item-earlier-apr.loadingExample')
+    expect(items()).toEqual(['item-apr.loadingExample', 'item-more'])
+  })
+
+  it('deletes an entry from its card and stays in the tile', () => {
+    renderPage()
+    tap('tile-apr')
+    tap('item-delete-more')
+    expect(items()).toEqual(['item-apr.loadingExample'])
+    expect(crumbs()).toEqual(['Home', 'APR'])
+  })
+
+  it('renames the tile in its settings, and the way from Home and the tile on Home follow', () => {
+    renderPage()
+    tap('tile-apr')
     expect(textOf('editor-id')).toBe(
       'Code name: apr (fixed: to change it, delete the tile and add it again).',
     )
     type('editor-title-en', 'Receiving')
-    expect(textOf('overview-tile-title-apr')).toBe('Receiving')
-    tap('preview-tab-home')
-    expect(textOf('home-tile-title-apr')).toBe('Receiving')
+    expect(crumbs()).toEqual(['Home', 'Receiving'])
+    tap('crumb-0')
+    expect(textOf('tile-title-apr')).toBe('Receiving')
   })
 
-  it('moves a screen down and deletes it, and says what Delete does', () => {
+  it('says which icon a tile shows, or that it shows its first letter until an icon is drawn', () => {
     renderPage()
-    tap(row(EXAMPLE))
-    tap('tree-down')
-    expect(
-      screen
-        .getAllByTestId(/^tree-row-/)
-        .map((e) => String(e.props.testID))
-        .slice(0, 3),
-    ).toEqual([row('category:apr'), row('group:apr/more'), row(TWO)])
-    tap('tree-delete')
-    expect(has(row(EXAMPLE))).toBe(false)
-    expect(textOf('tree-help')).toContain('Nothing is saved until you Apply')
-  })
-
-  it('does not move a tile, and deletes it with everything in it', () => {
-    renderPage()
-    tap(row('category:apr'))
-    expect(isDisabled(screen.getByTestId('tree-up'))).toBe(true)
-    tap('tree-delete')
-    expect(has('tree-empty')).toBe(true)
-    expect(has('overview-tile-apr')).toBe(false)
-  })
-})
-
-describe('step 2: screens', () => {
-  it('asks where the screen goes, and cannot add one until a tile or a submenu is selected', () => {
-    renderPage()
-    step(2)
-    expect(textOf('add-into')).toContain('First select a tile or a submenu')
-    expect(isDisabled(screen.getByTestId('add-submit'))).toBe(true)
-    tap(row('category:apr'))
-    expect(textOf('add-into')).toBe('It will be added inside: apr.')
-    expect(isDisabled(screen.getByTestId('add-submit'))).toBe(false)
-  })
-
-  it('adds a screen with a code name made from its name, selects it, and shows its settings', () => {
-    renderPage()
-    step(2)
-    tap(row('category:apr'))
-    type('add-title-en', 'Loading New')
-    expect(valueOf('add-id')).toBe('loadingNew')
+    tap('tile-apr')
+    expect(textOf('tile-icon-help')).toBe('The tile shows the icon named apr.')
+    tap('crumb-0')
+    tap('tile-plus')
+    type('add-title-en', 'Zeta')
     tap('add-submit')
-    expect(has(row('screen:apr/loadingNew'))).toBe(true)
-    expect(textOf('editor-id')).toContain('Code name: apr.loadingNew')
-    expect(valueOf('editor-title-en')).toBe('Loading New')
-    expect(valueOf('editor-title-id')).toBe('Loading New')
-    expect(String(valueOf('editor-success-en'))).toContain('{docId}')
+    expect(textOf('tile-icon-help')).toContain('There is no icon named zeta yet')
   })
 
-  it('explains the settings of a screen: what is said after saving, the loading type, the list and who can open it', () => {
+  it('deletes the tile from its settings and goes back to Home, where it is gone', () => {
     renderPage()
-    step(2)
-    tap(row(EXAMPLE))
-    expect(
-      screen.getByText(/Keep \{docId\}: it is replaced by the number of the document/),
-    ).toBeTruthy()
-    expect(textOf('editor-list-scan-help')).toContain(
-      'the operator scans batch barcodes one by one',
-    )
-    expect(textOf('editor-list-retrieve-help')).toContain('the server gives the list of batches')
-    expect(textOf('editor-access-help')).toContain('warehouse is A01')
-    expect(
-      screen.getByText(/tells the server which kind of posting this screen sends/),
-    ).toBeTruthy()
+    tap('tile-apr')
+    expect(textOf('delete-help')).toContain('Nothing is saved until you press Review and save')
+    tap('delete-node')
+    expect(crumbs()).toEqual(['Home'])
+    expect(has('tile-apr')).toBe(false)
+    expect(said('Review and save (4)')).toBe(true)
   })
 
-  it('says which loading types other screens use and which are free, without counting the screen that is edited', () => {
+  it('shows the names in Indonesian when that is chosen, on every place', () => {
     renderPage()
-    step(2)
-    tap(row(EXAMPLE))
-    expect(textOf('editor-loading-taken')).toBe(
-      'Used by other screens: 1 (a screen written by hand), 2 (a screen written by hand), 3 (a screen written by hand), 5 (apr.loadingTwo). Free: 4.',
-    )
-    expect(isChecked(screen.getByTestId('editor-loading-4'))).toBe(true)
-    tap('editor-loading-2')
-    expect(isChecked(screen.getByTestId('editor-loading-2'))).toBe(true)
-    expect(textOf('editor-loading-taken')).toContain('Free: 4.')
-  })
-
-  it('changes the list, who can open the screen, and the words after saving, in both languages', () => {
-    renderPage()
-    step(2)
-    tap(row(EXAMPLE))
-    tap('editor-list-retrieve')
-    expect(isChecked(screen.getByTestId('editor-list-retrieve'))).toBe(true)
-    expect(isChecked(screen.getByTestId('editor-list-scan'))).toBe(false)
-    tap('editor-access-everyone')
-    expect(isChecked(screen.getByTestId('editor-access-everyone'))).toBe(true)
-    type('editor-success-id', 'Selesai {docId}')
-    expect(valueOf('editor-success-id')).toBe('Selesai {docId}')
-    type('editor-title-en', 'Loading Example 2')
-    expect(has(row('screen:apr/loadingExample'))).toBe(true)
-    expect(screen.getAllByText('Loading Example 2').length).toBeGreaterThan(0)
-    expect(textOf('screen-title')).toBe('Loading Example 2')
-  })
-
-  it('tells a screen to select a screen before its settings are shown', () => {
-    renderPage()
-    step(2)
-    expect(has('screen-settings')).toBe(false)
-    expect(has('screen-settings-hint')).toBe(true)
-    tap(row(EXAMPLE))
-    expect(has('screen-settings')).toBe(true)
-  })
-
-  it('says to add a tile first when there is none', () => {
-    renderPage({ ctx: emptyContext })
-    step(2)
-    expect(textOf('tree-empty')).toContain('add a tile first')
+    tap('lang-id')
+    expect(isChecked(screen.getByTestId('lang-id'))).toBe(true)
+    tap('tile-apr')
+    expect(textOf('item-title-apr.loadingExample')).toBe('Muat Contoh')
+    expect(textOf('item-title-more')).toBe('Lainnya')
+    tap('item-more')
+    expect(crumbs()).toEqual(['Home', 'APR', 'Lainnya'])
   })
 })
 
-describe('step 3: fields', () => {
-  it('asks for a screen to be selected, and shows the fields of the one that is', () => {
+describe('a form: the fields', () => {
+  it('draws the form as the operator sees it: its name, its cards, its fields, its list, what it posts and what is said after saving', () => {
     renderPage()
-    step(3)
-    expect(has('fields-hint')).toBe(true)
-    tap(row(EXAMPLE))
-    expect(has('fields-panel')).toBe(true)
-    expect(textOf('field-help-whCode')).toBe(
-      'Warehouse card · Dropdown, filled from the signed-in user (whCode) · code name whCode',
+    openExample()
+    expect(textOf('form-title')).toBe('Loading Example')
+    for (const card of ['warehouse', 'transaction', 'storage'])
+      expect(has('form-card-' + card)).toBe(true)
+    expect(textOf('field-label-whCode')).toBe('WH Code')
+    expect(textOf('field-label-shift')).toBe("Operator's shift")
+    expect(textOf('form-list-count')).toBe('Scanned: 0 of Quantity')
+    expect(textOf('form-facts')).toContain('loading type 4')
+    expect(textOf('form-facts')).toContain('Only Pulp users')
+    expect(textOf('form-success')).toBe(
+      'After saving the operator sees: "Example successfully posted. Example# 4900123"',
     )
-    expect(textOf('field-help-material')).toContain('checked with the server (material)')
-    expect(textOf('field-help-sloc')).toContain('Text box, numbers only, starts as 7201')
-    expect(textOf('field-help-shift')).toBe(
-      'Storage card · Dropdown with 2 choices · code name shift',
+    expect(textOf('view-hint')).toContain(
+      'Tap a field to change it, or the dotted box to add a field',
     )
   })
 
-  it('adds a ready-made field with its description in the list, and takes it out again', () => {
+  it('draws the list that the server gives for a form with batches from the server', () => {
     renderPage()
-    step(3)
-    tap(row(TWO))
-    expect(has('field-row-printer')).toBe(false)
+    tap('tile-apr')
+    tap('item-more')
+    tap('item-apr.loadingTwo')
+    expect(textOf('form-list-count')).toBe(
+      'The batches are loaded from the server: the operator does not scan.',
+    )
+    expect(textOf('form-facts')).toContain('Everyone who is signed in')
+  })
+
+  it('draws the names and the text after saving in Indonesian when that is chosen', () => {
+    renderPage()
+    openExample()
+    tap('lang-id')
+    expect(textOf('form-title')).toBe('Muat Contoh')
+    expect(textOf('field-label-whLoc')).toBe('Lokasi WH')
+    expect(textOf('form-success')).toContain('Contoh berhasil diposting. Contoh# 4900123')
+  })
+
+  it('shows the settings of a field that is tapped, and closes them', () => {
+    renderPage()
+    openExample()
+    expect(has('field-inspector')).toBe(false)
+    tap('field-material')
+    expect(has('field-inspector')).toBe(true)
+    expect(textOf('field-details')).toBe(
+      'Transaction card · Text box, checked with the server (material) · code name material',
+    )
+    tap('field-close')
+    expect(has('field-inspector')).toBe(false)
+  })
+
+  it('does not keep a picked field when another form is opened, even if that form has a field with the same name', () => {
+    renderPage()
+    openExample()
+    tap('field-whCode')
+    expect(has('field-inspector')).toBe(true)
+    tap('crumb-1')
+    tap('item-more')
+    tap('item-apr.loadingTwo')
+    expect(has('field-whCode')).toBe(true)
+    expect(has('field-inspector')).toBe(false)
+  })
+
+  it('puts a field earlier or later, and cannot put the first earlier or the last later', () => {
+    renderPage()
+    openExample()
+    tap('field-whCode')
+    expect(isDisabled(screen.getByTestId('field-earlier'))).toBe(true)
+    tap('field-later')
+    expect(formFields().slice(0, 2)).toEqual(['whLoc', 'whCode'])
+    tap('field-shift')
+    expect(isDisabled(screen.getByTestId('field-later'))).toBe(true)
+  })
+
+  it('removes a field and closes its settings', () => {
+    renderPage()
+    openExample()
+    tap('field-plant')
+    tap('field-remove')
+    expect(has('field-plant')).toBe(false)
+    expect(has('field-inspector')).toBe(false)
+  })
+
+  it('shows the dotted bar that adds a field, and the form that adds one in place of the form, and goes back when it is cancelled', () => {
+    renderPage()
+    openExample()
+    tap('form-add-field')
+    expect(has('add-field-panel')).toBe(true)
+    expect(has('form-canvas')).toBe(false)
+    expect(has('inspector')).toBe(false)
+    expect(textOf('view-hint')).toContain('ready-made field')
+    tap('add-field-cancel')
+    expect(has('form-canvas')).toBe(true)
+  })
+
+  it('adds a ready-made field with its description in the list, and the form shows it', () => {
+    renderPage()
+    tap('tile-apr')
+    tap('item-more')
+    tap('item-apr.loadingTwo')
+    tap('form-add-field')
     tap('field-library')
-    expect(screen.getByText('Printer (printer): Dropdown with 3 choices')).toBeTruthy()
+    expect(said('Printer (printer): Dropdown with 3 choices')).toBe(true)
     tap('field-library-option-printer')
-    expect(has('field-row-printer')).toBe(true)
-    tap('field-remove-printer')
-    expect(has('field-row-printer')).toBe(false)
+    expect(has('form-canvas')).toBe(true)
+    expect(formFields()).toContain('printer')
   })
 
-  it('moves a field up and down, and cannot move the first up or the last down', () => {
+  it('makes the code name of a text box from its label, adds it, and shows it in the form', () => {
     renderPage()
-    step(3)
-    tap(row(TWO))
-    expect(isDisabled(screen.getByTestId('field-up-whCode'))).toBe(true)
-    expect(isDisabled(screen.getByTestId('field-down-ticketNo'))).toBe(true)
-    tap('field-down-whCode')
-    const ids = screen.getAllByTestId(/^field-row-/).map((e) => String(e.props.testID))
-    expect(ids.slice(0, 2)).toEqual(['field-row-whLoc', 'field-row-whCode'])
-  })
-
-  it('makes the code name of a text box from its label, adds it, and starts the form again', () => {
-    renderPage()
-    step(3)
-    tap(row(TWO))
-    type('new-field-label-en', 'Ticket number')
-    expect(valueOf('new-field-id')).toBe('ticketNumber')
+    tap('tile-apr')
+    tap('item-more')
+    tap('item-apr.loadingTwo')
+    tap('form-add-field')
+    type('new-field-label-en', 'Seal number')
+    expect(valueOf('new-field-id')).toBe('sealNumber')
     tap('new-field-numeric')
     tap('new-field-submit')
-    expect(has('field-row-ticketNumber')).toBe(true)
-    expect(textOf('field-help-ticketNumber')).toContain('Text box, numbers only')
-    expect(valueOf('new-field-label-en')).toBe('')
+    expect(has('form-canvas')).toBe(true)
+    expect(textOf('field-label-sealNumber')).toBe('Seal number')
+    tap('field-sealNumber')
+    expect(textOf('field-details')).toContain('Text box, numbers only')
   })
 
-  it('explains what the inputs of a new field are for', () => {
+  it('explains the inputs of a new field, and shows what the choices of a dropdown mean as they are typed', () => {
     renderPage()
-    step(3)
-    tap(row(TWO))
-    expect(
-      screen.getByText(/The text above the box on the form\. Example: Ticket number/),
-    ).toBeTruthy()
-    expect(screen.getByText(/keeps its zeros/)).toBeTruthy()
+    openExample()
+    tap('form-add-field')
+    expect(said(/The text above the box on the form\. Example: Ticket number/)).toBe(true)
     expect(textOf('new-field-kind-help')).toContain('Text box: the operator types in it')
     tap('new-field-select')
     expect(textOf('new-field-kind-help')).toContain(
       'Dropdown: the operator picks one of the choices',
     )
-    expect(screen.getByText(/value\|English\|Indonesian, and put a ; between choices/)).toBeTruthy()
-  })
-
-  it('shows what the choices of a dropdown mean as they are typed, and says what is wrong', () => {
-    renderPage()
-    step(3)
-    tap(row(TWO))
-    tap('new-field-select')
     expect(textOf('new-field-parsed')).toBe('Nothing typed yet.')
     type('new-field-options', 'A')
     expect(textOf('new-field-parsed')).toContain('has no English label')
@@ -634,207 +716,141 @@ describe('step 3: fields', () => {
     expect(textOf('new-field-parsed')).toBe('Choices: A = Morning / Pagi; B = Night / Night')
     type('new-field-label-en', 'Shift two')
     tap('new-field-submit')
-    expect(has('field-row-shiftTwo')).toBe(true)
+    expect(has('form-canvas')).toBe(true)
+    expect(formFields()).toContain('shiftTwo')
   })
 
-  it('uses the English label when there is no Indonesian one, and says so in the preview', () => {
+  it('says why a field is refused, and keeps the form and what was typed', () => {
     renderPage()
-    step(3)
-    tap(row(TWO))
-    type('new-field-label-en', 'Note')
-    tap('new-field-submit')
-    tap('preview-lang-id')
-    expect(textOf('screen-field-label-note')).toBe('Note')
-  })
-
-  it('keeps what was typed when an add is refused, and starts again when another screen is selected', () => {
-    renderPage()
-    step(3)
-    tap(row(TWO))
-    type('new-field-id', 'plant')
+    openExample()
+    tap('form-add-field')
     type('new-field-label-en', 'Plant again')
+    type('new-field-id', 'plant')
     tap('new-field-submit')
     expect(said(/has the field plant already/)).toBe(true)
+    expect(has('add-field-panel')).toBe(true)
     expect(valueOf('new-field-label-en')).toBe('Plant again')
-    tap(row(EXAMPLE))
-    expect(valueOf('new-field-label-en')).toBe('')
   })
 })
 
-describe('the preview', () => {
-  it('shows the Home page first, with the tiles as operators see them, and no notes', () => {
+describe('a form: its settings', () => {
+  it('explains what is said after saving, the loading type, the list and who can open it', () => {
     renderPage()
-    expect(isChecked(screen.getByTestId('preview-tab-home'))).toBe(true)
-    expect(textOf('home-tile-title-pulp')).toBe('Pulp')
-    expect(has('home-tile-note-pulp')).toBe(false)
-  })
-
-  it('follows what is selected: a screen shows its form in cards, with its fields, its list and what it says after saving', () => {
-    renderPage()
-    tap(row(EXAMPLE))
-    expect(isChecked(screen.getByTestId('preview-tab-screen'))).toBe(true)
-    expect(textOf('screen-title')).toBe('Loading Example')
-    for (const card of ['warehouse', 'transaction', 'storage'])
-      expect(has('screen-card-' + card)).toBe(true)
-    expect(textOf('screen-field-label-whCode')).toBe('WH Code')
-    expect(textOf('screen-list-count')).toBe('Scanned: 0 of Quantity')
-    expect(textOf('screen-info')).toContain('loading type 4')
-    expect(textOf('screen-info')).toContain('Only Pulp users')
-    expect(textOf('screen-success')).toBe(
-      'After saving the operator sees: "Example successfully posted. Example# 4900123"',
+    openExample()
+    expect(said(/Keep \{docId\}: it is replaced by the number of the document/)).toBe(true)
+    expect(textOf('editor-list-scan-help')).toContain(
+      'the operator scans batch barcodes one by one',
     )
+    expect(textOf('editor-list-retrieve-help')).toContain('the server gives the list of batches')
+    expect(textOf('editor-access-help')).toContain('warehouse is A01')
   })
 
-  it('shows the other language when it is asked to', () => {
+  it('says which loading types other forms use and which are free, without counting the form that is edited', () => {
     renderPage()
-    tap(row(EXAMPLE))
-    tap('preview-lang-id')
-    expect(isChecked(screen.getByTestId('preview-lang-id'))).toBe(true)
-    expect(textOf('screen-title')).toBe('Muat Contoh')
-    expect(textOf('screen-success')).toContain('Contoh berhasil diposting. Contoh# 4900123')
-  })
-
-  it('shows a list that the server gives for a screen with batches from the server', () => {
-    renderPage()
-    tap(row(TWO))
-    expect(textOf('screen-list-count')).toBe(
-      'The batches are loaded from the server: the operator does not scan.',
+    openExample()
+    expect(textOf('editor-loading-taken')).toBe(
+      'Used by other screens: 1 (a screen written by hand), 2 (a screen written by hand), 3 (a screen written by hand), 5 (apr.loadingTwo). Free: 4.',
     )
-    expect(textOf('screen-info')).toContain('Everyone who is signed in')
+    expect(isChecked(screen.getByTestId('editor-loading-4'))).toBe(true)
+    tap('editor-loading-2')
+    expect(isChecked(screen.getByTestId('editor-loading-2'))).toBe(true)
+    expect(textOf('form-facts')).toContain('loading type 2')
   })
 
-  it('shows what a tile opens: its name with a line for each submenu and screen, in the language that is chosen', () => {
+  it('changes the list, who can open the form, and the words after saving, and the form follows', () => {
     renderPage()
-    tap(row('category:apr'))
-    expect(isChecked(screen.getByTestId('preview-tab-submenu'))).toBe(true)
-    expect(textOf('submenu-title')).toBe('APR')
-    expect(has('submenu-row-apr.loadingExample')).toBe(true)
-    expect(has('submenu-row-more')).toBe(true)
-    expect(screen.getByText('Choose a task')).toBeTruthy()
-    tap('preview-lang-id')
-    expect(screen.getByText('Pilih tugas')).toBeTruthy()
-    expect(screen.getByText('Submenu: opens another list')).toBeTruthy()
-  })
-
-  it('shows a submenu with what is inside it, and says when there is nothing inside', () => {
-    renderPage()
-    tap(row('group:apr/more'))
-    expect(textOf('submenu-title')).toBe('More')
-    expect(has('submenu-row-apr.loadingTwo')).toBe(true)
-    tap(row(EXAMPLE))
-    tap('tree-delete')
-    tap(row('category:apr'))
-    expect(has('submenu-empty')).toBe(false)
-  })
-
-  it('shows a tile with a round mark with its letter when there is no icon with its code name', () => {
-    renderPage({ ctx: emptyContext })
-    type('add-title-en', 'Zeta')
-    tap('add-submit')
-    tap('preview-tab-home')
-    expect(has('home-tile-noicon-zeta')).toBe(true)
-    expect(has('home-tile-noicon-pulp')).toBe(false)
-  })
-
-  it('lets a tab be chosen by hand, and follows the selection again when something else is selected', () => {
-    renderPage()
-    tap(row(EXAMPLE))
-    tap('preview-tab-home')
-    expect(has('home-preview')).toBe(true)
-    expect(has('screen-preview')).toBe(false)
-    tap(row(TWO))
-    expect(has('screen-preview')).toBe(true)
-  })
-
-  it('says what to select when there is nothing to show in a tab', () => {
-    renderPage()
-    tap('preview-tab-submenu')
-    expect(textOf('preview-hint')).toContain('Select a tile or a submenu')
-    tap('preview-tab-screen')
-    expect(textOf('preview-hint')).toContain('Select a screen')
-  })
-
-  it('changes as the draft changes', () => {
-    renderPage()
-    step(2)
-    tap(row(EXAMPLE))
-    type('editor-title-en', 'Renamed screen')
-    expect(textOf('screen-title')).toBe('Renamed screen')
+    openExample()
+    tap('editor-list-retrieve')
+    expect(textOf('form-list-count')).toContain('loaded from the server')
     tap('editor-access-everyone')
-    expect(textOf('screen-info')).toContain('Everyone who is signed in')
+    expect(textOf('form-facts')).toContain('Everyone who is signed in')
+    type('editor-success-en', 'Done {docId}')
+    expect(textOf('form-success')).toBe('After saving the operator sees: "Done 4900123"')
+  })
+
+  it('renames the form, and the way from Home follows', () => {
+    renderPage()
+    openExample()
+    type('editor-title-en', 'Loading Example 2')
+    expect(crumbs()).toEqual(['Home', 'APR', 'Loading Example 2'])
+    expect(textOf('form-title')).toBe('Loading Example 2')
+  })
+
+  it('deletes the submenu from its settings and goes back to its tile, where it is gone', () => {
+    renderPage()
+    openExample()
+    tap('delete-node')
+    expect(crumbs()).toEqual(['Home', 'APR'])
+    expect(items()).toEqual(['item-more'])
   })
 })
 
-describe('step 4: review and apply', () => {
-  it('says that nothing has changed, that there is nothing to put right, and why the buttons are off', async () => {
+describe('review and save', () => {
+  it('goes to the review from the button, with the way from Home, and says that nothing has changed', async () => {
     renderPage()
     await projectReady()
-    step(4)
+    tap('save-button')
+    expect(crumbs()).toEqual(['Home', 'Review and save'])
     expect(textOf('review-summary')).toContain('Nothing has changed yet')
     expect(has('problems-none')).toBe(true)
     expect(textOf('problems-count')).toBe('0 errors, 0 warnings')
     expect(textOf('plan-gate')).toContain('Enter the unit number and a title')
     expect(isDisabled(screen.getByTestId('plan-check'))).toBe(true)
     expect(isDisabled(screen.getByTestId('plan-apply'))).toBe(true)
+    expect(has('inspector')).toBe(false)
   })
 
-  it('explains what Check and Apply do and what Discard does', () => {
+  it('goes back to Home from the way on top', () => {
     renderPage()
-    step(4)
+    tap('save-button')
+    tap('crumb-0')
+    expect(has('tile-grid')).toBe(true)
+    expect(has('review-view')).toBe(false)
+  })
+
+  it('explains what Check, Apply and Discard do', () => {
+    renderPage()
+    tap('save-button')
     expect(textOf('plan-check-help')).toContain('dry run. Nothing is written')
     expect(textOf('plan-apply-help')).toContain(
       'writes the files, runs the checks and saves the commits',
     )
     expect(textOf('plan-discard-help')).toContain('Discard changes throws away')
-    expect(screen.getByText(/The number of this piece of work in docs\/PROGRESS\.md/)).toBeTruthy()
+    expect(said(/The number of this piece of work in docs\/PROGRESS\.md/)).toBe(true)
   })
 
-  it('lists the problems in words, with the place of each, and takes the developer to the place', () => {
+  it('lists a problem in the words of the page, and takes the developer to the place of the problem', () => {
     renderPage()
-    step(2)
-    tap(row(EXAMPLE))
+    openExample()
     type('editor-title-id', '')
-    step(4)
+    tap('save-button')
     expect(textOf('problems-count')).toBe('1 error, 0 warnings')
-    expect(has('problem-error-0')).toBe(true)
-    expect(said('Screen apr.loadingExample: the title has no id text')).toBe(true)
+    expect(said('Submenu apr.loadingExample: the title has no id text')).toBe(true)
     tap('problem-go-0')
-    expect(selectedStep(2)).toBe(true)
+    expect(crumbs()).toEqual(['Home', 'APR', 'Loading Example'])
     expect(valueOf('editor-title-id')).toBe('')
-    expect(textOf('editor-id')).toContain('apr.loadingExample')
+    expect(has('review-view')).toBe(false)
   })
 
-  it('takes a problem of a field to the step of the fields', () => {
-    renderPage()
-    step(3)
-    tap(row(TWO))
-    tap('field-remove-plant')
-    step(4)
-    expect(said(/Screen apr\.loadingTwo › field ticketNo/)).toBe(true)
-    tap('problem-go-0')
-    expect(selectedStep(3)).toBe(true)
-    expect(has('fields-panel')).toBe(true)
-  })
-
-  it('shows warnings apart from errors, and does not let them stop the plan', () => {
+  it('shows a warning apart from an error, and a warning does not stop the plan', () => {
     renderPage({ ctx: emptyContext })
+    tap('tile-plus')
     type('add-title-en', 'Zeta')
     tap('add-submit')
-    step(2)
-    type('add-title-en', 'Zeta Screen')
+    tap('item-plus')
+    type('add-title-en', 'Zeta Form')
     tap('add-submit')
-    step(4)
+    tap('save-button')
     expect(has('problem-warning-0')).toBe(true)
     expect(said(/no icon is named zeta/)).toBe(true)
     expect(has('problem-error-0')).toBe(false)
   })
 
-  it('suggests a title for what changed, and uses it when it is asked to', () => {
+  it('suggests a title for what changed, and uses it when asked', () => {
     renderPage()
-    step(2)
-    tap(row(EXAMPLE))
+    openExample()
     tap('editor-loading-2')
-    step(4)
+    tap('save-button')
     expect(said('Use "Change menu screens"')).toBe(true)
     tap('plan-suggest')
     expect(valueOf('plan-title')).toBe('Change menu screens')
@@ -844,10 +860,9 @@ describe('step 4: review and apply', () => {
   it('does not send a plan while files are changed, and says how many', async () => {
     const builder = renderPage({ server: { dirty: ['a.ts', 'b.ts'] } })
     await waitFor(() => expect(textOf('server-state')).toBe('Branch feature · 2 files changed'))
-    step(2)
-    tap(row(EXAMPLE))
+    openExample()
     tap('editor-loading-2')
-    step(4)
+    tap('save-button')
     type('plan-unit', '11.5')
     type('plan-title', 'APR screens')
     expect(textOf('plan-gate')).toContain('The working tree is not clean: 2 files changed')
@@ -857,8 +872,8 @@ describe('step 4: review and apply', () => {
 
   it('does not send anything when the server is not there, and says why', async () => {
     const builder = renderPage({ down: true })
-    await waitFor(() => expect(has('server-steps')).toBe(true))
-    step(4)
+    await waitFor(() => expect(has('server-down')).toBe(true))
+    tap('save-button')
     expect(textOf('plan-gate')).toContain('Cannot reach the menu builder server')
     expect(isDisabled(screen.getByTestId('plan-apply'))).toBe(true)
     expect(builder.plans()).toHaveLength(0)
@@ -868,7 +883,7 @@ describe('step 4: review and apply', () => {
     renderPage()
     await readyToSend()
     expect(textOf('review-summary')).toBe(
-      'phase11.5-menu-apr-screens.plan.mjs: 0 screens created, 1 rewritten, 0 deleted.',
+      'phase11.5-menu-apr-screens.plan.mjs: 0 submenus created, 1 rewritten, 0 deleted.',
     )
   })
 
@@ -893,7 +908,7 @@ describe('step 4: review and apply', () => {
     expect(await screen.findByTestId('run-files')).toBeTruthy()
     expect(builder.plans()[0]?.body?.dryRun).toBe(false)
     expect(textOf('run-files')).toContain('src/modules/generated/generatedMenus.ts')
-    expect(screen.getByText('abc1234 feat(11.5): APR screens')).toBeTruthy()
+    expect(said('abc1234 feat(11.5): APR screens')).toBe(true)
     await waitFor(() => expect(textOf('review-summary')).toContain('Nothing has changed yet'))
   })
 
@@ -908,15 +923,14 @@ describe('step 4: review and apply', () => {
 
   it('throws the changes away, and goes back to what is on the disk', () => {
     renderPage()
-    step(2)
-    tap(row(EXAMPLE))
+    openExample()
     type('editor-title-en', 'Loading Example 2')
-    step(4)
+    tap('save-button')
     expect(isDisabled(screen.getByTestId('plan-discard'))).toBe(false)
     tap('plan-discard')
-    step(1)
-    expect(screen.getByText('Loading Example')).toBeTruthy()
-    expect(has('tree-delete')).toBe(true)
-    expect(textOf('step-note-4')).toBe('Nothing to apply')
+    tap('crumb-0')
+    tap('tile-apr')
+    expect(textOf('item-title-apr.loadingExample')).toBe('Loading Example')
+    expect(said('Review and save')).toBe(true)
   })
 })
