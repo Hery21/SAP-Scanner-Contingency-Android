@@ -1,24 +1,28 @@
 import { View } from 'react-native'
 import { Button } from '../../components/Button/Button'
 import { TextField } from '../../components/TextField/TextField'
-import { locateProblem, plainPlace, type Place } from '../../devtools/menuBuilder/guide'
+import { locateProblem } from '../../devtools/menuBuilder/guide'
+import { describePlace } from '../../devtools/menuBuilder/navigate'
+import type { Selection } from '../../devtools/menuBuilder/treeRows'
 import type { MenuBuilder } from '../../devtools/menuBuilder/useMenuBuilder'
 import { useAppTheme } from '../../theme/useAppTheme'
-import { Chip, Explain, FieldBlock, Hint, MonoLines, NoticeBox, Section } from './parts'
+import { Chip, FieldBlock, Hint, MonoLines, NoticeBox, Section } from './parts'
 
-type StepReviewProps = {
+type ReviewViewProps = {
   builder: MenuBuilder
   // A title that fits what changed.
   suggestion: string
-  onGo: (place: Place) => void
+  // Go to the place of a problem.
+  onGo: (selection: Selection) => void
 }
 
 const SHOWN_LINES = 40
 const plural = (count: number, word: string): string =>
   String(count) + ' ' + word + (count === 1 ? '' : 's')
 
-// Step 4: what will change, what is wrong, and the two buttons: Check (try it, change nothing) and Apply (do it).
-export function StepReview({ builder, suggestion, onGo }: StepReviewProps) {
+// Review and save: what will change, what is wrong (each problem can be gone to), the number and the name of this piece of work, and the two buttons. Check tries the plan and
+// changes nothing, and Apply does it.
+export function ReviewView({ builder, suggestion, onGo }: ReviewViewProps) {
   const { theme } = useAppTheme()
   const { ui, dispatch, problems, attempt, run, gate, changed, rows } = builder
   const errors = problems.filter((problem) => problem.level === 'error')
@@ -30,29 +34,24 @@ export function StepReview({ builder, suggestion, onGo }: StepReviewProps) {
     plan !== null
       ? plan.fileName +
         ': ' +
-        plural(plan.created.length, 'screen') +
+        plural(plan.created.length, 'submenu') +
         ' created, ' +
         String(plan.edited.length) +
         ' rewritten, ' +
         String(plan.removed.length) +
         ' deleted.'
       : !changed
-        ? 'Nothing has changed yet. Go back and build something, then come here to save it.'
+        ? 'Nothing has changed yet. Go back to the menu and build something, then come here to save it.'
         : attempt === null
           ? 'You have changes. Type the unit number and a title below to see what the plan will do.'
           : 'The plan cannot be made yet. The message below says why.'
   return (
-    <View style={{ gap: theme.layout.sectionGap }} testID="step-review">
-      <Explain
-        testID="explain-review"
-        title="Saving your menu"
-        lines={[
-          'Check tries the whole plan as a dry run and changes nothing. Use it first.',
-          'Apply writes the files, runs typecheck, lint and all the tests, then saves three git commits. If a check fails, the files are put back.',
-          'Until you Apply, everything on this page is only a draft.',
-        ]}
-      />
-      <Section title="What will change" testID="review-changes">
+    <View style={{ gap: theme.layout.sectionGap }} testID="review-view">
+      <Section
+        title="What will change"
+        intro="Nothing is saved until you press Apply. Check tries everything and changes nothing."
+        testID="review-changes"
+      >
         <Hint testID="review-summary">{summary}</Hint>
       </Section>
       <Section
@@ -73,13 +72,13 @@ export function StepReview({ builder, suggestion, onGo }: StepReviewProps) {
               <NoticeBox
                 kind="error"
                 testID={'problem-error-' + String(at)}
-                text={plainPlace(problem.where) + ': ' + problem.message}
+                text={describePlace(problem.where) + ': ' + problem.message}
               />
               {place === null ? null : (
                 <Chip
                   label="Go there"
                   accessibilityLabel={'Go to the problem ' + String(at + 1)}
-                  onPress={() => onGo(place)}
+                  onPress={() => onGo(place.selection)}
                   testID={'problem-go-' + String(at)}
                 />
               )}
@@ -91,7 +90,7 @@ export function StepReview({ builder, suggestion, onGo }: StepReviewProps) {
             key={'w' + String(at)}
             kind="info"
             testID={'problem-warning-' + String(at)}
-            text={plainPlace(problem.where) + ': ' + problem.message}
+            text={describePlace(problem.where) + ': ' + problem.message}
           />
         ))}
       </Section>
@@ -151,7 +150,8 @@ export function StepReview({ builder, suggestion, onGo }: StepReviewProps) {
             testID="plan-apply"
           />
           <Hint testID="plan-apply-help">
-            Do it: writes the files, runs the checks and saves the commits.
+            Do it: writes the files, runs the checks and saves the commits. If a check fails, the
+            files are put back.
           </Hint>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
             <View style={{ minWidth: 160 }}>

@@ -7,18 +7,16 @@ import { idFromTitle } from '../../devtools/menuBuilder/guide'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { Chip, FieldBlock, Hint, Section } from './parts'
 
-export type AddKind = 'tile' | 'submenu' | 'screen'
+// A tile of Home, a submenu (an entry of a tile that opens a form), or a folder (an entry that opens another list).
+export type AddKind = 'tile' | 'screen' | 'group'
 export type IconChoice = { readonly id: string; readonly takeOver: boolean }
-export type AddInitial = { readonly titleEn: string; readonly titleId: string; readonly id: string }
 
 type AddNodeFormProps = {
   kind: AddKind
-  // The place that a submenu or a screen goes into, as words like "apr / more", or null when nothing is selected.
+  // The place that a submenu or a folder goes into, as words like "apr / more". A tile goes to Home and has none.
   into: string | null
   // The icons that can be picked (tiles only).
   icons?: readonly IconChoice[]
-  // What the inputs start as (a tile that says "not available yet" was pressed).
-  initial?: AddInitial
   // The inputs start again from nothing when this changes: React gives a component with another key a new state, so no effect has to clear them.
   resetKey: string
   onAdd: (kind: AddKind, id: string, titleEn: string, titleId: string) => void
@@ -36,32 +34,32 @@ const COPY: Record<
   }
 > = {
   tile: {
-    title: 'Add a tile to Home',
-    intro:
-      'A tile is a big button on the Home page. Give it a name and an icon, then add screens to it in step 2.',
+    title: 'Add a tile',
+    intro: 'A tile is a big button on the Home page. Give it a name and pick an icon.',
     button: 'Add tile',
     nameHelp: 'The name written on the tile.',
     example: 'APR SMG',
     codeHelp:
       'Made from the English name, and used inside the files. It also picks the icon: a tile whose code name is the name of an icon shows that icon.',
   },
-  submenu: {
+  screen: {
     title: 'Add a submenu',
-    intro: 'A submenu is a folder inside a tile. It is optional: use it to keep a long list tidy.',
+    intro:
+      'A submenu is an entry in the list of this tile. When an operator taps it, a form opens, and you add the fields of that form next.',
     button: 'Add submenu',
+    nameHelp: 'The name of the entry, and of its form.',
+    example: 'Loading IWI',
+    codeHelp:
+      'Made from the English name. It becomes the end of the code name of the form and the name of its file, and it cannot be changed later.',
+  },
+  group: {
+    title: 'Add a folder',
+    intro:
+      'A folder is an entry that opens another list of submenus, instead of a form. It is optional: use it to keep a long list tidy.',
+    button: 'Add folder',
     nameHelp: 'The name of the folder.',
     example: 'Receiving',
     codeHelp: 'Made from the English name, and used inside the files. It cannot be changed later.',
-  },
-  screen: {
-    title: 'Add a screen',
-    intro:
-      'A screen is a form that operators fill in and save. It starts with the usual fields of a loading, and you change them in step 3.',
-    button: 'Add screen',
-    nameHelp: 'The name of the form.',
-    example: 'Loading IWI',
-    codeHelp:
-      'Made from the English name. It becomes the end of the screen id and the name of its file, and it cannot be changed later.',
   },
 }
 
@@ -112,41 +110,30 @@ export function AddNodeForm({ resetKey, ...rest }: AddNodeFormProps) {
   return <AddNodeFields key={resetKey} {...rest} />
 }
 
-function AddNodeFields({
-  kind,
-  into,
-  icons = [],
-  initial,
-  onAdd,
-}: Omit<AddNodeFormProps, 'resetKey'>) {
+function AddNodeFields({ kind, into, icons = [], onAdd }: Omit<AddNodeFormProps, 'resetKey'>) {
   const { theme } = useAppTheme()
   const copy = COPY[kind]
-  // The test ids of the submenu form start with add-submenu, so that it does not share them with the form of the tile on the same step.
-  const p = kind === 'submenu' ? 'add-submenu' : 'add'
-  const [titleEn, setTitleEn] = useState(initial?.titleEn ?? '')
-  const [titleId, setTitleId] = useState(initial?.titleId ?? '')
-  const [typedId, setTypedId] = useState(initial?.id ?? '')
-  const [idTyped, setIdTyped] = useState(initial !== undefined)
+  const [titleEn, setTitleEn] = useState('')
+  const [titleId, setTitleId] = useState('')
+  const [typedId, setTypedId] = useState('')
+  const [idTyped, setIdTyped] = useState(false)
   const id = idTyped ? typedId : idFromTitle(titleEn)
-  const needsPlace = kind !== 'tile'
-  const noPlace = needsPlace && into === null
+  const noPlace = kind !== 'tile' && into === null
   const place =
     kind === 'tile'
-      ? 'A tile goes straight onto the Home page.'
+      ? 'It will be added to the Home page.'
       : into === null
-        ? 'First select a tile or a submenu in "Your menu" above: the new ' +
-          (kind === 'screen' ? 'screen' : 'submenu') +
-          ' is added inside it.'
+        ? 'Open a tile or a folder first: the new entry is added inside it.'
         : 'It will be added inside: ' + into + '.'
   return (
-    <Section title={copy.title} intro={copy.intro} testID={'add-' + kind}>
-      <Hint testID={p + '-into'}>{place}</Hint>
+    <Section title={copy.title} intro={copy.intro} testID="add-panel">
+      <Hint testID="add-into">{place}</Hint>
       <FieldBlock help={copy.nameHelp} example={copy.example}>
         <TextField
           label="Name in English"
           value={titleEn}
           onChangeText={setTitleEn}
-          testID={p + '-title-en'}
+          testID="add-title-en"
         />
       </FieldBlock>
       <FieldBlock help="Shown when the app is in Indonesian. Leave it empty to use the English name, which is right for names like Loading IWI.">
@@ -154,7 +141,7 @@ function AddNodeFields({
           label="Name in Indonesian (optional)"
           value={titleId}
           onChangeText={setTitleId}
-          testID={p + '-title-id'}
+          testID="add-title-id"
         />
       </FieldBlock>
       {kind === 'tile' ? (
@@ -173,9 +160,9 @@ function AddNodeFields({
             ))}
           </View>
           <Hint testID="add-icons-help">
-            Pick an icon for the tile, or skip this and let the name decide. &quot;Replaces a
-            tile&quot; means that a tile of the Home page says &quot;not available yet&quot; and has
-            this name: yours takes its place.
+            Pick an icon for the tile, or skip this and let the name decide. Replaces a tile means
+            that a tile of the Home page says not available yet and has this name: yours takes its
+            place.
           </Hint>
         </View>
       ) : null}
@@ -189,24 +176,24 @@ function AddNodeFields({
           }}
           autoCapitalize="none"
           autoCorrect={false}
-          testID={p + '-id'}
+          testID="add-id"
         />
       </FieldBlock>
-      {idTyped && initial === undefined ? (
+      {idTyped ? (
         <Chip
           label="Use the code name made for you"
           onPress={() => {
             setIdTyped(false)
             setTypedId('')
           }}
-          testID={p + '-id-auto'}
+          testID="add-id-auto"
         />
       ) : null}
       <Button
         label={copy.button}
         onPress={() => onAdd(kind, id, titleEn, titleId.trim() === '' ? titleEn : titleId)}
         disabled={noPlace}
-        testID={p + '-submit'}
+        testID="add-submit"
       />
     </Section>
   )

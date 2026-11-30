@@ -1,29 +1,29 @@
 import { useState } from 'react'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { Button } from '../../components/Button/Button'
 import { SelectField, type SelectRow } from '../../components/SelectField/SelectField'
 import { TextField } from '../../components/TextField/TextField'
 import type { BuilderAction } from '../../devtools/menuBuilder/builderReducer'
-import { cardOf, describeField, idFromTitle } from '../../devtools/menuBuilder/guide'
+import { describeField, idFromTitle } from '../../devtools/menuBuilder/guide'
 import { LIBRARY_FIELDS } from '../../devtools/menuBuilder/screenEdit'
 import { parseOptions } from '../../devtools/menuBuilder/treeRows'
 import type { ScreenSpec } from '../../spec/types'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { Chip, ChipRow, FieldBlock, Hint, Section } from './parts'
 
-type FieldsEditorProps = {
+type AddFieldPanelProps = {
   spec: ScreenSpec
   dispatch: (action: BuilderAction) => void
+  onCancel: () => void
 }
 
 type NewKind = 'text' | 'select'
 
-// The fields of the selected screen, in the order that the screen draws them inside each card. A field is taken from the library (so that it is the same on every screen), or
-// made here: a text box, or a dropdown with a list of its own. A field that is made here is changed by taking it out and adding it again.
-export function FieldsEditor({ spec, dispatch }: FieldsEditorProps) {
+// Adds a field to the form that is open: one that is ready-made (the same on every form: it already knows its card and what the server checks), or one that only this form has,
+// a text box or a dropdown. It closes by itself when a field was added, and the field is there in the form.
+export function AddFieldPanel({ spec, dispatch, onCancel }: AddFieldPanelProps) {
   const { theme } = useAppTheme()
   const [kind, setKind] = useState<NewKind>('text')
-  const count = spec.fields.length
   const has = new Set(spec.fields.map((field) => field.id))
   const rows: SelectRow[] = LIBRARY_FIELDS.filter((entry) => !has.has(entry.field.id)).map(
     (entry) => ({
@@ -34,67 +34,11 @@ export function FieldsEditor({ spec, dispatch }: FieldsEditorProps) {
   )
   return (
     <Section
-      title={'Fields of "' + spec.title.en + '"'}
-      intro="The boxes of this form. Operators see them in cards (Warehouse, Transaction, Storage), and inside a card in the order below."
-      testID="fields-panel"
+      title={'Add a field to ' + spec.title.en}
+      intro="Fields are the boxes of the form. Pick a ready-made one, or make one that only this form has."
+      testID="add-field-panel"
     >
-      <View style={{ gap: theme.spacing.sm }}>
-        {spec.fields.map((field, at) => (
-          <View
-            key={field.id}
-            testID={'field-row-' + field.id}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-            }}
-          >
-            <View style={{ flex: 1, minWidth: 200 }}>
-              <Text
-                style={{
-                  color: theme.colors.text,
-                  fontFamily: theme.typography.family.medium,
-                  fontSize: theme.typography.size.body,
-                  lineHeight: theme.typography.lineHeight.body,
-                }}
-              >
-                {field.label.en}
-              </Text>
-              <Hint testID={'field-help-' + field.id}>
-                {cardOf(field) + ' · ' + describeField(field) + ' · code name ' + field.id}
-              </Hint>
-            </View>
-            <ChipRow>
-              <Chip
-                label={'\u2191'}
-                accessibilityLabel={'Move ' + field.id + ' up'}
-                disabled={at === 0}
-                onPress={() => dispatch({ type: 'moveField', id: field.id, step: -1 })}
-                testID={'field-up-' + field.id}
-              />
-              <Chip
-                label={'\u2193'}
-                accessibilityLabel={'Move ' + field.id + ' down'}
-                disabled={at === count - 1}
-                onPress={() => dispatch({ type: 'moveField', id: field.id, step: 1 })}
-                testID={'field-down-' + field.id}
-              />
-              <Chip
-                label="Remove"
-                accessibilityLabel={'Remove ' + field.id}
-                onPress={() => dispatch({ type: 'removeField', id: field.id })}
-                testID={'field-remove-' + field.id}
-              />
-            </ChipRow>
-          </View>
-        ))}
-        {count === 0 ? (
-          <Hint testID="fields-empty">The screen has no field yet. Add one below.</Hint>
-        ) : null}
-      </View>
-
-      <FieldBlock help="Ready-made fields are the same on every screen, so they always look and behave the same. Each one already knows its card and what the server checks.">
+      <FieldBlock help="Ready-made fields are the same on every form, so they always look and behave the same. Each one knows its card and what the server checks.">
         <SelectField
           label="Add a ready-made field"
           valueText=""
@@ -104,13 +48,12 @@ export function FieldsEditor({ spec, dispatch }: FieldsEditorProps) {
           title="Ready-made fields"
           closeLabel="Close"
           lockedHint=""
-          noOptionsText="This screen has all of them."
+          noOptionsText="This form has all of them."
           testID="field-library"
         />
       </FieldBlock>
-
       <View style={{ gap: theme.spacing.sm }}>
-        <Hint>Or make a field that only this screen has:</Hint>
+        <Hint>Or make a field that only this form has:</Hint>
         <ChipRow>
           <Chip
             label="Text box"
@@ -133,7 +76,12 @@ export function FieldsEditor({ spec, dispatch }: FieldsEditorProps) {
             : 'Dropdown: the operator picks one of the choices that you type below, for example a shift.'}
         </Hint>
       </View>
-      <NewFieldForm key={spec.id + ':' + String(count)} kind={kind} dispatch={dispatch} />
+      <NewFieldForm
+        key={spec.id + ':' + String(spec.fields.length)}
+        kind={kind}
+        dispatch={dispatch}
+      />
+      <Button label="Cancel" variant="secondary" onPress={onCancel} testID="add-field-cancel" />
     </Section>
   )
 }
@@ -143,8 +91,8 @@ type NewFieldFormProps = {
   dispatch: (action: BuilderAction) => void
 }
 
-// What was typed for a new field. It starts again from nothing when its key changes (another screen, or a field that was added or taken out): React gives a component with
-// another key a new state, so no effect has to clear it.
+// What was typed for a new field. It starts again from nothing when its key changes (another form, or a field that was added): React gives a component with another key a new
+// state, so no effect has to clear it.
 function NewFieldForm({ kind, dispatch }: NewFieldFormProps) {
   const { theme } = useAppTheme()
   const [labelEn, setLabelEn] = useState('')
