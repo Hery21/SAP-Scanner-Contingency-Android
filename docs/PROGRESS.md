@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2795
-- Test files: 118
+- Total tests passing: 2816
+- Test files: 119
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -1040,4 +1040,25 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - Not verified: no web build was opened with this page, so how it looks, how the wide layout is drawn, how a step scrolls, and whether a step starts at its top (the scroll view of a step has its own key, which cannot be seen from a test) are not known. The tests ran in the plan with the real testing library, and over a stand-in of React in the sandbox where the plan was made. The page has not been used with the real server.
 - Not changed: the reducer, the draft, the plan maker, the client and the server of units 11.0 to 11.3, and the route.
 - The first run of this unit was stopped by `npm run lint` (react/no-unescaped-entities: a straight quote in the text of a JSX element, 16 times in AddNodeForm, OutlinePanel, PreviewPanel, ServerBanner, StepMenu and StepScreens). The plan phase11.4b writes those quotes as &quot; and any apostrophe as &#39;: the text that the user sees is the same, and no test changed. Nothing of the first run was committed.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 11.5 — The page of the menu builder as a picture that is drilled into — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| Where the developer is, in the words of the page: Home, a tile, a folder, a submenu with its form, a tile written by hand, the review. It is not a state of its own: it is what is selected in the draft (nothing is Home, a category is a tile, a group is a folder, a screen is a form). The way from Home with a place for each crumb, one step up, the cards of what is inside a tile or a folder, one sentence for each place, how many things changed, and where a problem is in the words of the page | src/devtools/menuBuilder/navigate.ts | 37ba21b (feat) |
+| Home: every tile of the app as a card (written by hand, built here, or not available yet) and a dotted tile with a plus that adds a tile; tapping a tile that says not available yet builds it (a tile of the draft takes its place, opened empty) | src/screens/MenuBuilderScreen/TileGrid.tsx, cards.tsx, MenuBuilderScreen.tsx | 37ba21b (feat) |
+| A tile or a folder: a card for each submenu (it opens a form) and each folder, each with Earlier, Later and Delete, and a dotted tile that adds a submenu (a form, or a folder). A tile written by hand shows what is inside it, to be looked at | src/screens/MenuBuilderScreen/ItemGrid.tsx, AddNodeForm.tsx, appContext.ts | 37ba21b (feat) |
+| A submenu: the form as the operator sees it (its cards, its fields, the list, what it posts, who can open it, what is said after saving), a field that is tapped has its settings (Earlier, Later, Remove), and a dotted bar adds a field (ready-made, a text box, or a dropdown whose choices are shown as they are typed) | src/screens/MenuBuilderScreen/FormCanvas.tsx, AddFieldPanel.tsx, Inspector.tsx | 37ba21b (feat) |
+| The way from Home on top (every step can be pressed), the language of the names that are drawn, and Review and save with the number of things that changed; the server in one line, with how to start it one press away; the review as a place of its own (what will change, the problems with Go there, the number and the title of the unit, Check and Apply) | src/screens/MenuBuilderScreen/Breadcrumbs.tsx, ServerBanner.tsx, ReviewView.tsx | 37ba21b (feat) |
+| The nine files of the four steps and the preview of unit 11.4 are deleted: StepBar, StepMenu, StepScreens, StepFields, StepReview, OutlinePanel, PreviewPanel, Previews and FieldsEditor | src/screens/MenuBuilderScreen | 37ba21b (feat) |
+| Tests: navigate (24) and the page (62): the first look, the server, Home (every tile, a tile written by hand, building a tile, adding one, the icons), a tile (its submenus, opening, moving, deleting, adding a submenu or a folder, renaming, the language), a form (its picture, a field that is tapped, adding a field of each kind, its settings), and the review over a fake of the server | src/devtools/menuBuilder/navigate.test.ts, src/screens/MenuBuilderScreen/MenuBuilderScreen.test.tsx | 05f4b06 (test) |
+- Seen failing first: the two test files were run before the code and failed (the plan stops if they pass).
+- Why: the owner opened the page of unit 11.4 and said that it still did not show what was being done: it should show the tiles of the Home page with one dotted tile with a plus that adds a tile, then the submenus inside a tile with one more dotted tile that adds a submenu, then what is inside a submenu, where the fields are added. This unit is that.
+- Words: a tile is a button on Home; a submenu is an entry in the list of a tile (like Loading IWI in Pulp), and tapping it opens a form; a folder is an entry that opens another list; a field is a box of the form. The review says Submenu where the check of unit 11.0 says screen.
+- What you see on a screen: the way from Home on top (Home, then a tile, then a submenu), English and Indonesian, and a Review and save button with the number of changes; one sentence under it that says what the place is; then the cards. Where the settings of what is open are, they are beside the cards on a wide window and under them on a narrow one.
+- A tile written by hand has no settings and no plus: what is inside it is shown from the menu (src/modules/registry.ts), so it is as true as the menu is. The forms of the screens written by hand are not drawn.
+- When a tile that says not available yet is tapped, the builder takes it over at once: the draft gets a tile with its name and the page opens it, empty. An empty tile is an error of the check (it would not show), and Delete this tile puts the old one back, so a tile that was tapped by mistake is one button away from being as it was.
+- A field is added to the card that it belongs to (a ready-made field knows its card, a field that is made here goes to Transaction): there is no choice of card on the page.
+- Not verified: no web build was opened with this page, so how it looks, how the cards wrap, how the dotted outline is drawn, and how it scrolls are not known. The tests ran in the plan with the real testing library and over a stand-in of React in the sandbox where the plan was made. The page has not been used with the real server.
+- Not changed: the reducer, the draft, the plan maker, the client and the server of units 11.0 to 11.3, guide.ts and treeRows.ts of unit 11.4, parts.tsx, ScreenSettings.tsx and the route.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
