@@ -1,6 +1,6 @@
 ## Project Progress
 
-Last updated: 2026-11-28
+Last updated: 2026-11-30
 Last updated by: the phase-runner (plans in .phase-runner/plans/)
 Read this file FIRST in every session, before any other context file. It reflects the actual state of the repository,
 not a conversation summary. The plan it tracks is docs/PLAN.md.
@@ -13,8 +13,8 @@ was NOT verified (a device, an emulator, a real backend) instead of leaving it o
 
 ### Overall status
 
-- Total tests passing: 2728
-- Test files: 117
+- Total tests passing: 2795
+- Test files: 118
 - npm run typecheck: pass, 0 errors
 - npm run lint: pass, 0 problems
 - npm run format:check: pass
@@ -1018,4 +1018,26 @@ Source of truth: `docs/HANA_Contigency_Visual_Dashboard_UI_Rules.md` and `docs/m
 - Not verified: no web build was opened, no screen and no device: how the page looks, scrolls and fits is not known. The page tests ran green in this plan, but they test the page over a fake of the server, with the real Button, TextField and SelectField, and have not been tried against the real server (that is the first Apply from the page). The theme names that it uses were checked in src/theme/tokens.ts by the plan.
 - Not done: the preview of the draft with the real MenuScreen and SpecScreen (unit 11.4); editing the checks of a field and the loading of a screen that is not the Pulp one; a link to the page from the app; the screens of Pulp (they are written by hand and the page does not edit them). The hero card of MenuScreen has a negative top margin that assumes a photo: a category that the builder made has none, and nobody has looked at it.
 - The page is part of the app that is built, because the route is in src/app. It draws nothing outside the web build in development (`enabled` is `__DEV__` and the web), but its code is in the bundle of a release build unless Metro leaves out the code behind `__DEV__`: not checked.
+- Automated checks: typecheck, lint, format check and all tests (two workers) pass.
+
+#### 11.4 — The page of the menu builder, guided and explained — done
+| Unit | Location | Commits |
+| --- | --- | --- |
+| The words and the small decisions behind the guide: a code name made from a title (`Loading Example` gives `loadingExample`, `APR SMG` gives `aprSmg`), the tiles of Home with the draft in them, what each of the four steps says about itself, a field in plain words, where a problem is (so that it can take the developer there), a title for the unit that fits what changed, and which loading types are taken | src/devtools/menuBuilder/guide.ts | fb726b1 (feat) |
+| The page in four steps that can be opened in any order, with the step bar, Back and Next kept in view while a step scrolls, the preview beside the steps (a wide window) or under them, and a step that starts at its top | src/screens/MenuBuilderScreen/MenuBuilderScreen.tsx, StepBar.tsx | fb726b1 (feat) |
+| Step 1 (the Home page with the tiles that are waiting to be built, your menu, rename, add a tile with the icons that exist, add a submenu), step 2 (add a screen; its names, what is said after saving, the loading type with which ones are taken, the list, who can open it), step 3 (the fields in words, a ready-made field, a field of your own with the choices of a dropdown shown as they are typed), step 4 (what will change, the problems with "Go there", the number and the title with a suggestion, Check and Apply with what each does) | src/screens/MenuBuilderScreen/StepMenu.tsx, StepScreens.tsx, StepFields.tsx, StepReview.tsx, AddNodeForm.tsx, ScreenSettings.tsx, FieldsEditor.tsx, OutlinePanel.tsx | fb726b1 (feat) |
+| What to do when the server is not running: the command, in order, and that the design still works without it | src/screens/MenuBuilderScreen/ServerBanner.tsx | fb726b1 (feat) |
+| The preview, drawn from the draft with the theme, the icons and the fields of the app: the Home page, what a tile or a submenu opens, and a screen (its cards, its fields, its list, what it posts, who sees it, what is said after saving), in English or in Indonesian | src/screens/MenuBuilderScreen/PreviewPanel.tsx, Previews.tsx | fb726b1 (feat) |
+| The page reads the tiles of Home from the menu (written by hand, not available yet, or built here). `parts.tsx` has the boxes that explain (`Explain`) and the input with its help (`FieldBlock`, whose help cannot be left out) | src/devtools/menuBuilder/appContext.ts, src/screens/MenuBuilderScreen/parts.tsx | fb726b1 (feat) |
+| The five panels of unit 11.3 are deleted: TreePanel, AddPanel, EditorPanel, FieldsPanel and PlanPanel are replaced by the steps | src/screens/MenuBuilderScreen | fb726b1 (feat) |
+| Tests: the helpers of the guide (29), and the page (65): the first look, the server, moving between the steps, each step, the preview in each tab and each language, and the review step with Check and Apply over a fake of the server | src/devtools/menuBuilder/guide.test.ts, src/screens/MenuBuilderScreen/MenuBuilderScreen.test.tsx | 5d0cdb7 (test) |
+- Seen failing first: the two test files were run before the code and failed (the plan stops if they pass).
+- Why: the owner opened the page of unit 11.3 and could not tell what the menu was, what "Add" was for, or what each input did. This unit is the page again, in the manner of the page builder of the owner's table project: steps that can be skipped, a step bar and navigation that stay in view, the scroll that starts at the top of a step, identifiers made for the user, and a preview.
+- What you see: a page with a title and one line of what it is for; four steps across the top, each with what is in it ("No tile yet", "2 screens", "! 1 error to fix"); a box on each step that says what it is; the Home page with each tile marked as written by hand, not available yet (tap to build it) or built here; and a preview of what operators will see, beside the steps on a wide window and under them on a narrow one. When the server is not running the page says how to start it. Back and Next are at the bottom of the window.
+- Decided with the owner: the page explains itself in English and with plain words (a tile, a submenu, a screen, a field); the Indonesian name is optional and is the English one when it is empty; the code name is made from the English name and can be changed; the icons that are drawn for screens (back, check, success, error, warning, a chevron) are not offered for tiles.
+- Approximate: the preview is drawn by this page from the draft, with the theme and the icons of the app and the same fields, but it is not the real MenuScreen and SpecScreen: the names of the three cards (Warehouse, Transaction, Storage), "Choose a task", Save and Cancel are the page's own words, and the layout of a tile is a guess from the code of MenuScreen. Putting the real screens in it is a later unit.
+- A tile that the builder made and the draft deleted is gone from the preview of Home: the app puts the "not available yet" tile back when the plan is applied, and the page cannot tell which one it was.
+- Not verified: no web build was opened with this page, so how it looks, how the wide layout is drawn, how a step scrolls, and whether a step starts at its top (the scroll view of a step has its own key, which cannot be seen from a test) are not known. The tests ran in the plan with the real testing library, and over a stand-in of React in the sandbox where the plan was made. The page has not been used with the real server.
+- Not changed: the reducer, the draft, the plan maker, the client and the server of units 11.0 to 11.3, and the route.
+- The first run of this unit was stopped by `npm run lint` (react/no-unescaped-entities: a straight quote in the text of a JSX element, 16 times in AddNodeForm, OutlinePanel, PreviewPanel, ServerBanner, StepMenu and StepScreens). The plan phase11.4b writes those quotes as &quot; and any apostrophe as &#39;: the text that the user sees is the same, and no test changed. Nothing of the first run was committed.
 - Automated checks: typecheck, lint, format check and all tests (two workers) pass.
