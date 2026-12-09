@@ -3,15 +3,13 @@ import { LANGUAGES, LANGUAGE_NAMES } from '../../i18n/languages'
 import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-// A small pill for the header that shows both languages as two short codes (ID, EN), with the chosen one filled white.
+// A small pill for the header that shows both languages as two short codes (ID, EN), with the chosen one filled.
 // Both are shown, so that nobody has to guess whether a press selects the one on the pill or the other one. For a screen reader each
 // is named in itself ("Bahasa Indonesia", "English"), as in the language switch.
-// It is primary on the light header; with onBrand (the blue sign-in header) it is white and looks the same in both colour schemes.
+// It is primary on the header.
 // The pill is as high as the compact button of the theme, and each part has a small hit slop.
-export function LanguageToggle({ onBrand = false }: { onBrand?: boolean }) {
+export function LanguageToggle() {
   const { theme } = useAppTheme()
-  const accent = onBrand ? theme.colors.onBrand : theme.colors.primary
-  const onAccent = onBrand ? theme.colors.brand : theme.colors.onPrimary
   const { language, messages, setLanguage } = useI18n()
   return (
     <View
@@ -24,7 +22,7 @@ export function LanguageToggle({ onBrand = false }: { onBrand?: boolean }) {
         alignItems: 'center',
         borderRadius: theme.radius.pill,
         borderWidth: theme.layout.borderWidth,
-        borderColor: accent,
+        borderColor: theme.colors.primary,
         backgroundColor: 'transparent',
       }}
     >
@@ -48,13 +46,13 @@ export function LanguageToggle({ onBrand = false }: { onBrand?: boolean }) {
               justifyContent: 'center',
               paddingHorizontal: theme.spacing.md,
               borderRadius: theme.radius.pill,
-              backgroundColor: chosen ? accent : 'transparent',
+              backgroundColor: chosen ? theme.colors.primary : 'transparent',
             }}
           >
             <Text
               numberOfLines={1}
               style={{
-                color: chosen ? onAccent : accent,
+                color: chosen ? theme.colors.onPrimary : theme.colors.primary,
                 fontFamily: chosen
                   ? theme.typography.family.semibold
                   : theme.typography.family.medium,

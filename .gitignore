@@ -43,6 +43,7 @@ coverage/
 .metro-health-check*
 
 # Debug logs
+*.log
 npm-debug.*
 yarn-debug.*
 yarn-error.*

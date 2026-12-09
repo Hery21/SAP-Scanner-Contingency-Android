@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { useI18n } from '../../i18n/useI18n'
 import { BackButton } from '../../components/BackButton/BackButton'
-import { MENU, SCREENS, screenById } from '../../modules/registry'
+import { MENU, screenById } from '../../modules/registry'
 import { parentOfScreen } from '../../utils/parentHref/parentHref'
 import { localize } from '../../spec/engine'
 import { SpecScreen } from '../../screens/SpecScreen/SpecScreen'
@@ -10,8 +10,8 @@ import { SpecScreen } from '../../screens/SpecScreen/SpecScreen'
 export default function LoadingRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { language } = useI18n()
-  const spec = screenById(id ?? '') ?? undefined
-  if (spec === undefined || !SCREENS.includes(spec)) return null
+  const spec = screenById(id ?? '')
+  if (spec === undefined) return null
   return (
     <>
       <Stack.Screen

@@ -1,6 +1,5 @@
 import {
   darkPalette,
-  elevation,
   layout,
   lightPalette,
   opacity,
@@ -17,12 +16,11 @@ export type AppTheme = {
   radius: typeof radius
   typography: typeof typography
   layout: typeof layout
-  elevation: typeof elevation
   shadow: typeof shadow
   opacity: typeof opacity
 }
 
-const sharedTheme = { spacing, radius, typography, layout, elevation, shadow, opacity } as const
+const sharedTheme = { spacing, radius, typography, layout, shadow, opacity } as const
 
 export const lightTheme: AppTheme = {
   dark: false,

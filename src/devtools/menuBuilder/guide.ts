@@ -2,10 +2,9 @@ import type { FieldDef, Localized, Section } from '../../spec/types'
 import type { NodePath } from './draft'
 import { deepEqual, screensOf, type BuilderNode, type BuilderState } from './model'
 import { findCategory, findGroup, type Selection, type TreeRow } from './treeRows'
-import type { Problem } from './validate'
 
-// The words and the small decisions behind the guided page of the menu builder, kept apart from the screen so that they can be tested: a code name made from a title, the
-// tiles of Home, what each step says about itself, what a field is in plain words, and where a problem is.
+// The words and the small decisions behind the page of the menu builder, kept apart from the screen so that they can be tested: a code name made from a title, the
+// tiles of Home, what a field is in plain words, and where a problem is.
 
 // A code name from a title: "Loading Example" gives loadingExample, "APR SMG" gives aprSmg. It starts with a letter, as the ids of the builder must.
 export function idFromTitle(title: string): string {
@@ -54,74 +53,8 @@ export function childrenOf(draft: BuilderState, path: NodePath): readonly Builde
   return findGroup(draft, path)?.children ?? []
 }
 
-// A text that names what is selected, to give a form another key when something else is selected (a form that starts again from nothing).
-export const selectionKey = (selection: Selection | null): string =>
-  selection === null
-    ? '-'
-    : selection.kind +
-      ':' +
-      (selection.kind === 'category' ? selection.id : selection.path.join('/'))
-
-export type StepId = 1 | 2 | 3 | 4
-export const STEP_IDS: readonly StepId[] = [1, 2, 3, 4]
-export const STEP_LABELS: Record<StepId, string> = {
-  1: 'Tiles and submenus',
-  2: 'Screens',
-  3: 'Fields',
-  4: 'Review and apply',
-}
-export type StepState = { readonly state: 'empty' | 'ok' | 'problems'; readonly note: string }
-
 const plural = (count: number, word: string): string =>
   String(count) + ' ' + word + (count === 1 ? '' : 's')
-const isFieldProblem = (problem: Problem): boolean => problem.where.includes(' / field ')
-const isScreenProblem = (problem: Problem): boolean =>
-  problem.where.startsWith('screen ') && !isFieldProblem(problem)
-const isMenuProblem = (problem: Problem): boolean => problem.where.startsWith('category ')
-
-// What each step of the page says about itself: nothing in it yet, fine, or this many errors to put right (a warning is not an error).
-export function stepStatuses(input: {
-  readonly draft: BuilderState
-  readonly problems: readonly Problem[]
-  readonly changed: boolean
-}): Record<StepId, StepState> {
-  const errors = input.problems.filter((problem) => problem.level === 'error')
-  const screens = screensOf(input.draft)
-  const fields = screens.reduce((total, spec) => total + spec.fields.length, 0)
-  const status = (empty: boolean, emptyNote: string, okNote: string, count: number): StepState =>
-    count > 0
-      ? { state: 'problems', note: plural(count, 'error') + ' to fix' }
-      : empty
-        ? { state: 'empty', note: emptyNote }
-        : { state: 'ok', note: okNote }
-  return {
-    1: status(
-      input.draft.length === 0,
-      'No tile yet',
-      plural(input.draft.length, 'tile'),
-      errors.filter(isMenuProblem).length,
-    ),
-    2: status(
-      screens.length === 0,
-      'No screen yet',
-      plural(screens.length, 'screen'),
-      errors.filter(isScreenProblem).length,
-    ),
-    3: status(
-      screens.length === 0,
-      'Needs a screen',
-      plural(fields, 'field'),
-      errors.filter(isFieldProblem).length,
-    ),
-    4:
-      errors.length > 0
-        ? { state: 'problems', note: plural(errors.length, 'error') + ' to fix' }
-        : input.changed
-          ? { state: 'ok', note: 'Ready to apply' }
-          : { state: 'empty', note: 'Nothing to apply' },
-  }
-}
-
 export const CARD_NAMES: Record<Section, string> = {
   warehouse: 'Warehouse card',
   transaction: 'Transaction card',
@@ -146,33 +79,14 @@ export function describeField(field: FieldDef): string {
   return parts.join(', ')
 }
 
-const KIND_WORDS: Record<TreeRow['kind'], string> = {
-  category: 'Tile',
-  group: 'Submenu',
-  screen: 'Screen',
-}
-export const kindWord = (kind: TreeRow['kind']): string => KIND_WORDS[kind]
-
-// "screen apr.loadingExample / field shift" as a person would say it.
-export function plainPlace(where: string): string {
-  return where
-    .replace(/^category /, 'Tile ')
-    .replace(/ \/ group /, ' › submenu ')
-    .replace(/^screen /, 'Screen ')
-    .replace(/ \/ field /, ' › field ')
-}
-
-// Where a problem is, so that the page can take the developer there: the row to select and the step that shows it.
-export type Place = { readonly selection: Selection; readonly step: StepId }
-export function locateProblem(where: string, rows: readonly TreeRow[]): Place | null {
-  const screen = /^screen (\S+?)(?: \/ field (\S+))?$/.exec(where)
+// Where a problem is, so that the page can take the developer there: the row to select.
+export function locateProblem(where: string, rows: readonly TreeRow[]): Selection | null {
+  const screen = /^screen (\S+?)(?: \/ field \S+)?$/.exec(where)
   if (screen !== null) {
     const row = rows.find(
       (candidate) => candidate.kind === 'screen' && candidate.detail === screen[1],
     )
-    return row === undefined
-      ? null
-      : { selection: row.selection, step: screen[2] === undefined ? 2 : 3 }
+    return row?.selection ?? null
   }
   const group = /^category (\S+) \/ group (\S+)/.exec(where)
   if (group !== null) {
@@ -183,14 +97,14 @@ export function locateProblem(where: string, rows: readonly TreeRow[]): Place | 
         candidate.selection.path[0] === group[1] &&
         candidate.detail === group[2],
     )
-    return row === undefined ? null : { selection: row.selection, step: 1 }
+    return row?.selection ?? null
   }
   const category = /^category (\S+)/.exec(where)
   if (category !== null) {
     const row = rows.find(
       (candidate) => candidate.kind === 'category' && candidate.detail === category[1],
     )
-    return row === undefined ? null : { selection: row.selection, step: 1 }
+    return row?.selection ?? null
   }
   return null
 }

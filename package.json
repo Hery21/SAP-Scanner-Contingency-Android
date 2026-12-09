@@ -5,7 +5,6 @@
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo/metro-runtime": "~57.0.17",
-    "@pchmn/expo-material3-theme": "^1.4.0",
     "expo": "~57.0.31",
     "expo-constants": "~57.0.19",
     "expo-font": "~57.0.4",

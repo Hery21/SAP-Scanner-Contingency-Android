@@ -28,6 +28,3 @@ export function isSignInRequired(failure: ApiFailure): boolean {
 }
 
 // The user is signed in but may not do this. Show a "not permitted" message; do not retry.
-export function isForbidden(failure: ApiFailure): boolean {
-  return failure.status === 403
-}

@@ -1,4 +1,5 @@
-import type { Condition, Option, ScreenSpec } from '../../spec/types'
+import { PULP_ACCESS } from '../../spec/userProfile'
+import type { Option, ScreenSpec } from '../../spec/types'
 import type { NodePath } from './draft'
 import {
   deepEqual,
@@ -69,17 +70,6 @@ export function treeRows(draft: BuilderState): TreeRow[] {
   return rows
 }
 
-export function sameSelection(a: Selection | null, b: Selection | null): boolean {
-  if (a === null || b === null) return a === b
-  if (a.kind !== b.kind) return false
-  if (a.kind === 'category' && b.kind === 'category') return a.id === b.id
-  if (a.kind !== 'category' && b.kind !== 'category')
-    return a.path.length === b.path.length && a.path.every((part, at) => part === b.path[at])
-  return false
-}
-
-export const pathOf = (selection: Selection): NodePath =>
-  selection.kind === 'category' ? [selection.id] : selection.path
 export const screenIdOf = (path: NodePath): string =>
   (path[0] ?? '') + '.' + (path[path.length - 1] ?? '')
 
@@ -126,10 +116,7 @@ export function namesAt(draft: BuilderState, path: NodePath): string[] {
   )
 }
 
-export const PULP_ACCESS: readonly Condition[] = [
-  { user: 'whCode', equals: 'A01' },
-  { user: 'loading', equals: 'X' },
-]
+export { PULP_ACCESS }
 export type AccessMode = 'everyone' | 'pulp' | 'custom'
 export function accessOf(spec: ScreenSpec): AccessMode {
   if (spec.visibleWhen === undefined || spec.visibleWhen.length === 0) return 'everyone'

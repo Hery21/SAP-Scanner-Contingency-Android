@@ -23,7 +23,6 @@ export type Messages = {
     // The Home menu.
     signedInLabel: string
     selectTask: string
-    notSignedIn: string
     signOut: string
     // The page that a category with no screens yet opens, and what a menu says when the user may not see it.
     notAvailableTitle: string
@@ -40,8 +39,7 @@ export type Messages = {
     close: string
     // Under a field that is filled from the account of the signed-in user and cannot be changed.
     fromAccount: string
-    // What a screen reader says for the chosen choice, and when a dropdown has no choice to give.
-    selected: string
+    // When a dropdown has no choice to give.
     noOptions: string
     // Instead of the scan field, while the form above it is not complete.
     scanLocked: string
@@ -85,10 +83,8 @@ export type Messages = {
     forgotSubmitting: string
     forgotSent: string
     forgotBack: string
-    title: string
     // Why the sign-in appeared: it opens when the app has to send data to the server.
     reason: string
-    tagline: string
     userName: string
     password: string
     showPassword: string

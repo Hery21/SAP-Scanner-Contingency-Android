@@ -78,7 +78,7 @@ export function ReviewView({ builder, suggestion, onGo }: ReviewViewProps) {
                 <Chip
                   label="Go there"
                   accessibilityLabel={'Go to the problem ' + String(at + 1)}
-                  onPress={() => onGo(place.selection)}
+                  onPress={() => onGo(place)}
                   testID={'problem-go-' + String(at)}
                 />
               )}

@@ -1,11 +1,9 @@
 import { F, lookup } from '../../spec/fields'
-import type { FieldDef, Localized, Lookup, Option, ScreenSpec } from '../../spec/types'
+import type { FieldDef, Localized, Option, ScreenSpec } from '../../spec/types'
 
-// The fields and the checks that the builder offers: the library of src/spec/fields.ts, so that a field is written once for all the screens.
+// The fields that the builder offers: the library of src/spec/fields.ts, so that a field is written once for all the screens.
 export const LIBRARY_FIELDS: readonly { readonly key: string; readonly field: FieldDef }[] =
   Object.entries(F).map(([key, field]) => ({ key, field }))
-export const LIBRARY_LOOKUPS: readonly { readonly key: string; readonly check: Lookup }[] =
-  Object.entries(lookup).map(([key, check]) => ({ key, check }))
 
 const LOADING_TYPES = [1, 2, 3, 4, 5] as const
 export type LoadingType = (typeof LOADING_TYPES)[number]
@@ -67,10 +65,6 @@ export function addField(spec: ScreenSpec, field: FieldDef, at?: number): Screen
 export const removeField = (spec: ScreenSpec, id: string): ScreenSpec => ({
   ...spec,
   fields: spec.fields.filter((field) => field.id !== id),
-})
-export const replaceField = (spec: ScreenSpec, id: string, field: FieldDef): ScreenSpec => ({
-  ...spec,
-  fields: spec.fields.map((current) => (current.id === id ? field : current)),
 })
 // One place up (-1) or down (1). The first field cannot go up and the last cannot go down: the screen stays as it is.
 export function moveField(spec: ScreenSpec, id: string, step: -1 | 1): ScreenSpec {

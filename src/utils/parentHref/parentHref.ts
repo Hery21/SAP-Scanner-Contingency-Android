@@ -16,5 +16,5 @@ const pathOfScreen = (node: MenuNode, screenId: string, path: string[]): string[
 
 export const parentOfScreen = (root: MenuNode, screenId: string): string => {
   const path = pathOfScreen(root, screenId, [])
-  return path === null || path.length <= 1 ? '/' : `/menu/${path.slice(0, -1).join('/')}`
+  return path === null ? '/' : parentOfMenu(path)
 }

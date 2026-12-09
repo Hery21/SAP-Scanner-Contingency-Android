@@ -192,56 +192,6 @@ export function MonoLines({ lines, testID }: { lines: readonly string[]; testID?
   )
 }
 
-// A box that explains: what the thing on this step is, in a few plain lines.
-export function Explain({
-  title,
-  lines,
-  testID,
-}: {
-  title: string
-  lines: readonly string[]
-  testID?: string
-}) {
-  const { theme } = useAppTheme()
-  return (
-    <View
-      testID={testID}
-      style={{
-        gap: theme.spacing.xs,
-        padding: theme.spacing.md,
-        borderRadius: theme.radius.medium,
-        borderLeftWidth: 4,
-        borderLeftColor: theme.colors.primary,
-        backgroundColor: theme.colors.fieldFill,
-      }}
-    >
-      <Text
-        style={{
-          color: theme.colors.text,
-          fontFamily: theme.typography.family.semibold,
-          fontSize: theme.typography.size.body,
-          lineHeight: theme.typography.lineHeight.body,
-        }}
-      >
-        {title}
-      </Text>
-      {lines.map((line, at) => (
-        <Text
-          key={String(at)}
-          style={{
-            color: theme.colors.text,
-            fontFamily: theme.typography.family.regular,
-            fontSize: theme.typography.size.bodySmall,
-            lineHeight: theme.typography.lineHeight.bodySmall,
-          }}
-        >
-          {line}
-        </Text>
-      ))}
-    </View>
-  )
-}
-
 // An input with what it is for written under it: every input of the page has one, so that nobody has to guess. The help is required on purpose.
 export function FieldBlock({
   help,

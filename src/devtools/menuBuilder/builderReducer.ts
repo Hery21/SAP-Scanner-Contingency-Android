@@ -51,8 +51,6 @@ export type BuilderUiState = {
   readonly base: BuilderState
   readonly draft: BuilderState
   readonly selected: Selection | null
-  // The language that the texts are edited in.
-  readonly language: Language
   readonly unit: string
   readonly planTitle: string
   // Why the last edit could not be made, or null.
@@ -61,10 +59,8 @@ export type BuilderUiState = {
 
 export type BuilderAction =
   | { readonly type: 'select'; readonly selection: Selection | null }
-  | { readonly type: 'setLanguage'; readonly language: Language }
   | { readonly type: 'setUnit'; readonly text: string }
   | { readonly type: 'setPlanTitle'; readonly text: string }
-  | { readonly type: 'clearNotice' }
   | {
       readonly type: 'addCategory'
       readonly id: string
@@ -114,7 +110,6 @@ export const initialState = (base: BuilderState): BuilderUiState => ({
   base,
   draft: base,
   selected: null,
-  language: 'en',
   unit: '',
   planTitle: '',
   notice: null,
@@ -165,14 +160,10 @@ export function createReducer(env: BuilderEnv) {
     switch (action.type) {
       case 'select':
         return { ...state, selected: action.selection, notice: null }
-      case 'setLanguage':
-        return { ...state, language: action.language }
       case 'setUnit':
         return { ...state, unit: action.text }
       case 'setPlanTitle':
         return { ...state, planTitle: action.text }
-      case 'clearNotice':
-        return { ...state, notice: null }
       case 'applied':
         return { ...state, base: state.draft, notice: null }
       case 'discard':

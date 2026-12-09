@@ -1,4 +1,5 @@
 import type { MenuNode, ScreenSpec } from '../spec/types'
+import { PULP_ACCESS } from '../spec/userProfile'
 import { GENERATED_CATEGORIES, GENERATED_SCREENS } from './generated/generatedMenus'
 import { mergeGenerated } from './generated/mergeGenerated'
 import { loadingIwi } from './pulp/loadingIwi.screen'
@@ -16,12 +17,6 @@ export const SCREENS: readonly ScreenSpec[] = [
 
 export const screenById = (id: string): ScreenSpec | undefined =>
   SCREENS.find((screen) => screen.id === id)
-
-// Pulp is for a user with warehouse A01 and the Loading flag X (PRD B.3).
-const PULP_ACCESS = [
-  { user: 'whCode', equals: 'A01' },
-  { user: 'loading', equals: 'X' },
-] as const
 
 // Home is the root. A node with children is drawn as a list of buttons by the same generic screen, and a node with a screen opens that screen.
 // The other categories of the Home page have no screens yet: each opens the "not available yet" page. A node of them becomes a menu, or opens a

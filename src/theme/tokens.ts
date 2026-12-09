@@ -26,9 +26,6 @@ export const lightPalette = {
   errorContainer: '#FEE2E2',
   infoContainer: '#DCEBFF',
   overlay: 'rgba(11, 18, 32, 0.4)',
-  // The sign-in background and header, and the colour of what is drawn on it. It is the light primary.
-  brand: '#1A73E8',
-  onBrand: '#FFFFFF',
 } as const
 export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = {
   primary: '#60A5FA',
@@ -57,9 +54,6 @@ export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = 
   errorContainer: '#451B1B',
   infoContainer: '#173A68',
   overlay: 'rgba(0, 0, 0, 0.6)',
-  // The same as in the light palette: the picture under the sign-in header is one blue in both colour schemes.
-  brand: '#1A73E8',
-  onBrand: '#FFFFFF',
 }
 export const spacing = {
   none: 0,
@@ -117,15 +111,11 @@ export const typography = {
 export const layout = {
   screenPadding: spacing.md,
   sectionGap: spacing.xl,
-  fieldHeight: 48,
   buttonHeight: 48,
-  actionHeight: 56,
   tileHeight: 96,
   stepCircle: 28,
   stepLine: 72,
-  languagePillRadius: 20,
   compactButtonHeight: 36,
-  headerHeight: 56,
   iconSmall: 16,
   iconMedium: 20,
   iconLarge: 24,
@@ -135,27 +125,12 @@ export const layout = {
   menuButtonHeight: 56,
   heroIconCircle: 56,
   photoHeight: 140,
-  signInPhotoHeight: 200,
-  // The photo is a 1080 x 1920 portrait. It sits on the top of its box, so that the whole top half shows.
-  signInPhotoAspect: 1080 / 1920,
   scanIcon: 72,
   scanCardMinHeight: 190,
   progressHeight: 8,
-  // The widest a menu that pops over the screen gets.
-  popoverMaxWidth: 320,
   borderWidth: 1,
   iconStroke: 2,
-  // The bottom tab bar, and the round Scan button that is raised out of it. The icon in that button is larger than the others.
-  tabBarHeight: 56,
-  scanButtonSize: 48,
-  scanButtonRaise: 20,
   iconXLarge: 28,
-} as const
-
-export const elevation = {
-  flat: 0,
-  card: 1,
-  floating: 8,
 } as const
 
 export const shadow = {

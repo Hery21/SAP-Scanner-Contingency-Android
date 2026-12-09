@@ -16,7 +16,6 @@ export const idMessages: Messages = {
   home: {
     signedInLabel: 'Masuk sebagai',
     selectTask: 'Pilih tugas',
-    notSignedIn: 'Belum masuk',
     signOut: 'Keluar',
     notAvailableTitle: 'Belum tersedia',
     notAvailableBody: 'Menu ini belum tersedia.',
@@ -28,7 +27,6 @@ export const idMessages: Messages = {
     chooseTitle: 'Pilih {field}',
     close: 'Tutup',
     fromAccount: 'Dari akun Anda',
-    selected: 'Terpilih',
     noOptions: 'Tidak ada pilihan.',
     scanLocked: 'Lengkapi formulir sebelum memindai.',
     sectionWarehouse: 'Informasi Gudang',
@@ -69,9 +67,7 @@ export const idMessages: Messages = {
     forgotSent:
       'Jika akun ini memiliki alamat e-mail, tautan untuk mengatur kata sandi baru telah dikirim ke alamat tersebut.',
     forgotBack: 'Kembali ke masuk',
-    title: 'Masuk',
     reason: 'Masuk diperlukan untuk mengirim data ke server.',
-    tagline: 'Operasi Gudang di Ujung Jari Anda',
     userName: 'Nama pengguna',
     password: 'Kata sandi',
     showPassword: 'Tampilkan kata sandi',

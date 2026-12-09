@@ -16,7 +16,6 @@ export const enMessages: Messages = {
   home: {
     signedInLabel: 'Signed in as',
     selectTask: 'Select your task',
-    notSignedIn: 'Not signed in',
     signOut: 'Sign out',
     notAvailableTitle: 'Not available yet',
     notAvailableBody: 'This menu is not available yet.',
@@ -28,7 +27,6 @@ export const enMessages: Messages = {
     chooseTitle: 'Choose {field}',
     close: 'Close',
     fromAccount: 'From your account',
-    selected: 'Selected',
     noOptions: 'No choices available.',
     scanLocked: 'Complete the form before scanning.',
     sectionWarehouse: 'Warehouse Information',
@@ -68,9 +66,7 @@ export const enMessages: Messages = {
     forgotSent:
       'If this account has an e-mail address, a link to set a new password has been sent to it.',
     forgotBack: 'Back to sign in',
-    title: 'Sign in',
     reason: 'Sign in to send data to the server.',
-    tagline: 'Warehouse Operations at Your Fingertips',
     userName: 'User name',
     password: 'Password',
     showPassword: 'Show password',
