@@ -18,6 +18,10 @@ import { ThemeProvider } from '../../theme/ThemeProvider'
 import { layout, lightPalette } from '../../theme/tokens'
 import { SignInScreen } from './SignInScreen'
 
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }),
+}))
+
 const signIns: Record<string, ContractExample> = signInExamples
 const PASSWORD = 'S3cret-pass-for-tests'
 const directoryAccount = {

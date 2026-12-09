@@ -25,11 +25,16 @@ import { LANGUAGE_NAMES, type Language } from '../../i18n/languages'
 import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { darkPalette, lightPalette } from '../../theme/tokens'
+import { darkPalette, layout, lightPalette, spacing } from '../../theme/tokens'
 import { SignInScreen, SIGN_IN_CARD_MAX_WIDTH } from './SignInScreen'
 import { StatusBar } from 'expo-status-bar'
 import { keyboardEvents } from '../../components/useKeyboardVisible/useKeyboardVisible'
 import { APP_TITLE } from '../../navigation/stackOptions'
+
+// The height of the status bar of a phone. The web has none.
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }),
+}))
 
 const signIns: Record<string, ContractExample> = signInExamples
 const PASSWORD = 'S3cret-pass-for-tests'
@@ -525,6 +530,12 @@ describe('SignInScreen: the look', () => {
     fireEvent.press(screen.getByText(TOGGLE_THEME))
     expect(styleOf(screen.getByTestId('sign-in-card')).backgroundColor).toBe(darkPalette.surface)
     expect(styleOf(screen.getByTestId('sign-in-card')).borderWidth).toBeUndefined()
+  })
+  it('starts the name of the app below the status bar and the header, so the language toggle does not sit on it', () => {
+    renderScreen()
+    let box = screen.getByTestId('sign-in-brand').parent
+    while (box !== null && styleOf(box).paddingTop === undefined) box = box.parent
+    expect(styleOf(box!).paddingTop).toBe(24 + layout.touchTargetMinimum + spacing.lg)
   })
   it('shows the name of the app, in the deep blue of the theme, in light and in dark', () => {
     renderScreen({ children: <ThemeToggle /> })
