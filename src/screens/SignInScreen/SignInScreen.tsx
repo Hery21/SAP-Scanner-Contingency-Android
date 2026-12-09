@@ -1,5 +1,6 @@
 import { StatusBar } from 'expo-status-bar'
 import { useRef, useState } from 'react'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   Image,
   KeyboardAvoidingView,
@@ -42,6 +43,7 @@ const BRAND = APP_TITLE.replace(' ', '\n')
 // view. The status bar is light, because the header above is navy in both colour schemes.
 export function SignInScreen() {
   const { theme } = useAppTheme()
+  const insets = useSafeAreaInsets()
   const { messages } = useI18n()
   const { signIn } = useAuth()
   const keyboardVisible = useKeyboardVisible()
@@ -105,7 +107,8 @@ export function SignInScreen() {
             style={{
               alignItems: 'center',
               padding: theme.layout.screenPadding,
-              paddingTop: theme.layout.touchTargetMinimum + theme.spacing.lg,
+              // the header sits under the status bar, so the title starts below both
+              paddingTop: insets.top + theme.layout.touchTargetMinimum + theme.spacing.lg,
               paddingBottom: theme.spacing.lg,
             }}
           >
