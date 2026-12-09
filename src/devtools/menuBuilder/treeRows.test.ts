@@ -10,8 +10,6 @@ import {
   findScreen,
   namesAt,
   parseOptions,
-  pathOf,
-  sameSelection,
   screenIdOf,
   treeRows,
   type Selection,
@@ -59,21 +57,7 @@ describe('treeRows', () => {
 })
 
 describe('selections', () => {
-  it('says whether two selections are the same place', () => {
-    expect(sameSelection(category, { kind: 'category', id: 'apr' })).toBe(true)
-    expect(sameSelection(group, { kind: 'group', path: ['apr', 'more'] })).toBe(true)
-    expect(sameSelection(category, { kind: 'category', id: 'apy' })).toBe(false)
-    expect(sameSelection(group, twoScreen)).toBe(false)
-    expect(sameSelection(exampleScreen, { kind: 'screen', path: ['apr', 'other'] })).toBe(false)
-    expect(sameSelection(group, { kind: 'group', path: ['apr', 'more', 'inner'] })).toBe(false)
-    expect(sameSelection(null, null)).toBe(true)
-    expect(sameSelection(null, category)).toBe(false)
-    expect(sameSelection(category, null)).toBe(false)
-  })
-
-  it('gives the path of a selection, and the id of the screen that a path names', () => {
-    expect(pathOf(category)).toEqual(['apr'])
-    expect(pathOf(twoScreen)).toEqual(['apr', 'more', 'loadingTwo'])
+  it('gives the id of the screen that a path names', () => {
     expect(screenIdOf(['apr', 'more', 'loadingTwo'])).toBe('apr.loadingTwo')
     expect(screenIdOf(['apr', 'loadingExample'])).toBe('apr.loadingExample')
   })

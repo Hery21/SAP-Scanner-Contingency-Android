@@ -49,8 +49,6 @@ describe('theme tokens', () => {
     ['dark text on surface', darkPalette.text, darkPalette.surface],
     ['dark secondary text on surface', darkPalette.textSecondary, darkPalette.surface],
     ['dark on-primary text', darkPalette.onPrimary, darkPalette.primary],
-    ['light brand text', lightPalette.onBrand, lightPalette.brand],
-    ['dark brand text', darkPalette.onBrand, darkPalette.brand],
   ])('%s meets WCAG AA contrast for normal text', (_name, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5)
   })
@@ -117,8 +115,8 @@ describe('Visual Dashboard tokens', () => {
       panel: 18,
       pill: 999,
     })
-    expect(layout).toMatchObject({ buttonHeight: 48, fieldHeight: 48, actionHeight: 56 })
-    expect(layout).toMatchObject({ tileHeight: 96, stepCircle: 28, languagePillRadius: 20 })
+    expect(layout).toMatchObject({ buttonHeight: 48 })
+    expect(layout).toMatchObject({ tileHeight: 96, stepCircle: 28 })
     expect(shadow.card).toEqual({
       shadowColor: '#102A43',
       shadowOffset: { width: 0, height: 2 },
@@ -131,13 +129,5 @@ describe('Visual Dashboard tokens', () => {
   it('reaches the screens through the theme', () => {
     expect(lightTheme.shadow).toBe(shadow)
     expect(darkTheme.shadow).toBe(shadow)
-  })
-})
-
-describe('brand colours', () => {
-  it('are the light primary in both palettes, because the sign-in background and header are one blue in both', () => {
-    expect(lightPalette.brand).toBe(lightPalette.primary)
-    expect(darkPalette.brand).toBe(lightPalette.brand)
-    expect(darkPalette.onBrand).toBe(lightPalette.onBrand)
   })
 })

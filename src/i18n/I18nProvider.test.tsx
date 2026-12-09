@@ -12,7 +12,7 @@ function Probe() {
   return (
     <>
       <Text>{'language:' + language}</Text>
-      <Text>{messages.signIn.title}</Text>
+      <Text>{messages.signIn.submit}</Text>
       <Text>{messages.errors.NETWORK_ERROR}</Text>
       <Text>{format(messages.signIn.retrying, { attempt: 2, maxAttempts: 3 })}</Text>
       <Pressable onPress={() => setLanguage('en')}>

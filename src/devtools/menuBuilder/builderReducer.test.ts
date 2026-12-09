@@ -42,33 +42,30 @@ const screenOf = (state: BuilderUiState, selection: Selection): ScreenSpec => {
 const snapshot = JSON.stringify(aprState)
 
 describe('the state that the page starts in', () => {
-  it('starts from what is on the disk, with nothing selected, English, no unit and no notice', () => {
+  it('starts from what is on the disk, with nothing selected, no unit and no notice', () => {
     const state = start()
     expect(state.base).toBe(aprState)
     expect(state.draft).toBe(aprState)
     expect(state.selected).toBeNull()
-    expect(state.language).toBe('en')
     expect([state.unit, state.planTitle, state.notice]).toEqual(['', '', null])
   })
 
-  it('selects, changes the language, and keeps the unit and the title of the plan', () => {
+  it('selects, and keeps the unit and the title of the plan', () => {
     const state = run(
       start(),
       select(example),
-      { type: 'setLanguage', language: 'id' },
       { type: 'setUnit', text: '11.5' },
       { type: 'setPlanTitle', text: 'APR screens' },
     )
     expect(state.selected).toEqual(example)
-    expect([state.language, state.unit, state.planTitle]).toEqual(['id', '11.5', 'APR screens'])
+    expect([state.unit, state.planTitle]).toEqual(['11.5', 'APR screens'])
     expect(state.draft).toBe(aprState)
   })
 
-  it('takes a notice away when something is selected, or when it is asked to', () => {
+  it('takes a notice away when something is selected', () => {
     const refused = run(start(), { type: 'remove' })
     expect(refused.notice).not.toBeNull()
     expect(run(refused, select(category)).notice).toBeNull()
-    expect(run(refused, { type: 'clearNotice' }).notice).toBeNull()
   })
 })
 

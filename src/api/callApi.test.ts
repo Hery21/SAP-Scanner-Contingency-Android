@@ -1,6 +1,6 @@
 import errorExamples from '../../api/components/examples/errors.json'
 import { ERROR_CODES } from '../auth/errorCodes'
-import { CLIENT_ERROR_CODES, isForbidden, isSignInRequired } from './apiErrors'
+import { CLIENT_ERROR_CODES, isSignInRequired } from './apiErrors'
 import { callApi } from './callApi'
 import { BASE_URL, makeDeps, problemOf, type ContractExample, type Step } from './testSupport'
 
@@ -220,8 +220,6 @@ describe('callApi: 401 and 403 are called once', () => {
     expect(isSignInRequired({ code: 'TOKEN_EXPIRED', status: 401 })).toBe(true)
     expect(isSignInRequired({ code: 'FORBIDDEN', status: 403 })).toBe(false)
     expect(isSignInRequired({ code: 'NETWORK_ERROR', status: null })).toBe(false)
-    expect(isForbidden({ code: 'FORBIDDEN', status: 403 })).toBe(true)
-    expect(isForbidden({ code: 'TOKEN_EXPIRED', status: 401 })).toBe(false)
   })
 })
 

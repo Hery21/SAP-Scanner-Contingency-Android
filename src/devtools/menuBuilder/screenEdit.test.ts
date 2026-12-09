@@ -1,4 +1,4 @@
-import type { FieldDef, Option, ScreenSpec } from '../../spec/types'
+import type { Option, ScreenSpec } from '../../spec/types'
 import * as fields from '../../spec/fields'
 import { emitScreenFile } from './emit'
 import { loadModule } from './menuBuilder.testSupport'
@@ -6,7 +6,6 @@ import { aprLoadingExample, aprLoadingTwo } from './menuBuilder.fixtures'
 import type { BuilderState } from './model'
 import {
   LIBRARY_FIELDS,
-  LIBRARY_LOOKUPS,
   addField,
   freeLoadingType,
   moveField,
@@ -14,7 +13,6 @@ import {
   newSelectField,
   newTextField,
   removeField,
-  replaceField,
   setListMode,
 } from './screenEdit'
 import { validateState, type Surroundings } from './validate'
@@ -45,12 +43,6 @@ describe('the library that the builder offers', () => {
       expect(field.label.en.length).toBeGreaterThan(0)
       expect(field.label.id.length).toBeGreaterThan(0)
     }
-  })
-
-  it('offers the checks of src/spec/fields.ts', () => {
-    expect(LIBRARY_LOOKUPS.map((entry) => entry.key)).toContain('material')
-    expect(LIBRARY_LOOKUPS.map((entry) => entry.key)).toContain('batch')
-    expect(LIBRARY_LOOKUPS.find((entry) => entry.key === 'batch')?.check.check).toBe('batch')
   })
 })
 
@@ -124,18 +116,6 @@ describe('the fields of a screen', () => {
     expect(removeField(aprLoadingTwo, 'nope')).toEqual(aprLoadingTwo)
   })
 
-  it('replaces a field in the place where it is', () => {
-    const changed: FieldDef = {
-      id: 'plant',
-      kind: 'text',
-      label: { en: 'Plant', id: 'Pabrik' },
-      keyboard: 'numeric',
-    }
-    const next = replaceField(aprLoadingTwo, 'plant', changed)
-    expect(idsOf(next)).toEqual(idsOf(aprLoadingTwo))
-    expect(next.fields[2]).toEqual(changed)
-  })
-
   it('moves a field one place up and down', () => {
     expect(idsOf(moveField(aprLoadingTwo, 'plant', -1))).toEqual([
       'whCode',
@@ -183,7 +163,6 @@ describe('the fields of a screen', () => {
     addField(aprLoadingTwo, newTextField('x', { en: 'X', id: 'X' }))
     removeField(aprLoadingTwo, 'plant')
     moveField(aprLoadingTwo, 'plant', 1)
-    replaceField(aprLoadingTwo, 'plant', newTextField('plant', { en: 'P', id: 'P' }))
     expect(JSON.stringify(aprLoadingTwo)).toBe(snapshot)
   })
 })

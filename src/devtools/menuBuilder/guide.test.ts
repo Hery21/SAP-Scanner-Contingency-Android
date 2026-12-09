@@ -2,18 +2,12 @@ import { F } from '../../spec/fields'
 import type { FieldDef } from '../../spec/types'
 import {
   CARD_NAMES,
-  STEP_IDS,
   childrenOf,
-  selectionKey,
-  STEP_LABELS,
   cardOf,
   describeField,
   homeTiles,
   idFromTitle,
-  kindWord,
   locateProblem,
-  plainPlace,
-  stepStatuses,
   suggestTitle,
   takenLoadingTypes,
   type BaseTile,
@@ -21,11 +15,8 @@ import {
 import { aprLoadingExample, aprLoadingTwo, aprState } from './menuBuilder.fixtures'
 import type { BuilderState } from './model'
 import { treeRows } from './treeRows'
-import type { Problem } from './validate'
 
 const t = (en: string): { en: string; id: string } => ({ en, id: en })
-const error = (where: string, message = 'x'): Problem => ({ level: 'error', where, message })
-const warning = (where: string): Problem => ({ level: 'warning', where, message: 'w' })
 
 describe('idFromTitle', () => {
   it('writes a title as the code name that the files of the builder use', () => {
@@ -103,61 +94,6 @@ describe('homeTiles', () => {
   })
 })
 
-describe('stepStatuses', () => {
-  const none: BuilderState = []
-  it('says that nothing is there yet, for an empty draft that has not changed', () => {
-    const states = stepStatuses({ draft: none, problems: [], changed: false })
-    expect(STEP_IDS.map((id) => states[id].state)).toEqual(['empty', 'empty', 'empty', 'empty'])
-    expect(states[1].note).toBe('No tile yet')
-    expect(states[2].note).toBe('No screen yet')
-    expect(states[3].note).toBe('Needs a screen')
-    expect(states[4].note).toBe('Nothing to apply')
-  })
-
-  it('counts the tiles, the screens and the fields, and says "ready" for a draft with a change', () => {
-    const states = stepStatuses({ draft: aprState, problems: [], changed: true })
-    expect(states[1]).toEqual({ state: 'ok', note: '1 tile' })
-    expect(states[2]).toEqual({ state: 'ok', note: '2 screens' })
-    expect(states[3]).toEqual({
-      state: 'ok',
-      note: String(aprLoadingExample.fields.length + aprLoadingTwo.fields.length) + ' fields',
-    })
-    expect(states[4]).toEqual({ state: 'ok', note: 'Ready to apply' })
-  })
-
-  it('puts each error in the step that shows it, and a warning in none', () => {
-    const problems = [
-      error('category apr'),
-      error('category apr / group more'),
-      error('screen apr.loadingTwo'),
-      error('screen apr.loadingTwo / field ticketNo'),
-      warning('category apr'),
-    ]
-    const states = stepStatuses({ draft: aprState, problems, changed: true })
-    expect(states[1]).toEqual({ state: 'problems', note: '2 errors to fix' })
-    expect(states[2]).toEqual({ state: 'problems', note: '1 error to fix' })
-    expect(states[3]).toEqual({ state: 'problems', note: '1 error to fix' })
-    expect(states[4]).toEqual({ state: 'problems', note: '4 errors to fix' })
-    const onlyWarning = stepStatuses({
-      draft: aprState,
-      problems: [warning('category apr')],
-      changed: true,
-    })
-    expect(onlyWarning[1].state).toBe('ok')
-    expect(onlyWarning[4].state).toBe('ok')
-  })
-
-  it('has a name for each of the four steps', () => {
-    expect(STEP_IDS).toEqual([1, 2, 3, 4])
-    expect(STEP_IDS.map((id) => STEP_LABELS[id])).toEqual([
-      'Tiles and submenus',
-      'Screens',
-      'Fields',
-      'Review and apply',
-    ])
-  })
-})
-
 describe('describeField', () => {
   const words = (field: FieldDef): string => describeField(field)
 
@@ -187,54 +123,31 @@ describe('describeField', () => {
     expect(cardOf({ id: 'x', kind: 'text', label: t('X') })).toBe('Transaction card')
     expect(Object.keys(CARD_NAMES).sort()).toEqual(['storage', 'transaction', 'warehouse'])
   })
-
-  it('has a word for each kind of row of the menu', () => {
-    expect([kindWord('category'), kindWord('group'), kindWord('screen')]).toEqual([
-      'Tile',
-      'Submenu',
-      'Screen',
-    ])
-  })
 })
 
-describe('plainPlace and locateProblem', () => {
+describe('locateProblem', () => {
   const rows = treeRows(aprState)
 
-  it('says the place of a problem as a person would', () => {
-    expect(plainPlace('category apr')).toBe('Tile apr')
-    expect(plainPlace('category apr / group more')).toBe('Tile apr › submenu more')
-    expect(plainPlace('screen apr.loadingTwo')).toBe('Screen apr.loadingTwo')
-    expect(plainPlace('screen apr.loadingTwo / field ticketNo')).toBe(
-      'Screen apr.loadingTwo › field ticketNo',
-    )
-    expect(plainPlace('category apr / group more / group inner')).toBe(
-      'Tile apr › submenu more / group inner',
-    )
-  })
-
-  it('finds the tile, the submenu and the screen of a problem, and the step that shows each', () => {
-    expect(locateProblem('category apr', rows)).toEqual({
-      selection: { kind: 'category', id: 'apr' },
-      step: 1,
-    })
+  it('finds the tile, the submenu and the screen of a problem', () => {
+    expect(locateProblem('category apr', rows)).toEqual({ kind: 'category', id: 'apr' })
     expect(locateProblem('category apr / group more', rows)).toEqual({
-      selection: { kind: 'group', path: ['apr', 'more'] },
-      step: 1,
+      kind: 'group',
+      path: ['apr', 'more'],
     })
     expect(locateProblem('screen apr.loadingExample', rows)).toEqual({
-      selection: { kind: 'screen', path: ['apr', 'loadingExample'] },
-      step: 2,
+      kind: 'screen',
+      path: ['apr', 'loadingExample'],
     })
     expect(locateProblem('screen apr.loadingTwo', rows)).toEqual({
-      selection: { kind: 'screen', path: ['apr', 'more', 'loadingTwo'] },
-      step: 2,
+      kind: 'screen',
+      path: ['apr', 'more', 'loadingTwo'],
     })
   })
 
-  it('takes a problem of a field to the step of the fields, with its screen selected', () => {
+  it('takes a problem of a field to its screen', () => {
     expect(locateProblem('screen apr.loadingTwo / field ticketNo', rows)).toEqual({
-      selection: { kind: 'screen', path: ['apr', 'more', 'loadingTwo'] },
-      step: 3,
+      kind: 'screen',
+      path: ['apr', 'more', 'loadingTwo'],
     })
   })
 
@@ -306,17 +219,6 @@ describe('takenLoadingTypes', () => {
 
   it('lists none for an empty draft with no screen written by hand', () => {
     expect(takenLoadingTypes([], [], 'x.y')).toEqual([])
-  })
-})
-
-describe('selectionKey', () => {
-  it('names what is selected, and something else for each other place', () => {
-    expect(selectionKey(null)).toBe('-')
-    expect(selectionKey({ kind: 'category', id: 'apr' })).toBe('category:apr')
-    expect(selectionKey({ kind: 'group', path: ['apr', 'more'] })).toBe('group:apr/more')
-    expect(selectionKey({ kind: 'screen', path: ['apr', 'more', 'loadingTwo'] })).toBe(
-      'screen:apr/more/loadingTwo',
-    )
   })
 })
 
