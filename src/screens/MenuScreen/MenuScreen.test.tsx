@@ -11,7 +11,7 @@ import { I18nProvider } from '../../i18n/I18nProvider'
 import type { Language } from '../../i18n/languages'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { layout, lightPalette, radius } from '../../theme/tokens'
+import { layout, radius } from '../../theme/tokens'
 import { MenuScreen } from './MenuScreen'
 
 // The header of the stack is faked: the screen sets its title through Stack.Screen, and the test reads what it set.
@@ -182,15 +182,20 @@ describe('MenuScreen: a submenu', () => {
     fireEvent.press(screen.getByTestId('menu-button-loadingLcrBreakbulk'))
     expect(onNavigate).toHaveBeenLastCalledWith('/loading/pulp.loadingLcrBreakbulk')
   })
-  it('draws raised option cards, as wide as the screen, each with a chevron, for a gloved hand', async () => {
+  it('keeps a tile that is alone on its row as wide as the others', async () => {
+    await renderMenu(['pulp'])
+    const last = styleOf(await screen.findByTestId('menu-button-loadingLcrContainer'))
+    expect(last.flexGrow).toBeUndefined()
+    expect(last.width).toBe('48%')
+    expect(styleOf(screen.getByTestId('menu-grid')).justifyContent).toBe('space-between')
+  })
+  it('draws the screens as the same grid of tiles as Home', async () => {
     await renderMenu(['pulp'])
     const option = await screen.findByTestId('menu-button-loadingIwi')
-    const style = styleOf(option)
-    expect(style.minHeight).toBeGreaterThanOrEqual(56)
-    expect(style.alignSelf).toBe('stretch')
-    expect(style.borderRadius).toBe(radius.button)
-    expect(style.backgroundColor).toBe(lightPalette.surfaceRaised)
-    expect(within(option).getByTestId('icon-chevronRight')).toBeTruthy()
+    expect(styleOf(screen.getByTestId('menu-grid')).flexWrap).toBe('wrap')
+    expect(styleOf(option).minHeight).toBe(layout.tileHeight)
+    expect(styleOf(option).borderRadius).toBe(radius.tile)
+    expect(within(option).queryByTestId('icon-chevronRight')).toBeNull()
   })
   it('opens with a card that names the category, with its icon and what to do', async () => {
     await renderMenu(['pulp'])

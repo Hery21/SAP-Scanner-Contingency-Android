@@ -32,7 +32,7 @@ export function TaskTile({
       testID={testID}
       style={({ pressed }) => [
         styles.tile,
-        { opacity: pressed ? theme.opacity.pressed : 1, flexBasis: '47%', flexGrow: 1 },
+        { opacity: pressed ? theme.opacity.pressed : 1, width: '48%' },
         compact && { minHeight, padding: theme.spacing.sm, gap: theme.spacing.xs },
       ]}
     >

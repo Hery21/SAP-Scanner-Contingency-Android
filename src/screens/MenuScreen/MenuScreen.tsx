@@ -1,19 +1,19 @@
 import { Stack } from 'expo-router'
-import { Image, Pressable, ScrollView, Text, View } from 'react-native'
+import { Image, ScrollView, Text, View } from 'react-native'
 import { useAuth } from '../../auth/useAuth'
 import { Button } from '../../components/Button/Button'
 import { Icon, isIconName } from '../../components/Icon/Icon'
 import { TaskTile } from '../../components/TaskTile/TaskTile'
-import { defaultDraftStore } from '../../pulp/draftStore/defaultDraftStore'
 import { readApiMode } from '../../config/apiMode/apiMode'
 import { useI18n } from '../../i18n/useI18n'
 import { MENU } from '../../modules/registry'
+import { defaultDraftStore } from '../../pulp/draftStore/defaultDraftStore'
 import { localize, resolvePath, visibleMenu } from '../../spec/engine'
 import type { MenuNode } from '../../spec/types'
 import { userProfileOf } from '../../spec/userProfile'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-const homePhoto = require('../../../assets/images/IMG_1442.jpeg') as number
+const homePhoto = require('../../../assets/images/3.webp') as number
 const submenuPhoto = require('../../../assets/images/hero-pulp.jpg') as number
 
 export type MenuScreenProps = {
@@ -44,12 +44,6 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
     if (node.soon === true) onNavigate('/not-available')
     // A screen that is not for this user opens as a menu, which says so.
     else onNavigate(node.screen !== undefined && may ? `/loading/${node.screen}` : menu)
-  }
-
-  const textStyle = {
-    fontFamily: theme.typography.family.semibold,
-    fontSize: theme.typography.size.titleSmall,
-    lineHeight: theme.typography.lineHeight.titleSmall,
   }
 
   return (
@@ -175,57 +169,32 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
         <Text style={{ color: theme.colors.error, fontSize: theme.typography.size.bodyLarge }}>
           {messages.home.contingencyInactive}
         </Text>
-      ) : session === null ? null : isHome ? (
-        <View
-          testID="menu-grid"
-          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}
-        >
-          {(MENU.children ?? []).map((node) => (
-            <TaskTile
-              key={node.id}
-              testID={`menu-button-${node.id}`}
-              label={localize(node.title, language)}
-              icon={isIconName(node.id) ? node.id : undefined}
-              onPress={() => open(node)}
-            />
-          ))}
-        </View>
-      ) : found === null ? (
+      ) : session === null ? null : !isHome && found === null ? (
         <Text style={{ color: theme.colors.text, fontSize: theme.typography.size.bodyLarge }}>
           {place === null ? messages.home.notAvailableBody : messages.home.noAccessBody}
         </Text>
       ) : (
-        (found.node.children ?? []).map((node) => {
-          const label = localize(node.title, language)
-          return (
-            <Pressable
+        <View
+          testID="menu-grid"
+          // Two tiles to a row at the two edges; a last one alone stays at the left, at the same width.
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            rowGap: theme.spacing.md,
+          }}
+        >
+          {((isHome ? MENU : found?.node)?.children ?? []).map((node) => (
+            <TaskTile
               key={node.id}
               testID={`menu-button-${node.id}`}
-              accessibilityRole="button"
-              accessibilityLabel={label}
+              label={localize(node.title, language)}
+              // A screen has no icon of its own.
+              icon={isIconName(node.id) ? node.id : 'document'}
               onPress={() => open(node)}
-              style={({ pressed }) => ({
-                alignSelf: 'stretch',
-                minHeight: theme.layout.menuButtonHeight,
-                justifyContent: 'center',
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: theme.spacing.md,
-                paddingHorizontal: theme.spacing.lg,
-                borderRadius: theme.radius.button,
-                borderWidth: theme.layout.borderWidth,
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.surfaceRaised,
-                opacity: pressed ? theme.opacity.pressed : 1,
-                ...theme.shadow.card,
-              })}
-            >
-              <Icon name="document" />
-              <Text style={{ ...textStyle, flex: 1, color: theme.colors.text }}>{label}</Text>
-              <Icon name="chevronRight" />
-            </Pressable>
-          )
-        })
+            />
+          ))}
+        </View>
       )}
       {isHome && session !== null ? (
         <>
