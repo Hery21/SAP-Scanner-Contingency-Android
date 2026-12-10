@@ -51,7 +51,7 @@ B was chosen by the owner. To limit its risk, each engine step includes one real
 - `loadingType` widens to 1–9, and the "one screen per type" rule leaves the menu builder.
 - The contract describes `header` as a map of text values instead of one schema per screen. A new screen then needs no change in `api/`. The backend can tighten this later.
 
-Screen that proves it: APR Loading LCR (type 2, like Pulp).
+Screen that proves it: APR SMG Loading LCR (type 2, like Pulp).
 
 ### 1.2 Scan list with no target
 
@@ -92,8 +92,8 @@ New fields in `src/spec/fields.ts`: Tare Weight, Target Quantity, Product Aging,
 | Order | Screens | Who sees them |
 |---|---|---|
 | 1 | IHP Scan Receive, Surat Jalan, Stock Transfer (Bin to Bin is done in 1.2) | IHP: `A05` and Loading. Bin to Bin: Loading |
-| 2 | APR LCR Truck, LCR Container (IWI and LCR are done in step 1) | `A04` and Loading |
-| 3 | APR SMG Loading LCR, Packing List | `A04` and Loading |
+| 2 | APR LCR Truck, LCR Container (IWI is done in 1.3) | `A04` and Loading |
+| 3 | APR SMG Packing List (Loading LCR is done in 1.1) | `A04` and Loading |
 | 4 | APY LCR Breakbulk, LCR Container (two specs sharing one field list) | `A06` and Loading |
 | 5 | Intercompany, with its own Home tile | Loading |
 
