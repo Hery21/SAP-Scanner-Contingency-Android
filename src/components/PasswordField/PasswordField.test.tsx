@@ -22,8 +22,7 @@ function renderPassword(props: Partial<PasswordFieldProps> = {}) {
 }
 
 const toggle = () => screen.getByTestId('password-toggle')
-const slash = () =>
-  within(toggle()).queryByTestId('eye-icon-slash', { includeHiddenElements: true })
+const eye = (name: 'eye' | 'eyeOff') => within(toggle()).queryByTestId('icon-' + name)
 
 describe('PasswordField', () => {
   it('hides the characters at first, and offers to show them', () => {
@@ -52,11 +51,12 @@ describe('PasswordField', () => {
   })
   it('shows a crossed eye while the password is hidden, and an open eye while it is shown', () => {
     renderPassword()
-    expect(slash()).not.toBeNull()
+    expect(eye('eyeOff')).not.toBeNull()
     fireEvent.press(toggle())
-    expect(slash()).toBeNull()
+    expect(eye('eye')).not.toBeNull()
+    expect(eye('eyeOff')).toBeNull()
     fireEvent.press(toggle())
-    expect(slash()).not.toBeNull()
+    expect(eye('eyeOff')).not.toBeNull()
   })
   it('has a toggle that is at least as big as a touch target', () => {
     renderPassword()

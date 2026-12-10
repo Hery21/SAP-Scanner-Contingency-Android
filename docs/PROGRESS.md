@@ -309,8 +309,8 @@ Status: in progress. Units 1.0 to 1.8 are in docs/PLAN.md. A unit appears below 
 | Field values in the theme: fieldFill and fieldBorder in both palettes; floatingFieldHeight, borderWidth and iconStroke | src/theme/tokens.ts | 75771e8 (feat), a6fdc5a (test) |
 | TextField: the label is the placeholder, and moves to the top of the box when the field is focused or has a value; the legacy pale fill, border and 8 point corner; an optional end adornment | src/components/TextField/TextField.tsx | 75771e8 (feat), a6fdc5a (test) |
 | PasswordField: the show/hide toggle is an eye inside the field, crossed while the password is hidden, with a 44 point touch area | src/components/PasswordField/PasswordField.tsx | 75771e8 (feat), a6fdc5a (test) |
-| EyeIcon, drawn from Views in the theme colours | src/components/EyeIcon/EyeIcon.tsx | 75771e8 (feat), a6fdc5a (test) |
-| Tests | src/components/TextField/TextField.test.tsx, src/components/PasswordField/PasswordField.test.tsx, src/components/EyeIcon/EyeIcon.test.tsx | a6fdc5a (test) |
+| The eye and crossed eye, line icons of the icon set (they replaced a shape drawn from Views) | src/components/Icon/Icon.tsx | 75771e8 (feat), a6fdc5a (test) |
+| Tests | src/components/TextField/TextField.test.tsx, src/components/PasswordField/PasswordField.test.tsx | a6fdc5a (test) |
 - What the owner asked for: the sign-in page takes the look of the new resource page, adapted to a phone, with a floating label that moves up when the user types. This unit is the two fields only. The card, the brand block, the background picture and the illustration are 1.9d.
 - TextField and PasswordField have the same props as before, plus the end adornment, so SignInScreen and its tests were not edited. The two old test files were replaced, because the label moved into the box and the toggle moved into the field. The sign-in screen tests find the fields by their accessibility labels, as before.
 - The label is inside the box, at the top when floated. It is not on the border as in MUI: a label on the border needs a notch, which React Native cannot cut without a background patch that shows against the pale fill.

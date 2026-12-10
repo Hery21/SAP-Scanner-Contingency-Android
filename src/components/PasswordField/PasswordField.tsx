@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
-import { EyeIcon } from '../EyeIcon/EyeIcon'
+import { Icon } from '../Icon/Icon'
 import { TextField, type TextFieldProps } from '../TextField/TextField'
 
 export type PasswordFieldProps = Omit<TextFieldProps, 'secureTextEntry' | 'endAdornment'> & {
@@ -30,7 +30,11 @@ export function PasswordField({ showLabel, hideLabel, ...field }: PasswordFieldP
         justifyContent: 'center',
       }}
     >
-      <EyeIcon crossed={!visible} />
+      <Icon
+        name={visible ? 'eye' : 'eyeOff'}
+        size={theme.layout.iconMedium}
+        color={theme.colors.textSecondary}
+      />
     </Pressable>
   )
   return <TextField {...field} secureTextEntry={!visible} endAdornment={toggle} />
