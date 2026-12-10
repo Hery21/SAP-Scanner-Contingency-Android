@@ -14,8 +14,8 @@ function renderOverlay() {
   )
 }
 
-const band = () => screen.UNSAFE_getByType(Polygon)
-const fadeStart = () => screen.UNSAFE_getAllByType(Stop)[0]
+const fadeStops = () => screen.UNSAFE_getAllByType(Stop)
+const fadeStart = () => fadeStops()[0]
 const tint = () => screen.UNSAFE_getAllByType(Rect)[0]
 
 describe('SignInPhotoOverlay', () => {
@@ -27,11 +27,22 @@ describe('SignInPhotoOverlay', () => {
     expect(overlay.props.pointerEvents).toBe('none')
   })
 
-  it('draws the band in the primary colour of the theme, in light and in dark', () => {
+  it('draws no band over the photo', () => {
     renderOverlay()
-    expect(band().props.fill).toBe(lightPalette.primary)
-    fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(band().props.fill).toBe(darkPalette.primary)
+    expect(screen.UNSAFE_queryAllByType(Polygon)).toHaveLength(0)
+  })
+
+  // A fade that starts at once shows as a line along the top of the photo.
+  it('stays the colour of the page for a while at the top, and then fades out in steps', () => {
+    renderOverlay()
+    const stops = fadeStops().map((stop) => [
+      Number(stop.props.offset),
+      Number(stop.props.stopOpacity),
+    ])
+    expect(stops[1]?.[0]).toBeGreaterThan(0)
+    expect(stops[1]?.[1]).toBe(1)
+    expect(stops.length).toBeGreaterThan(3)
+    expect(stops.at(-1)?.[1]).toBe(0)
   })
 
   it('fades the photo in from the colour of the page, in light and in dark', () => {

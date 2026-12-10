@@ -591,7 +591,7 @@ describe('SignInScreen: the look', () => {
     expect(box.findAllByProps({ testID: 'sign-in-photo' }).length).toBeGreaterThan(0)
     expect(box.findAllByProps({ testID: 'sign-in-photo-overlay' }).length).toBeGreaterThan(0)
   })
-  it('lays a tint and a band over the photo, which a screen reader skips and a finger goes through', () => {
+  it('lays a tint and a fade over the photo, which a screen reader skips and a finger goes through', () => {
     renderScreen()
     const overlay = screen.getByTestId('sign-in-photo-overlay', { includeHiddenElements: true })
     expect(overlay.props.accessibilityElementsHidden).toBe(true)
