@@ -40,11 +40,12 @@ export function SignInPhotoOverlay() {
             ))}
           </LinearGradient>
         </Defs>
+        {/* Starts where the fade is still solid: two top edges on one pixel leave a line. */}
         <Rect
           x="0"
-          y="0"
+          y="6"
           width="100"
-          height="100"
+          height="94"
           fill={theme.colors.primary}
           fillOpacity={theme.dark ? TINT_OPACITY.dark : TINT_OPACITY.light}
         />

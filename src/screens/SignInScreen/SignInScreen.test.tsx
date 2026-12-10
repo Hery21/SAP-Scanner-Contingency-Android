@@ -25,7 +25,7 @@ import { LANGUAGE_NAMES, type Language } from '../../i18n/languages'
 import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { darkPalette, layout, lightPalette, opacity, spacing } from '../../theme/tokens'
+import { darkPalette, layout, lightPalette, opacity, spacing, typography } from '../../theme/tokens'
 import { SignInScreen, SIGN_IN_CARD_MAX_WIDTH } from './SignInScreen'
 import { StatusBar } from 'expo-status-bar'
 import { keyboardEvents } from '../../components/useKeyboardVisible/useKeyboardVisible'
@@ -734,6 +734,17 @@ describe('SignInScreen: a field that is left empty', () => {
 })
 
 describe('SignInScreen: the look of the mockup', () => {
+  // Edge to edge with the overlay, the first row of pixels of the photo shows through as a line on a phone screen.
+  it('starts the photo under the solid top of the fade, so that no line shows above it', () => {
+    renderScreen()
+    expect(styleOf(screen.getByTestId('sign-in-photo')).top).toBe(spacing.xs)
+  })
+  it('draws the name of the app in the heading size, smaller than the display size', () => {
+    renderScreen()
+    const brand = styleOf(screen.getByTestId('sign-in-brand'))
+    expect(brand.fontSize).toBe(typography.size.heading)
+    expect(brand.lineHeight).toBe(typography.lineHeight.heading)
+  })
   it('draws the photo at the size of its box, not at the size of the file', () => {
     renderScreen()
     expect(styleOf(screen.getByTestId('sign-in-photo'))).toMatchObject({

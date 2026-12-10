@@ -119,8 +119,8 @@ export function SignInScreen() {
               style={{
                 color: theme.colors.onPrimaryContainer,
                 fontFamily: theme.typography.family.bold,
-                fontSize: theme.typography.size.display,
-                lineHeight: theme.typography.lineHeight.display,
+                fontSize: theme.typography.size.heading,
+                lineHeight: theme.typography.lineHeight.heading,
                 textAlign: 'center',
               }}
             >
@@ -138,7 +138,11 @@ export function SignInScreen() {
                 accessibilityIgnoresInvertColors
                 resizeMode="cover"
                 // Width and height too: without them a picture keeps the size of its file, and only its corner is seen.
-                style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+                // A little under the top of the box, where the fade is solid: edge to edge, a row of the photo shows as a line.
+                style={[
+                  StyleSheet.absoluteFill,
+                  { top: theme.spacing.xs, width: '100%', height: '100%' },
+                ]}
               />
               <SignInPhotoOverlay />
             </View>

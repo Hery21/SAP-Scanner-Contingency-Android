@@ -52,6 +52,15 @@ describe('SignInPhotoOverlay', () => {
     expect(fadeStart()?.props.stopColor).toBe(darkPalette.background)
   })
 
+  // Two layers that end on the same part of a pixel leave a faint line, even when the upper one is solid.
+  it('starts the tint below the top, inside the part where the fade is solid', () => {
+    renderOverlay()
+    const start = Number(tint()?.props.y)
+    const solidTo = Number(fadeStops()[1]?.props.offset) * 100
+    expect(start).toBeGreaterThan(0)
+    expect(start).toBeLessThanOrEqual(solidTo)
+  })
+
   it('tints the photo in the primary colour, and more in dark than in light', () => {
     renderOverlay()
     expect(tint()?.props.fill).toBe(lightPalette.primary)
