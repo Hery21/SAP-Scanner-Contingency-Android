@@ -88,9 +88,16 @@ function userOfSignIn(body: string): { token: string; user: MockUser } | null {
     if (typeof parsed !== 'object' || parsed === null) return null
     const { accessToken, user } = parsed as { accessToken?: unknown; user?: unknown }
     if (typeof accessToken !== 'string' || typeof user !== 'object' || user === null) return null
-    const { whCode, loading } = user as { whCode?: unknown; loading?: unknown }
+    const { whCode, loading, contingencyActive } = user as {
+      whCode?: unknown
+      loading?: unknown
+      contingencyActive?: unknown
+    }
     if (typeof whCode !== 'string') return null
-    return { token: accessToken, user: { whCode, loading: loading === true } }
+    return {
+      token: accessToken,
+      user: { whCode, loading: loading === true, contingencyActive: contingencyActive !== false },
+    }
   } catch {
     return null
   }

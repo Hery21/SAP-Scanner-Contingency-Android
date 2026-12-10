@@ -63,6 +63,7 @@ describe('parseSignInResponse: the profile of the user', () => {
     const result = parseSignInResponse(200, body)
     if (!result.ok) throw new Error('expected a session')
     expect(Object.keys(result.session.user).sort()).toEqual([
+      'contingencyActive',
       'employeeId',
       'loading',
       'name',

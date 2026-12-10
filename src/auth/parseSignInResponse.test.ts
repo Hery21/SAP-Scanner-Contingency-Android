@@ -63,6 +63,7 @@ describe('parseSignInResponse: a successful sign-in', () => {
     if (!result.ok) throw new Error('expected a session')
     expect(Object.keys(result.session).sort()).toEqual(['accessToken', 'expiresAt', 'user'])
     expect(Object.keys(result.session.user).sort()).toEqual([
+      'contingencyActive',
       'employeeId',
       'loading',
       'name',

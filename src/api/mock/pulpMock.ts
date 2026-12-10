@@ -12,7 +12,11 @@ import type { ScreenSpec } from '../../spec/types'
 import { userProfileOf } from '../../spec/userProfile'
 import type { MockReply } from './mockReplies'
 
-export type MockUser = { readonly whCode: string; readonly loading: boolean }
+export type MockUser = {
+  readonly whCode: string
+  readonly loading: boolean
+  readonly contingencyActive: boolean
+}
 
 export type PulpRequest = {
   method: string
@@ -254,6 +258,7 @@ export function createPulpMock(options: { now: () => number; slowMs: number }): 
   }
 
   function post(request: PulpRequest, user: MockUser): MockReply {
+    if (!user.contingencyActive) return problem('contingencyInactive')
     const posting = readPosting(request.body)
     const key = headerOf(request.headers, 'Idempotency-Key')
     if (posting === null || key === undefined || key === '') return problem('validationError')

@@ -45,6 +45,7 @@ export const SCENARIOS = [
   { userName: 'apr', outcome: 'success', roles: ['Operator'], whCode: 'A04', whLoc: 'L04' },
   { userName: 'ihp', outcome: 'success', roles: ['Operator'], whCode: 'A05', whLoc: 'L05' },
   { userName: 'apy', outcome: 'success', roles: ['Operator'], whCode: 'A06', whLoc: 'L06' },
+  { userName: 'nocontingency', outcome: 'success', roles: ['Operator'], contingencyActive: false },
   { userName: 'noloading', outcome: 'success', roles: ['Operator'], loading: false },
   { userName: 'slow', outcome: 'success', roles: ['Operator'], slow: true },
   { userName: 'invalid', outcome: 'problem', source: 'sign-in', example: 'invalidCredentials' },
@@ -120,6 +121,7 @@ function successReply(scenario, userName, slowMs, now) {
       whCode: scenario.whCode ?? example.user.whCode,
       whLoc: scenario.whLoc ?? example.user.whLoc,
       loading: scenario.loading ?? example.user.loading,
+      contingencyActive: scenario.contingencyActive ?? example.user.contingencyActive,
     },
   }
   return {

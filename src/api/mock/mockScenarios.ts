@@ -11,6 +11,8 @@ export type MockScenario =
       readonly whCode?: string
       readonly whLoc?: string
       readonly loading?: boolean
+      // ContingencyStatus: the contract example says true when a scenario does not say.
+      readonly contingencyActive?: boolean
       // The answer takes a long time, so that the client gives up and tries again.
       readonly slow?: boolean
     }
@@ -38,6 +40,7 @@ export const MOCK_SCENARIOS: readonly MockScenario[] = [
   { userName: 'apr', outcome: 'success', roles: ['Operator'], whCode: 'A04', whLoc: 'L04' },
   { userName: 'ihp', outcome: 'success', roles: ['Operator'], whCode: 'A05', whLoc: 'L05' },
   { userName: 'apy', outcome: 'success', roles: ['Operator'], whCode: 'A06', whLoc: 'L06' },
+  { userName: 'nocontingency', outcome: 'success', roles: ['Operator'], contingencyActive: false },
   { userName: 'noloading', outcome: 'success', roles: ['Operator'], loading: false },
   { userName: 'slow', outcome: 'success', roles: ['Operator'], slow: true },
   { userName: 'invalid', outcome: 'problem', source: 'sign-in', example: 'invalidCredentials' },

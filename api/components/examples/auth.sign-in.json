@@ -16,7 +16,8 @@
         "roles": ["Operator"],
         "whCode": "A01",
         "whLoc": "L01",
-        "loading": true
+        "loading": true,
+        "contingencyActive": true
       }
     }
   },

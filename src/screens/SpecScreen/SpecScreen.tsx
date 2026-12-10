@@ -12,6 +12,7 @@ import { StepIndicator } from '../../components/StepIndicator/StepIndicator'
 import { ScanField } from '../../components/ScanField/ScanField'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
+import { useAuth } from '../../auth/useAuth'
 import { useFocusWhenScreenFocused } from '../../scan/useFocusWhenScreenFocused'
 import { groupBySection, localize, successText } from '../../spec/engine'
 import type { Notice, LoadingDeps } from '../../pulp/loadingController'
@@ -29,7 +30,27 @@ export type SpecScreenProps = {
 // barcodes, and Save. The behaviour is in src/pulp/loadingController.ts and the fields are FormField. The header with the title is the one of the route.
 // The prompt to save, when the count is reached, and the question before a batch is removed, are native alerts. The ids: spec-screen, spec-notice,
 // spec-batches (and its parts), and spec-save.
-export function SpecScreen({ spec, deps }: SpecScreenProps) {
+export function SpecScreen(props: SpecScreenProps) {
+  const { session } = useAuth()
+  const { theme } = useAppTheme()
+  const { messages } = useI18n()
+  if (session !== null && !session.user.contingencyActive) {
+    return (
+      <Text
+        style={{
+          padding: theme.layout.screenPadding,
+          color: theme.colors.error,
+          fontSize: theme.typography.size.bodyLarge,
+        }}
+      >
+        {messages.home.contingencyInactive}
+      </Text>
+    )
+  }
+  return <LoadingForm {...props} />
+}
+
+function LoadingForm({ spec, deps }: SpecScreenProps) {
   const { theme } = useAppTheme()
   const { language, messages } = useI18n()
   const { controller, state, view, user } = useLoadingForm(spec, deps)

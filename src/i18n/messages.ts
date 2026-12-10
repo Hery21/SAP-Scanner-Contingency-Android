@@ -24,6 +24,7 @@ export type Messages = {
     signedInLabel: string
     selectTask: string
     signOut: string
+    contingencyInactive: string
     // The page that a category with no screens yet opens, and what a menu says when the user may not see it.
     notAvailableTitle: string
     notAvailableBody: string

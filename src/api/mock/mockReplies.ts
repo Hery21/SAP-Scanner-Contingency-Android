@@ -81,6 +81,7 @@ function successReply(
       whCode: scenario.whCode ?? user.whCode,
       whLoc: scenario.whLoc ?? user.whLoc,
       loading: scenario.loading ?? user.loading,
+      contingencyActive: scenario.contingencyActive ?? user.contingencyActive,
     },
   }
   return {

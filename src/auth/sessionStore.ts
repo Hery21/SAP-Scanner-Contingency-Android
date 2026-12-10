@@ -47,6 +47,7 @@ function serialize(session: Session): string {
         whCode: session.user.whCode,
         whLoc: session.user.whLoc,
         loading: session.user.loading,
+        contingencyActive: session.user.contingencyActive,
       },
     },
   })

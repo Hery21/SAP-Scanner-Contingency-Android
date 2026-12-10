@@ -8,6 +8,7 @@ required:
   - whCode
   - whLoc
   - loading
+  - contingencyActive
 properties:
   employeeId:
     type: string
@@ -32,3 +33,6 @@ properties:
   loading:
     type: boolean
     description: True when the user may do the loading transactions (MasterUser.Loading is X). It is a flag, so it is true or false and never X.
+  contingencyActive:
+    type: boolean
+    description: True while contingency is active (ContingencyStatus.ActiveStat is X). The app offers no transaction while it is false.

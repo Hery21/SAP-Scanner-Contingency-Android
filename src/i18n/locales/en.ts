@@ -17,6 +17,7 @@ export const enMessages: Messages = {
     signedInLabel: 'Signed in as',
     selectTask: 'Select your task',
     signOut: 'Sign out',
+    contingencyInactive: 'Contingency is not active. Transactions are blocked.',
     notAvailableTitle: 'Not available yet',
     notAvailableBody: 'This menu is not available yet.',
     devApiMock: 'Mock API, no backend',
@@ -91,6 +92,7 @@ export const enMessages: Messages = {
     TOKEN_INVALID: 'Your session is not valid. Please sign in again.',
     TOKEN_EXPIRED: 'Your session has expired. Please sign in again.',
     FORBIDDEN: 'You are not permitted to do this.',
+    CONTINGENCY_INACTIVE: 'Contingency is not active. Transactions are blocked.',
     AUTH_PROVIDER_UNAVAILABLE:
       'The company password service did not respond. Please try again shortly.',
     BATCH_CONFLICT: 'Some batches can no longer be loaded. Scan other batches.',

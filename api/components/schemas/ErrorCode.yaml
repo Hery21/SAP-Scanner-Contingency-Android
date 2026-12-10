@@ -15,6 +15,7 @@ enum:
   - TOKEN_INVALID
   - TOKEN_EXPIRED
   - FORBIDDEN
+  - CONTINGENCY_INACTIVE
   - AUTH_PROVIDER_UNAVAILABLE
   - BATCH_CONFLICT
   - IDEMPOTENCY_KEY_REUSED
@@ -31,6 +32,7 @@ x-enumDescriptions:
   TOKEN_INVALID: The access token is missing or malformed.
   TOKEN_EXPIRED: The access token has expired.
   FORBIDDEN: The user is signed in but may not do this.
+  CONTINGENCY_INACTIVE: Contingency is not active, so no transaction can be posted.
   AUTH_PROVIDER_UNAVAILABLE: The directory service that checks company passwords did not answer in time.
   BATCH_CONFLICT: At least one batch of a posting can no longer be loaded. Nothing was posted, and the batches are named in the answer.
   IDEMPOTENCY_KEY_REUSED: The idempotency key of a posting was used before for another request.

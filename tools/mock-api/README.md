@@ -37,6 +37,7 @@ listed is answered like a wrong password.
 | `apr` | 200, signed in with warehouse A04 |
 | `ihp` | 200, signed in with warehouse A05 |
 | `apy` | 200, signed in with warehouse A06 |
+| `nocontingency` | 200, signed in while contingency is not active |
 | `noloading` | 200, signed in with the Loading flag false |
 | `slow` | 200 after the `--slow-ms` delay, to test the timeout |
 | `invalid` | 401 INVALID_CREDENTIALS |

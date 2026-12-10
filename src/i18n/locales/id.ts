@@ -17,6 +17,7 @@ export const idMessages: Messages = {
     signedInLabel: 'Masuk sebagai',
     selectTask: 'Pilih tugas',
     signOut: 'Keluar',
+    contingencyInactive: 'Kontingensi tidak aktif. Transaksi diblokir.',
     notAvailableTitle: 'Belum tersedia',
     notAvailableBody: 'Menu ini belum tersedia.',
     devApiMock: 'API tiruan, tanpa backend',
@@ -92,6 +93,7 @@ export const idMessages: Messages = {
     TOKEN_INVALID: 'Sesi tidak valid. Silakan masuk lagi.',
     TOKEN_EXPIRED: 'Sesi Anda sudah berakhir. Silakan masuk lagi.',
     FORBIDDEN: 'Anda tidak memiliki izin untuk melakukan ini.',
+    CONTINGENCY_INACTIVE: 'Kontingensi tidak aktif. Transaksi diblokir.',
     AUTH_PROVIDER_UNAVAILABLE:
       'Layanan pemeriksaan kata sandi perusahaan tidak merespons. Coba lagi sebentar lagi.',
     BATCH_CONFLICT: 'Beberapa batch tidak dapat dimuat lagi. Pindai batch lain.',

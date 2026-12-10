@@ -9,6 +9,8 @@ export type SessionUser = {
   whCode: string
   whLoc: string
   loading: boolean
+  // ContingencyStatus.ActiveStat: no transaction is possible while it is false.
+  contingencyActive: boolean
 }
 
 export type Session = {
@@ -48,15 +50,24 @@ function isDateTime(value: unknown): value is string {
 
 function readUser(value: unknown): SessionUser | null {
   if (!isRecord(value)) return null
-  const { employeeId, userName, name, roles, whCode, whLoc, loading } = value
+  const { employeeId, userName, name, roles, whCode, whLoc, loading, contingencyActive } = value
   if (!isNonEmptyString(employeeId) || !isNonEmptyString(userName)) return null
   if (typeof name !== 'string') return null
   if (typeof whCode !== 'string' || typeof whLoc !== 'string') return null
-  if (typeof loading !== 'boolean') return null
+  if (typeof loading !== 'boolean' || typeof contingencyActive !== 'boolean') return null
   if (!Array.isArray(roles) || !roles.every((role): role is string => typeof role === 'string')) {
     return null
   }
-  return { employeeId, userName, name, roles: [...roles], whCode, whLoc, loading }
+  return {
+    employeeId,
+    userName,
+    name,
+    roles: [...roles],
+    whCode,
+    whLoc,
+    loading,
+    contingencyActive,
+  }
 }
 
 // Builds a new object from the known fields only, so nothing else from the response is kept.

@@ -31,6 +31,7 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
   const root = session === null ? null : visibleMenu(MENU, userProfileOf(session.user))
   const found = root === null ? null : resolvePath(root, path)
   const isHome = path.length === 0
+  const blocked = session !== null && !session.user.contingencyActive
   const who =
     session === null ? null : session.user.name !== '' ? session.user.name : session.user.userName
 
@@ -162,7 +163,11 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
           </View>
         </View>
       ) : null}
-      {found === null ? (
+      {blocked ? (
+        <Text style={{ color: theme.colors.error, fontSize: theme.typography.size.bodyLarge }}>
+          {messages.home.contingencyInactive}
+        </Text>
+      ) : found === null ? (
         session === null ? null : (
           <Text style={{ color: theme.colors.text, fontSize: theme.typography.size.bodyLarge }}>
             {messages.home.notAvailableBody}

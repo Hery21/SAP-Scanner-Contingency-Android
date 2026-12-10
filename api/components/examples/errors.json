@@ -35,6 +35,15 @@
       "code": "FORBIDDEN"
     }
   },
+  "contingencyInactive": {
+    "summary": "Contingency is not active",
+    "value": {
+      "title": "Contingency inactive",
+      "status": 403,
+      "detail": "No transaction can be posted while contingency is not active.",
+      "code": "CONTINGENCY_INACTIVE"
+    }
+  },
   "internalError": {
     "summary": "An unexpected server error",
     "value": {
