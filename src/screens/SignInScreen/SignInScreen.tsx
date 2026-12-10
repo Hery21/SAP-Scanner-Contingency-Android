@@ -1,6 +1,5 @@
 import { StatusBar } from 'expo-status-bar'
 import { useRef, useState } from 'react'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   Image,
   KeyboardAvoidingView,
@@ -11,6 +10,7 @@ import {
   View,
   type TextInput,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ApiErrorCode } from '../../api/apiErrors'
 import type { RetryInfo } from '../../api/callApi'
 import { useAuth } from '../../auth/useAuth'
@@ -27,7 +27,7 @@ import { ForgotPasswordPanel } from './ForgotPasswordPanel'
 import { LinkButton } from './LinkButton'
 import { SignInPhotoOverlay } from './SignInPhotoOverlay'
 
-const signInPhoto = require('../../../assets/images/IMG_1477.jpeg') as number
+const signInPhoto = require('../../../assets/images/1.webp') as number
 
 // A password setup is not a failure: the server sent an e-mail, so the message is a notice and not an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
