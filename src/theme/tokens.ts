@@ -126,7 +126,7 @@ export const layout = {
   floatingFieldHeight: 56,
   // The big buttons of the Home menu: tall enough for a gloved hand.
   menuButtonHeight: 56,
-  heroIconCircle: 56,
+  heroIconCircle: 72,
   photoHeight: 140,
   scanIcon: 72,
   scanCardMinHeight: 190,

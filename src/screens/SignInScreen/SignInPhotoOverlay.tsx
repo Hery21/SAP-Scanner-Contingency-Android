@@ -5,7 +5,7 @@ import { useAppTheme } from '../../theme/useAppTheme'
 // A blue wash over the dark of a dark theme is stronger than over the light of a light one.
 const TINT_OPACITY = { light: 0.16, dark: 0.35 } as const
 // The band rises to the right, as in the mockup. The numbers are percentages of the box of the photo.
-const BAND = '0,38 100,10 100,19 0,47'
+const BAND = '0,84 100,62 100,70 0,92'
 
 // What lies over the warehouse photo of the sign-in, as in the mockup: a blue tint, a fade from the colour of the page at the top, so that the photo comes out of
 // the page, and a blue band. It is drawn in a box of 100 by 100 that is stretched to the box of the photo, so that it follows any screen. It is decoration only:
@@ -24,7 +24,7 @@ export function SignInPhotoOverlay() {
         <Defs>
           <LinearGradient id="signInPhotoFade" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={theme.colors.background} stopOpacity={1} />
-            <Stop offset="0.55" stopColor={theme.colors.background} stopOpacity={0} />
+            <Stop offset="0.35" stopColor={theme.colors.background} stopOpacity={0} />
           </LinearGradient>
         </Defs>
         <Rect

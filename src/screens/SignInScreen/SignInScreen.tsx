@@ -15,6 +15,7 @@ import type { ApiErrorCode } from '../../api/apiErrors'
 import type { RetryInfo } from '../../api/callApi'
 import { useAuth } from '../../auth/useAuth'
 import { Button } from '../../components/Button/Button'
+import { Icon } from '../../components/Icon/Icon'
 import { PasswordField } from '../../components/PasswordField/PasswordField'
 import { TextField } from '../../components/TextField/TextField'
 import { useKeyboardVisible } from '../../components/useKeyboardVisible/useKeyboardVisible'
@@ -109,7 +110,7 @@ export function SignInScreen() {
               padding: theme.layout.screenPadding,
               // the header sits under the status bar, so the title starts below both
               paddingTop: insets.top + theme.layout.touchTargetMinimum + theme.spacing.lg,
-              paddingBottom: theme.spacing.lg,
+              paddingBottom: theme.spacing.sm,
             }}
           >
             <Text
@@ -129,14 +130,15 @@ export function SignInScreen() {
           {keyboardVisible ? null : (
             <View
               testID="sign-in-photo-box"
-              style={{ flex: 1, minHeight: theme.layout.photoHeight, overflow: 'hidden' }}
+              style={{ flex: 1, minHeight: theme.layout.menuButtonHeight, overflow: 'hidden' }}
             >
               <Image
                 testID="sign-in-photo"
                 source={signInPhoto}
                 accessibilityIgnoresInvertColors
                 resizeMode="cover"
-                style={StyleSheet.absoluteFill}
+                // Width and height too: without them a picture keeps the size of its file, and only its corner is seen.
+                style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
               />
               <SignInPhotoOverlay />
             </View>
@@ -151,7 +153,7 @@ export function SignInScreen() {
             // The card rises over the bottom of the photo and has no border: its top corners are round, as in the mockup.
             marginTop: -theme.spacing.xl,
             padding: theme.spacing.xl,
-            gap: theme.layout.sectionGap,
+            gap: theme.spacing.md,
             borderTopLeftRadius: theme.radius.panel,
             borderTopRightRadius: theme.radius.panel,
             backgroundColor: theme.colors.surface,
@@ -178,6 +180,7 @@ export function SignInScreen() {
               <View style={{ gap: theme.spacing.lg }}>
                 <TextField
                   label={messages.signIn.userName}
+                  startAdornment={<Icon name="user" size={theme.layout.iconMedium} />}
                   value={userName}
                   onChangeText={(text) => {
                     setUserName(text)
@@ -196,6 +199,7 @@ export function SignInScreen() {
                 />
                 <PasswordField
                   label={messages.signIn.password}
+                  startAdornment={<Icon name="lock" size={theme.layout.iconMedium} />}
                   value={password}
                   onChangeText={(text) => {
                     setPassword(text)
@@ -268,6 +272,7 @@ export function SignInScreen() {
                 label={submitting ? messages.signIn.submitting : messages.signIn.submit}
                 onPress={() => void submit()}
                 disabled={!canSubmit}
+                faded
                 loading={submitting}
                 testID="sign-in-submit"
               />

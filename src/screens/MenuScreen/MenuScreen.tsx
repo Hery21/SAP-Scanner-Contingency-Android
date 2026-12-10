@@ -14,7 +14,7 @@ import { userProfileOf } from '../../spec/userProfile'
 import { useAppTheme } from '../../theme/useAppTheme'
 
 const homePhoto = require('../../../assets/images/IMG_1442.jpeg') as number
-const pulpPhoto = require('../../../assets/images/hero-pulp.jpg') as number
+const submenuPhoto = require('../../../assets/images/hero-pulp.jpg') as number
 
 export type MenuScreenProps = {
   // The ids below Home: [] is Home, ['pulp'] is the menu of Pulp.
@@ -64,25 +64,22 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
       }}
     >
       <Stack.Screen options={{ title: localize(place?.node.title ?? MENU.title, language) }} />
-      {isHome || path.join('/') === 'pulp' ? (
+      {place === null ? null : (
         <Image
           testID="menu-photo"
-          source={isHome ? homePhoto : pulpPhoto}
+          source={isHome ? homePhoto : submenuPhoto}
           accessibilityIgnoresInvertColors
-          style={[
-            { width: '100%', borderRadius: theme.radius.card },
-            // On Home the photo takes the room that is left, up to its full height.
-            isHome
-              ? {
-                  flex: 1,
-                  minHeight: theme.layout.touchTargetMinimum,
-                  maxHeight: theme.layout.photoHeight,
-                }
-              : { height: theme.layout.photoHeight },
-          ]}
+          // The photo takes the room that is left, up to its full height.
+          style={{
+            width: '100%',
+            flex: 1,
+            minHeight: theme.layout.touchTargetMinimum,
+            maxHeight: theme.layout.photoHeight,
+            borderRadius: theme.radius.card,
+          }}
           resizeMode="cover"
         />
-      ) : null}
+      )}
       {isHome && who !== null ? (
         <View
           testID="operator-card"
@@ -129,51 +126,49 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
           </View>
         </View>
       ) : null}
-      {!isHome && found !== null ? (
+      {!isHome && place !== null ? (
         <View
           testID="menu-hero"
           style={{
             marginTop: -theme.spacing.xxxl,
-            // marginHorizontal: theme.spacing.md,
-            flexDirection: 'row',
             alignItems: 'center',
-            gap: theme.spacing.md,
-            padding: theme.spacing.lg,
+            gap: theme.spacing.xs,
+            padding: theme.spacing.md,
             borderRadius: theme.radius.card,
             backgroundColor: theme.colors.primaryContainer,
           }}
         >
           <View
             style={{
+              // The circle rises out of the card, over the photo.
+              marginTop: -theme.spacing.xxxl,
               width: theme.layout.heroIconCircle,
               height: theme.layout.heroIconCircle,
               alignItems: 'center',
               justifyContent: 'center',
               borderRadius: theme.radius.pill,
               backgroundColor: theme.colors.surface,
+              ...theme.shadow.card,
             }}
           >
-            {isIconName(found.node.id) ? (
-              <Icon name={found.node.id} size={theme.layout.iconXLarge} />
+            {isIconName(place.node.id) ? (
+              <Icon name={place.node.id} size={theme.layout.iconXLarge} />
             ) : null}
           </View>
-          <View style={{ flexShrink: 1 }}>
-            <Text
-              style={{
-                color: theme.colors.text,
-                fontFamily: theme.typography.family.bold,
-                fontSize: theme.typography.size.heading,
-                lineHeight: theme.typography.lineHeight.heading,
-              }}
-            >
-              {localize(found.node.title, language)}
-            </Text>
-            <Text
-              style={{ color: theme.colors.textSecondary, fontSize: theme.typography.size.body }}
-            >
-              {messages.home.selectTask}
-            </Text>
-          </View>
+          <Text
+            style={{
+              color: theme.colors.text,
+              textAlign: 'center',
+              fontFamily: theme.typography.family.bold,
+              fontSize: theme.typography.size.heading,
+              lineHeight: theme.typography.lineHeight.heading,
+            }}
+          >
+            {localize(place.node.title, language)}
+          </Text>
+          <Text style={{ color: theme.colors.textSecondary, fontSize: theme.typography.size.body }}>
+            {messages.home.selectTask}
+          </Text>
         </View>
       ) : null}
       {blocked ? (
@@ -225,7 +220,7 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
                 ...theme.shadow.card,
               })}
             >
-              <Icon name="truck" />
+              <Icon name="document" />
               <Text style={{ ...textStyle, flex: 1, color: theme.colors.text }}>{label}</Text>
               <Icon name="chevronRight" />
             </Pressable>

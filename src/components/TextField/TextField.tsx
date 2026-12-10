@@ -25,6 +25,8 @@ export type TextFieldProps = {
   // Called when the field loses the focus, so that a form can check it then.
   onBlur?: () => void
   inputRef?: Ref<TextInput>
+  // Shown at the left of the box, before the text: an icon. It is for a field with a floating label.
+  startAdornment?: ReactNode
   // Shown at the right end of the box, inside the border. The password toggle is one.
   endAdornment?: ReactNode
   // The parts get the id testID plus -box, -label-box, -label and -error. The input itself gets testID.
@@ -51,6 +53,7 @@ export function TextField({
   onSubmitEditing,
   onBlur,
   inputRef,
+  startAdornment,
   endAdornment,
   testID,
 }: TextFieldProps) {
@@ -72,6 +75,11 @@ export function TextField({
   const accent = hasError ? theme.colors.error : focused ? theme.colors.primary : undefined
   const borderColor = accent ?? theme.colors.fieldBorder
   const labelColor = accent ?? theme.colors.textSecondary
+  const hasStart = startAdornment !== undefined && startAdornment !== null
+  // Where the text starts, from the left edge of the box: after the icon when there is one.
+  const textStart = hasStart
+    ? theme.spacing.md + theme.layout.iconMedium + theme.spacing.sm
+    : theme.spacing.md
   const part = (suffix: string) => (testID === undefined ? undefined : testID + suffix)
   return (
     <View
@@ -113,6 +121,11 @@ export function TextField({
             opacity: disabled ? theme.opacity.disabled : 1,
           }}
         >
+          {hasStart ? (
+            <View style={{ width: theme.layout.iconMedium, marginRight: theme.spacing.sm }}>
+              {startAdornment}
+            </View>
+          ) : null}
           <TextInput
             ref={inputRef}
             accessibilityLabel={label}
@@ -152,7 +165,7 @@ export function TextField({
               testID={part('-label-box')}
               style={{
                 position: 'absolute',
-                left: theme.spacing.md,
+                left: textStart,
                 right: hasAdornment ? theme.layout.touchTargetMinimum : theme.spacing.md,
                 top: geometry.restingTop,
                 transformOrigin: 'left top',

@@ -25,7 +25,7 @@ import { LANGUAGE_NAMES, type Language } from '../../i18n/languages'
 import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { darkPalette, layout, lightPalette, spacing } from '../../theme/tokens'
+import { darkPalette, layout, lightPalette, opacity, spacing } from '../../theme/tokens'
 import { SignInScreen, SIGN_IN_CARD_MAX_WIDTH } from './SignInScreen'
 import { StatusBar } from 'expo-status-bar'
 import { keyboardEvents } from '../../components/useKeyboardVisible/useKeyboardVisible'
@@ -730,5 +730,26 @@ describe('SignInScreen: a field that is left empty', () => {
       expect(screen.getByLabelText(idMessages.signIn.password).props.value).toBe(''),
     )
     expect(passwordError()).toBeNull()
+  })
+})
+
+describe('SignInScreen: the look of the mockup', () => {
+  it('draws the photo at the size of its box, not at the size of the file', () => {
+    renderScreen()
+    expect(styleOf(screen.getByTestId('sign-in-photo'))).toMatchObject({
+      width: '100%',
+      height: '100%',
+    })
+  })
+  it('has an icon in each field: a person for the user name, a lock for the password', () => {
+    renderScreen()
+    expect(screen.getByTestId('icon-user', { includeHiddenElements: true })).toBeTruthy()
+    expect(screen.getByTestId('icon-lock', { includeHiddenElements: true })).toBeTruthy()
+  })
+  it('shows the button that is still off as a faded blue one, not a grey one', () => {
+    renderScreen()
+    const style = styleOf(screen.getByTestId('sign-in-submit'))
+    expect(style.backgroundColor).toBe(lightPalette.primary)
+    expect(style.opacity).toBe(opacity.disabled)
   })
 })

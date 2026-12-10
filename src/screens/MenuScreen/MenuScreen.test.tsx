@@ -207,6 +207,19 @@ describe('MenuScreen: a submenu', () => {
     await renderMenu()
     expect(await screen.findByTestId('menu-photo')).toBeTruthy()
   })
+  it('centres the card, and gives each option a document icon', async () => {
+    await renderMenu(['pulp'])
+    expect(styleOf(await screen.findByTestId('menu-hero')).alignItems).toBe('center')
+    expect(
+      within(screen.getByTestId('menu-button-loadingIwi')).getByTestId('icon-document'),
+    ).toBeTruthy()
+  })
+  it('has the photo and the card on every category, also one with no access', async () => {
+    const base = sessionOf('token-1')
+    await renderMenu(['apr'], { session: { ...base, user: { ...base.user, loading: false } } })
+    expect(await screen.findByTestId('menu-photo')).toBeTruthy()
+    expect(within(screen.getByTestId('menu-hero')).getByText('APR')).toBeTruthy()
+  })
   it('says what to do in English', async () => {
     await renderMenu(['pulp'], { language: 'en' })
     expect(await screen.findByText('Select your task')).toBeTruthy()

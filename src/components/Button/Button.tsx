@@ -9,6 +9,8 @@ export type ButtonProps = {
   // primary is filled with the primary colour; secondary is an outline with primary text. A disabled button is grey.
   variant?: ButtonVariant
   disabled?: boolean
+  // A button that is off but will be on in a moment (the sign-in): drawn in its colour, faded, and not grey.
+  faded?: boolean
   // Shows a spinner and ignores presses, for a call that is under way.
   loading?: boolean
   testID?: string
@@ -19,13 +21,16 @@ export function Button({
   onPress,
   variant = 'primary',
   disabled = false,
+  faded = false,
   loading = false,
   testID,
 }: ButtonProps) {
   const { theme } = useAppTheme()
   const inactive = disabled || loading
   const filled = variant === 'primary'
-  const textColor = disabled
+  // The grey look of a button that is off.
+  const grey = disabled && !faded
+  const textColor = grey
     ? theme.colors.textDisabled
     : filled
       ? theme.colors.onPrimary
@@ -49,10 +54,10 @@ export function Button({
         gap: theme.spacing.sm,
         paddingHorizontal: theme.spacing.lg,
         borderRadius: theme.radius.button,
-        ...(filled && !disabled ? theme.shadow.card : {}),
+        ...(filled && !grey ? theme.shadow.card : {}),
         borderWidth: filled ? 0 : theme.layout.borderWidth,
-        borderColor: disabled ? theme.colors.border : theme.colors.primary,
-        backgroundColor: disabled
+        borderColor: grey ? theme.colors.border : theme.colors.primary,
+        backgroundColor: grey
           ? filled
             ? theme.colors.disabled
             : 'transparent'
@@ -63,7 +68,7 @@ export function Button({
             : pressed
               ? theme.colors.primaryContainer
               : 'transparent',
-        opacity: loading ? theme.opacity.disabled : 1,
+        opacity: loading || (disabled && faded) ? theme.opacity.disabled : 1,
       })}
     >
       {loading ? (

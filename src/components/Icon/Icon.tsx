@@ -87,6 +87,18 @@ const DRAWINGS = {
       <Circle cx={17} cy={18} r={2} />
     </>
   ),
+  lock: (
+    <>
+      <Rect x={5} y={11} width={14} height={10} rx={2} />
+      <Path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2" />
+    </>
+  ),
+  document: (
+    <>
+      <Path d="M6 2h8l5 5v15H6z" />
+      <Path d="M14 2v5h5M9 13h7M9 17h5" />
+    </>
+  ),
   user: (
     <>
       <Circle cx={12} cy={8} r={4} />
