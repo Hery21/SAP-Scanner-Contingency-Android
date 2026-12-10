@@ -1,7 +1,8 @@
-import { Text, View } from 'react-native'
+import { Platform, Text, View } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { Icon } from '../Icon/Icon'
 import { ScanInput } from '../ScanInput/ScanInput'
+import { ScannerStatus } from '../ScannerStatus/ScannerStatus'
 import type { RefObject } from 'react'
 import type { TextInput } from 'react-native'
 
@@ -34,6 +35,8 @@ export function ScanField({
 }: ScanFieldProps) {
   const { theme } = useAppTheme()
   const part = (suffix: string) => (testID === undefined ? undefined : testID + suffix)
+  // The Android scanner sends a broadcast, so it needs no card, field or focus. Web and iOS have a typed field.
+  if (ready && Platform.OS === 'android') return <ScannerStatus onScan={onScan} />
   return (
     <View style={{ gap: theme.spacing.xs }}>
       <Text

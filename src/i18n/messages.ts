@@ -18,6 +18,8 @@ export type Messages = {
     // The line under the field: the field has the focus, so a scan will be taken, or it has not, so a press on the field is needed.
     ready: string
     notReady: string
+    // Android: the app is listening to the scanner.
+    on: string
   }
   home: {
     // The Home menu.
@@ -58,7 +60,8 @@ export type Messages = {
     previewProblems: string
     // The loading screens (Phase 7.3). Placeholders: count, target.
     batchesTitle: string
-    latestFirst: string
+    columnNumber: string
+    columnBatch: string
     scanReady: string
     batchesEmpty: string
     batchesProgress: string

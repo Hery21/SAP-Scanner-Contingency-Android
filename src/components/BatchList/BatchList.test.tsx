@@ -9,7 +9,8 @@ function renderList(props: Partial<BatchListProps> = {}) {
       <BatchList
         batches={[]}
         title="Scanned barcode"
-        latestFirst="Latest first"
+        numberLabel="No."
+        batchLabel="Batch"
         emptyText="Nothing scanned yet."
         pressHint="Press to remove"
         testID="list"
@@ -27,18 +28,19 @@ describe('BatchList: with no batch', () => {
     expect(screen.getByTestId('list-title').props.accessibilityRole).toBe('header')
     expect(screen.getByTestId('list-empty').props.children).toBe('Nothing scanned yet.')
   })
-  it('has no row, and does not say latest first', () => {
+  it('has no row and no column headings', () => {
     renderList()
     expect(screen.queryAllByTestId(/^list-row-/)).toHaveLength(0)
-    expect(screen.queryByText('Latest first')).toBeNull()
+    expect(screen.queryByText('No.')).toBeNull()
   })
 })
 
 describe('BatchList: with batches', () => {
   const batches = ['B001', 'B002', 'B003']
-  it('says that the newest is first, and has no empty text', () => {
+  it('has the column headings of the PRD, and no empty text', () => {
     renderList({ batches })
-    expect(screen.getByText('Latest first')).toBeTruthy()
+    expect(screen.getByText('No.')).toBeTruthy()
+    expect(screen.getByText('Batch')).toBeTruthy()
     expect(screen.queryByTestId('list-empty')).toBeNull()
   })
   it('shows the newest batch first', () => {
@@ -46,22 +48,19 @@ describe('BatchList: with batches', () => {
     expect(rowIds()).toEqual(['list-row-B003', 'list-row-B002', 'list-row-B001'])
     expect(screen.getByTestId('list-row-B002-batch').props.children).toBe('B002')
   })
-  it('shows the time of a batch at the right of its row, and nothing for a batch with no time', () => {
-    const at = new Date(2026, 0, 1, 10, 24, 17).getTime()
-    renderList({ batches, times: { B002: at } })
-    expect(screen.getByTestId('list-row-B002-time').props.children).toBe('10:24:17')
-    expect(screen.queryByTestId('list-row-B001-time')).toBeNull()
+  it('numbers the rows downwards, the newest with the highest number', () => {
+    renderList({ batches })
+    expect(screen.getByTestId('list-row-B003-number').props.children).toBe(3)
+    expect(screen.getByTestId('list-row-B001-number').props.children).toBe(1)
   })
   it('does not change the list that it is given', () => {
     const given = ['B001', 'B002']
     renderList({ batches: given })
     expect(given).toEqual(['B001', 'B002'])
   })
-  it('says the batch and its time together to a screen reader', () => {
-    const at = new Date(2026, 0, 1, 10, 24, 17).getTime()
-    renderList({ batches, times: { B002: at } })
-    expect(screen.getByTestId('list-row-B002').props.accessibilityLabel).toBe('B002, 10:24:17')
-    expect(screen.getByTestId('list-row-B001').props.accessibilityLabel).toBe('B001')
+  it('says the number and the batch together to a screen reader', () => {
+    renderList({ batches })
+    expect(screen.getByTestId('list-row-B002').props.accessibilityLabel).toBe('2, B002')
   })
   it('keeps a long batch number whole, and a batch with special characters as it is', () => {
     const long = '<b>' + 'X'.repeat(60) + '</b>'

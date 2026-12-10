@@ -258,7 +258,7 @@ describe('SpecScreen: the two steps', () => {
     expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: false })
     scrollTo.mockRestore()
   })
-  it('pins Back and Save in a bar at the bottom of the scan step, and shows the scan time of a batch', async () => {
+  it('pins Back and Save in a bar at the bottom of the scan step, and numbers a batch', async () => {
     await open()
     await fillIwi()
     await scan('B001')
@@ -266,9 +266,7 @@ describe('SpecScreen: the two steps', () => {
     const bar = within(screen.getByTestId('spec-actions'))
     expect(bar.getByTestId('spec-back')).toBeTruthy()
     expect(bar.getByTestId('spec-save')).toBeTruthy()
-    expect(screen.getByTestId('spec-batches-row-B001-time').props.children).toMatch(
-      /^\d\d:\d\d:\d\d$/,
-    )
+    expect(screen.getByTestId('spec-batches-row-B001-number').props.children).toBe(1)
   })
   it('goes back to the form with the Back button, with the values kept', async () => {
     await open()

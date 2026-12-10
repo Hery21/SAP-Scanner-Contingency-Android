@@ -215,9 +215,9 @@ function LoadingForm({ spec, deps }: SpecScreenProps) {
             )}
             <BatchList
               batches={state.batches}
-              times={state.scannedAt}
               title={messages.form.batchesTitle}
-              latestFirst={messages.form.latestFirst}
+              numberLabel={messages.form.columnNumber}
+              batchLabel={messages.form.columnBatch}
               emptyText={messages.form.batchesEmpty}
               onPressBatch={scan === null || posting ? undefined : askToRemove}
               pressHint={messages.form.removeHint}

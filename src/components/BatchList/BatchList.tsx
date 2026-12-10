@@ -1,30 +1,28 @@
 import { Pressable, Text, View } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
-import { formatClockTime } from '../../utils/formatClockTime/formatClockTime'
 
 export type BatchListProps = {
   // The batches in the order that they came in. The list shows the newest first.
   batches: readonly string[]
-  // When each batch was scanned. A batch with no time shows none.
-  times?: Readonly<Record<string, number>>
   title: string
-  // "Latest first", shown once there is a batch.
-  latestFirst: string
+  // The headings of the two columns of the PRD's table.
+  numberLabel: string
+  batchLabel: string
   emptyText: string
   // Pressing a row asks to remove its batch. Without it the rows are not buttons (the batches of an IWI cannot be removed).
   onPressBatch?: (batch: string) => void
   pressHint: string
-  // The parts add -title, -empty and -row-<batch> (the batch and its time are -row-<batch>-batch and -row-<batch>-time).
+  // The parts add -title, -empty and -row-<batch> (its cells are -row-<batch>-number and -row-<batch>-batch).
   testID?: string
 }
 
-// The scanned batches: a title with "Latest first" at the right, and a row for each batch with its time. A list is a plain column and not a FlatList:
+// The scanned batches: the PRD's table of Number and Batch, the newest on top, the numbers counting down. A list is a plain column and not a FlatList:
 // a loading has as many batches as its Quantity, which is tens at most.
 export function BatchList({
   batches,
-  times,
   title,
-  latestFirst,
+  numberLabel,
+  batchLabel,
   emptyText,
   onPressBatch,
   pressHint,
@@ -45,6 +43,7 @@ export function BatchList({
     lineHeight: theme.typography.lineHeight.bodySmall,
   }
   const rows = [...batches].reverse()
+  const numberWidth = theme.layout.touchTargetMinimum
   return (
     <View
       testID={testID}
@@ -58,33 +57,31 @@ export function BatchList({
         ...theme.shadow.card,
       }}
     >
-      <View
-        style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.md }}
+      <Text
+        accessibilityRole="header"
+        testID={part('-title')}
+        style={{ ...cell, fontFamily: theme.typography.family.semibold }}
       >
-        <Text
-          accessibilityRole="header"
-          testID={part('-title')}
-          style={{ ...cell, flexShrink: 1, fontFamily: theme.typography.family.semibold }}
-        >
-          {title}
-        </Text>
-        {rows.length === 0 ? null : <Text style={quiet}>{latestFirst}</Text>}
-      </View>
+        {title}
+      </Text>
       {rows.length === 0 ? (
         <Text testID={part('-empty')} style={quiet}>
           {emptyText}
         </Text>
       ) : (
         <View>
-          {rows.map((batch) => {
-            const at = times?.[batch]
-            const time = at === undefined ? null : formatClockTime(at)
+          <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
+            <Text style={[quiet, { width: numberWidth }]}>{numberLabel}</Text>
+            <Text style={quiet}>{batchLabel}</Text>
+          </View>
+          {rows.map((batch, index) => {
+            const number = rows.length - index
             return (
               <Pressable
                 key={batch}
                 disabled={onPressBatch === undefined}
                 accessibilityRole={onPressBatch === undefined ? 'text' : 'button'}
-                accessibilityLabel={time === null ? batch : batch + ', ' + time}
+                accessibilityLabel={number + ', ' + batch}
                 accessibilityHint={onPressBatch === undefined ? undefined : pressHint}
                 onPress={() => onPressBatch?.(batch)}
                 testID={part('-row-' + batch)}
@@ -92,20 +89,20 @@ export function BatchList({
                   minHeight: theme.layout.touchTargetMinimum,
                   flexDirection: 'row',
                   alignItems: 'center',
-                  justifyContent: 'space-between',
                   gap: theme.spacing.md,
                   borderTopWidth: theme.layout.borderWidth,
                   borderTopColor: theme.colors.border,
                 }}
               >
+                <Text
+                  testID={part('-row-' + batch + '-number')}
+                  style={{ ...cell, width: numberWidth }}
+                >
+                  {number}
+                </Text>
                 <Text testID={part('-row-' + batch + '-batch')} style={{ ...cell, flexShrink: 1 }}>
                   {batch}
                 </Text>
-                {time === null ? null : (
-                  <Text testID={part('-row-' + batch + '-time')} style={cell}>
-                    {time}
-                  </Text>
-                )}
               </Pressable>
             )
           })}
