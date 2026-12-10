@@ -34,6 +34,9 @@ listed is answered like a wrong password.
 | `noroles` | 200, signed in with no roles |
 | `ldap` | 200, signed in with the role Operator. Forgot password answers it 409 PASSWORD_NOT_RESETTABLE |
 | `otherwh` | 200, signed in with warehouse B02 |
+| `apr` | 200, signed in with warehouse A04 |
+| `ihp` | 200, signed in with warehouse A05 |
+| `apy` | 200, signed in with warehouse A06 |
 | `noloading` | 200, signed in with the Loading flag false |
 | `slow` | 200 after the `--slow-ms` delay, to test the timeout |
 | `invalid` | 401 INVALID_CREDENTIALS |

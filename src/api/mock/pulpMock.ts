@@ -70,6 +70,30 @@ const problem = (name: string): MockReply => {
 }
 
 // The checks: the keys that the body has (and no others, as the contract says), the key of the value that is checked, and what makes it valid.
+// A batch of the mock is B001 to B200.
+function batchNumber(body: Record<string, string>): number | null {
+  const found = /^B(\d{3})$/.exec(body.batch ?? '')
+  const number = found === null ? 0 : Number(found[1])
+  return number >= MOCK_BATCH_FIRST && number <= MOCK_BATCH_LAST ? number : null
+}
+
+// Why a batch that exists is still refused, for a form with a production line and an age. In the made-up data batch Bnnn is nnn days old and
+// was made on line ((nnn - 1) % 4) + 1.
+function batchReason(body: Record<string, string>): string | undefined {
+  const number = batchNumber(body)
+  if (number === null) return undefined
+  const line = body.prodLine
+  if (line !== undefined && line !== 'ALL' && line !== String(((number - 1) % 4) + 1))
+    return 'PRODUCTION_LINE'
+  const aging = body.prodAging
+  if (
+    aging !== undefined &&
+    (number > Number(aging) || number < Number(aging) - Number(body.agingGap))
+  )
+    return 'AGING'
+  return undefined
+}
+
 const CHECKS = {
   [PULP_PATHS.material]: {
     keys: ['whCode', 'plant', 'material'],
@@ -77,13 +101,21 @@ const CHECKS = {
     valid: (body: Record<string, string>) => MOCK_MATERIALS.includes(body.material ?? ''),
   },
   [PULP_PATHS.batch]: {
-    keys: ['whCode', 'plant', 'sloc', 'material', 'specialGrade', 'batch'],
+    keys: ['whCode', 'plant', 'batch'],
+    // Each form sends the ones that it has.
+    optional: [
+      'sloc',
+      'material',
+      'specialGrade',
+      'sourceStorage',
+      'prodLine',
+      'prodAging',
+      'agingGap',
+    ],
     own: 'batch',
-    valid: (body: Record<string, string>) => {
-      const found = /^B(\d{3})$/.exec(body.batch ?? '')
-      const number = found === null ? 0 : Number(found[1])
-      return number >= MOCK_BATCH_FIRST && number <= MOCK_BATCH_LAST
-    },
+    valid: (body: Record<string, string>) =>
+      batchNumber(body) !== null && batchReason(body) === undefined,
+    reason: batchReason,
   },
   [PULP_PATHS.iwi]: {
     keys: ['whCode', 'plant', 'sloc', 'sourceStorage', 'iwiNo'],
@@ -100,10 +132,11 @@ const CHECKS = {
 
 const IWI_BATCHES_KEYS = ['whCode', 'plant', 'sloc', 'sourceStorage', 'iwiNo', 'material']
 
-// The body as an object of text values with exactly these keys, or null.
+// The body as an object of text values with these keys, and none but the optional ones besides, or null.
 function readTextBody(
   text: string | undefined,
   keys: readonly string[],
+  optional: readonly string[] = [],
 ): Record<string, string> | null {
   if (text === undefined) return null
   let parsed: unknown
@@ -114,9 +147,11 @@ function readTextBody(
   }
   if (!isRecord(parsed)) return null
   const found = Object.keys(parsed)
-  if (found.length !== keys.length || !keys.every((key) => found.includes(key))) return null
+  const known = [...keys, ...optional]
+  if (!keys.every((key) => found.includes(key)) || !found.every((key) => known.includes(key)))
+    return null
   const body: Record<string, string> = {}
-  for (const key of keys) {
+  for (const key of found) {
     const value = parsed[key]
     if (!isText(value)) return null
     body[key] = value
@@ -186,14 +221,15 @@ export function createPulpMock(options: { now: () => number; slowMs: number }): 
     user: MockUser,
   ): MockReply | 'network-down' {
     const rule = CHECKS[path]
-    const body = readTextBody(request.body, rule.keys)
+    const body = readTextBody(request.body, rule.keys, 'optional' in rule ? rule.optional : [])
     if (body === null) return problem('validationError')
     if (body.whCode !== user.whCode) return problem('forbidden')
     const own = body[rule.own]
     if (own === MOCK_NETWORK_DOWN) return 'network-down'
     const slow = own === MOCK_SLOW
     const valid = slow || rule.valid(body)
-    return { ...reply(200, { valid }), delayMs: slow ? options.slowMs : 0 }
+    const reason = !valid && 'reason' in rule ? rule.reason(body) : undefined
+    return { ...reply(200, { valid, reason }), delayMs: slow ? options.slowMs : 0 }
   }
 
   function iwiBatches(request: PulpRequest, user: MockUser): MockReply {

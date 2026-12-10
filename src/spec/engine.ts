@@ -184,6 +184,7 @@ export function acceptScan(
   batches: readonly string[],
   raw: string,
   inInventory: boolean,
+  reason?: string,
 ): ScanOutcome {
   if (list.mode !== 'scan') return { kind: 'rejected', reason: 'not-scannable', message: null }
   const batch = raw.trim()
@@ -198,8 +199,14 @@ export function acceptScan(
       message: { en: 'Batch already scanned', id: 'Batch sudah dipindai' },
     }
   }
-  if (!inInventory)
-    return { kind: 'rejected', reason: 'not-in-inventory', message: list.input.lookup.notFound }
+  if (!inInventory) {
+    const said = reason === undefined ? undefined : list.input.lookup.reasons?.[reason]
+    return {
+      kind: 'rejected',
+      reason: 'not-in-inventory',
+      message: said ?? list.input.lookup.notFound,
+    }
+  }
   const next = [...batches, batch]
   return { kind: 'added', batches: next, done: next.length === target }
 }

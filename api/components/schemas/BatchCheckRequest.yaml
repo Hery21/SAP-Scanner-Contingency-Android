@@ -1,12 +1,9 @@
 type: object
-description: The values that the check needs. Every value is text, so that 007 stays 007.
+description: The values that the check needs; each form sends the ones that it has. Every value is text, so that 007 stays 007.
 additionalProperties: false
 required:
   - whCode
   - plant
-  - sloc
-  - material
-  - specialGrade
   - batch
 properties:
   whCode:
@@ -33,3 +30,19 @@ properties:
     type: string
     minLength: 1
     description: The batch number that was scanned.
+  sourceStorage:
+    type: string
+    minLength: 1
+    description: The source storage type (IHP Stock Transfer).
+  prodLine:
+    type: string
+    minLength: 1
+    description: The production line, 1 to 4 or ALL (APR).
+  prodAging:
+    type: string
+    minLength: 1
+    description: The oldest age in days that is accepted (APR).
+  agingGap:
+    type: string
+    minLength: 1
+    description: How many days below prodAging the youngest accepted batch may be (APR).

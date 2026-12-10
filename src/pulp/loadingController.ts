@@ -234,7 +234,14 @@ export function createLoadingController(
       set({ ...state, notice: failed(answer.error.code) })
       return
     }
-    const outcome = acceptScan(list, state.values, state.batches, batch, answer.kind === 'valid')
+    const outcome = acceptScan(
+      list,
+      state.values,
+      state.batches,
+      batch,
+      answer.kind === 'valid',
+      answer.kind === 'invalid' ? answer.reason : undefined,
+    )
     if (outcome.kind === 'rejected') {
       if (outcome.message !== null)
         set({ ...state, notice: { kind: 'refused', message: outcome.message } })

@@ -6,6 +6,7 @@ post:
   description: |
     FGInventory has the Batch for the WHCode, Plant, SLoc, Material and SpecialGrade, and its Status is NULL ("blank" in the web view): it is not loaded yet (PRD B.3.1, D and E.3).
     Not valid is an answer: 200 with valid false (the app says "Batch not in inventory"). Only the user's own warehouse may be asked about (the whCode must be the WHCode of the token),
+    Other forms say "Batch not in source location / not grading yet", "Aging Batch is not valid" or "Batch is not valid".
     and only a user with WHCode A01 and Loading true may use the Pulp transactions. Any other user gets 403.
     The app asks once, with a short timeout, and does not repeat the call by itself: a person is waiting at a scanner.
   security:

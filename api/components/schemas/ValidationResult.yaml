@@ -8,3 +8,9 @@ properties:
   valid:
     type: boolean
     description: True when the value passes the check.
+  reason:
+    type: string
+    enum:
+      - AGING
+      - PRODUCTION_LINE
+    description: Why a batch that exists is not accepted. Left out when it does not exist.

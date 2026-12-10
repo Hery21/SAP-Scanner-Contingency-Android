@@ -11,6 +11,15 @@ const bilingual = (text: Localized) =>
 // The 19 fields of the PRD that more than one screen has, or that one screen has and that a second one is likely to want. IWI No. is written inside its
 // screen. Batch is the scan input of a screen, not a field.
 const LIBRARY_LABELS = [
+  'DO TRN',
+  'IWI TRN',
+  'Tare Weight',
+  'Target Quantity',
+  'Destination Bin',
+  'Dest Plant',
+  'Prod Line',
+  'Product Aging',
+  'Aging Gap',
   'Container ID',
   'Container Type',
   'Deliver To',
@@ -122,10 +131,12 @@ describe('the text fields of the library', () => {
       expect(field.keyboard).toBe('numeric')
     }
   })
-  it('lets only Quantity limit what is typed: a whole number above 0', () => {
+  it('limits what is typed only in the number fields: Quantity and Target Quantity are whole numbers above 0', () => {
     expect(F.quantity.pattern).toBe('^[1-9][0-9]*$')
     for (const [, field] of fields) {
-      if (field.kind === 'text' && field.id !== 'quantity') expect(field.pattern).toBeUndefined()
+      const numbers = ['quantity', 'targetQuantity', 'tareWeight', 'prodAging', 'agingGap']
+      if (field.kind === 'text' && !numbers.includes(field.id))
+        expect(field.pattern).toBeUndefined()
     }
   })
   it('has a pattern that is a valid regular expression, for every field that has one', () => {

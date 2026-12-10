@@ -22,6 +22,8 @@ export type Lookup = {
   readonly check: CheckId
   readonly params: readonly string[]
   readonly notFound: Localized
+  // The message for each reason that the server may give for "not valid". Any other answer is notFound.
+  readonly reasons?: Readonly<Record<string, Localized>>
 }
 
 // The card of the form that a field is drawn in.

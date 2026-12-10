@@ -67,12 +67,14 @@ export function callCheck(
 
 // valid and invalid are both ANSWERS (the status was 200). failed is a failure: the operator is told, and scans again.
 export type CheckAnswer =
-  { kind: 'valid' } | { kind: 'invalid' } | { kind: 'failed'; error: ApiFailure }
+  { kind: 'valid' } | { kind: 'invalid'; reason?: string } | { kind: 'failed'; error: ApiFailure }
 
 export function readCheck(result: ApiResult): CheckAnswer {
   if (!result.ok) return { kind: 'failed', error: result.error }
   if (isRecord(result.body) && typeof result.body.valid === 'boolean') {
-    return result.body.valid ? { kind: 'valid' } : { kind: 'invalid' }
+    if (result.body.valid) return { kind: 'valid' }
+    const reason = result.body.reason
+    return isNonEmptyString(reason) ? { kind: 'invalid', reason } : { kind: 'invalid' }
   }
   return { kind: 'failed', error: unexpected(result.status) }
 }

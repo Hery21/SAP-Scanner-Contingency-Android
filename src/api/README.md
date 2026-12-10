@@ -38,6 +38,7 @@ contract examples (`api/components/examples`), so the mock cannot drift from the
 | `noroles` | Signs in, no roles |
 | `ldap` | Signs in, role Operator. It stands for a company-directory account: forgot password answers it that the password cannot be reset here |
 | `otherwh` | Signs in, warehouse B02: the Pulp menu is not shown to this user, and a Pulp call gets 403 |
+| `apr`, `ihp`, `apy` | Signs in with warehouse A04, A05 or A06: the menus of APR and APR SMG, of IHP, or of APY |
 | `noloading` | Signs in, warehouse A01, but the Loading flag is false: no Pulp menu, and a Pulp call gets 403 |
 | `slow` | Signs in, but the answer takes 20 seconds: longer than one attempt of the client, so it times out and retries |
 | `invalid` | Wrong user name or password |
