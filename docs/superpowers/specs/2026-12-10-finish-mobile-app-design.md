@@ -1,6 +1,6 @@
 # Design: finish the mobile app
 
-**Date:** 2026-12-10 · **Status:** waiting for approval
+**Date:** 2026-12-10 · **Status:** approved 2026-12-10
 
 Related: [the audit](../../PRD-AUDIT.md), [PLAN.md](../../PLAN.md). Field lists, options, messages and rules of each screen come from the full PRD, copied to `docs/PRD-V1.2-full.md`.
 
