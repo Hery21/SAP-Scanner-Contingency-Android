@@ -193,6 +193,13 @@ function readPosting(text: string | undefined): Posting | null {
     if (!isText(value)) return null
     header[id] = value
   }
+  const clash = spec.fields.some(
+    (field) =>
+      field.kind === 'select' &&
+      field.differsFrom !== undefined &&
+      header[field.id] === header[field.differsFrom],
+  )
+  if (clash) return null
   const batches = parsed.batches
   if (!batches.every(isText) || new Set(batches).size !== batches.length) return null
   if (spec.scanList.mode === 'scan' && spec.scanList.target !== undefined) {

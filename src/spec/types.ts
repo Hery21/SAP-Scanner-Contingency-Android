@@ -49,6 +49,8 @@ export type TextFieldDef = FieldBase & {
 export type SelectFieldDef = FieldBase & {
   readonly kind: 'select'
   readonly options: OptionsSource
+  // The id of another field that must not hold the same value (source and destination).
+  readonly differsFrom?: string
 }
 export type FieldDef = TextFieldDef | SelectFieldDef
 

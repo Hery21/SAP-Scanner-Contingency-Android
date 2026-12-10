@@ -114,6 +114,16 @@ export function formErrors(fields: readonly FieldDef[], values: Values): Record<
   for (const field of fields) {
     const error = fieldError(field, values[field.id] ?? '')
     if (error !== null) errors[field.id] = error
+    else if (
+      field.kind === 'select' &&
+      field.differsFrom !== undefined &&
+      values[field.id] === values[field.differsFrom]
+    ) {
+      errors[field.id] = {
+        en: 'Choose a different ' + field.label.en,
+        id: 'Pilih ' + field.label.id + ' yang berbeda',
+      }
+    }
   }
   return errors
 }
