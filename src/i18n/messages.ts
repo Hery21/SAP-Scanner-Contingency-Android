@@ -59,6 +59,7 @@ export type Messages = {
     scanReady: string
     batchesEmpty: string
     batchesProgress: string
+    batchesCount: string
     removeHint: string
     saveButton: string
     retry: string

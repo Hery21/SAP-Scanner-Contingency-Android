@@ -195,7 +195,7 @@ function readPosting(text: string | undefined): Posting | null {
   }
   const batches = parsed.batches
   if (!batches.every(isText) || new Set(batches).size !== batches.length) return null
-  if (spec.scanList.mode === 'scan') {
+  if (spec.scanList.mode === 'scan' && spec.scanList.target !== undefined) {
     if (batches.length !== Number(header[spec.scanList.target])) return null
   } else if (batches.length === 0) {
     return null

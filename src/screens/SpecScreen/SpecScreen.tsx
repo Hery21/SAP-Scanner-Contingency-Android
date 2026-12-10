@@ -38,6 +38,8 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
   const posting = state.phase === 'posting'
   const scan = spec.scanList.mode === 'scan' ? spec.scanList : null
   const count = state.batches.length
+  // With no target the operator says when the list is finished: Save asks first, and needs a batch.
+  const open = scan !== null && scan.target === undefined
   // A screen that scans has two steps: the form, then the scan field with the table. A screen that retrieves its batches has one page.
   const [wantsScan, setWantsScan] = useState(false)
   const onScanStep = scan !== null && wantsScan && view.canScan
@@ -161,6 +163,19 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
                   inputRef={scanRef}
                   testID="spec-scan"
                 />
+                {open ? (
+                  <Text
+                    testID="spec-count"
+                    style={{
+                      color: theme.colors.text,
+                      fontFamily: theme.typography.family.semibold,
+                      fontSize: theme.typography.size.titleSmall,
+                      lineHeight: theme.typography.lineHeight.titleSmall,
+                    }}
+                  >
+                    {format(messages.form.batchesCount, { count })}
+                  </Text>
+                ) : null}
                 {view.target === null ? null : (
                   <ProgressBar
                     label={format(messages.form.batchesProgress, { count, target: view.target })}
@@ -206,7 +221,8 @@ export function SpecScreen({ spec, deps }: SpecScreenProps) {
             <View style={{ flex: 1 }}>
               <Button
                 label={messages.form.saveButton}
-                onPress={() => void controller.save()}
+                onPress={() => (open ? controller.askToSave() : void controller.save())}
+                disabled={open && count === 0}
                 loading={posting}
                 testID="spec-save"
               />

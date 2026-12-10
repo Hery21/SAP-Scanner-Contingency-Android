@@ -44,6 +44,7 @@ export const idMessages: Messages = {
     scanReady: 'Siap memindai, tekan tombol pindai pada perangkat',
     batchesEmpty: 'Belum ada yang dipindai.',
     batchesProgress: '{count} dari {target}',
+    batchesCount: '{count} dipindai',
     removeHint: 'Tekan untuk menghapus',
     saveButton: 'Simpan',
     retry: 'Coba lagi',

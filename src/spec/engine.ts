@@ -163,9 +163,9 @@ export const canUseList = (
   passed: PassedChecks,
 ): boolean => blockers(fields, values, passed).length === 0
 
-// How many batches the operator has to scan, or null while the field is empty or not a whole number above 0, or on a screen that does not scan.
+// How many batches the operator has to scan, or null while the field is empty or not a whole number above 0, or on a screen with no target.
 export function targetOf(list: ScanList, values: Values): number | null {
-  if (list.mode !== 'scan') return null
+  if (list.mode !== 'scan' || list.target === undefined) return null
   const raw = valueOf(values, list.target)
   return /^[1-9][0-9]*$/.test(raw) ? Number(raw) : null
 }
@@ -190,8 +190,10 @@ export function acceptScan(
   const batch = raw.trim()
   if (batch === '') return { kind: 'rejected', reason: 'blank', message: null }
   const target = targetOf(list, values)
-  if (target === null) return { kind: 'rejected', reason: 'no-target', message: null }
-  if (batches.length >= target) return { kind: 'rejected', reason: 'full', message: null }
+  if (list.target !== undefined && target === null)
+    return { kind: 'rejected', reason: 'no-target', message: null }
+  if (target !== null && batches.length >= target)
+    return { kind: 'rejected', reason: 'full', message: null }
   if (batches.includes(batch)) {
     return {
       kind: 'rejected',
@@ -213,7 +215,7 @@ export function acceptScan(
 
 // Ready to ask "Save or Cancel": a scanning screen when the target is reached, a retrieving screen when the server gave at least one batch.
 export function isComplete(list: ScanList, values: Values, batches: readonly string[]): boolean {
-  if (list.mode === 'retrieve') return batches.length > 0
+  if (list.mode === 'retrieve' || list.target === undefined) return batches.length > 0
   const target = targetOf(list, values)
   return target !== null && batches.length === target
 }

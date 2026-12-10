@@ -43,6 +43,7 @@ export const enMessages: Messages = {
     scanReady: 'Ready to scan, press the scan button on the device',
     batchesEmpty: 'Nothing scanned yet.',
     batchesProgress: '{count} of {target}',
+    batchesCount: '{count} scanned',
     removeHint: 'Press to remove',
     saveButton: 'Save',
     retry: 'Retry',

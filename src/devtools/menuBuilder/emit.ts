@@ -161,10 +161,8 @@ function printScanList(scan: ScanList, depth: number, used: Used): string {
     ],
     depth + 1,
   )
-  return object(
-    ['mode: ' + quote('scan'), 'input: ' + input, 'target: ' + quote(scan.target)],
-    depth,
-  )
+  const target = scan.target === undefined ? [] : ['target: ' + quote(scan.target)]
+  return object(['mode: ' + quote('scan'), 'input: ' + input, ...target], depth)
 }
 
 // The file of one screen: about 20 lines, like the files of Pulp that are written by hand.

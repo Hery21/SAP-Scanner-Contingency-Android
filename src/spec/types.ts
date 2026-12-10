@@ -60,8 +60,8 @@ export type ScanInputDef = {
 }
 
 export type ScanList =
-  // The operator scans until the number of batches equals the number in the field named by target.
-  | { readonly mode: 'scan'; readonly input: ScanInputDef; readonly target: string }
+  // The operator scans until the number of batches equals the number in the field named by target, or, with no target, until Save.
+  | { readonly mode: 'scan'; readonly input: ScanInputDef; readonly target?: string }
   // The server gives the list; nothing is scanned (LCR Container).
   | { readonly mode: 'retrieve'; readonly load: Lookup }
 

@@ -78,6 +78,8 @@ export type LoadingController = {
   scan(code: string): Promise<void>
   removeBatch(batch: string): void
   cancel(): void
+  // Asks "Save or Cancel" for a list that has no target to reach; shows what is missing when the form is not complete.
+  askToSave(): void
   // Posts when the form is complete, and shows what is missing when it is not.
   save(): Promise<void>
 }
@@ -215,7 +217,8 @@ export function createLoadingController(
 
   async function doScan(raw: string): Promise<void> {
     const list = spec.scanList
-    if (list.mode !== 'scan' || !ready()) return
+    // A scanner may fire while the prompt to save is open or the document is being posted: that scan is not taken.
+    if (list.mode !== 'scan' || state.phase !== 'filling' || !ready()) return
     // The refusals that need no server are decided first, so that a repeat or an empty scan costs no call.
     const probe = acceptScan(list, state.values, state.batches, raw, true)
     if (probe.kind === 'rejected') {
@@ -229,7 +232,7 @@ export function createLoadingController(
     const answer = readCheck(
       await settle(() => deps.check(list.input.lookup, list.input.id, asked)),
     )
-    if (listSignature(list, state.values) !== signature) return
+    if (listSignature(list, state.values) !== signature || state.phase !== 'filling') return
     if (answer.kind === 'failed') {
       set({ ...state, notice: failed(answer.error.code) })
       return
@@ -360,6 +363,12 @@ export function createLoadingController(
     },
     cancel() {
       if (state.phase === 'confirming') set({ ...state, phase: 'filling' })
+    },
+    askToSave() {
+      if (state.phase !== 'filling') return
+      if (isComplete(spec.scanList, state.values, state.batches))
+        set({ ...state, phase: 'confirming' })
+      else set({ ...state, touch: submit(state.touch) })
     },
     save,
   }
