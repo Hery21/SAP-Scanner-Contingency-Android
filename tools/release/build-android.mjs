@@ -23,6 +23,13 @@ const apk = path.join(androidDir, 'app', 'build', 'outputs', 'apk', 'release', '
 const quote = (text) => '"' + text + '"'
 const gradle = process.platform === 'win32' ? 'gradlew.bat' : './gradlew'
 
+// The release APK is for the Zebra MC3300x only (arm64, Android 11), and shrunk. Debug builds keep every processor type.
+const sizeFlags = [
+  '-PreactNativeArchitectures=arm64-v8a',
+  '-Pandroid.enableMinifyInReleaseBuilds=true',
+  '-Pandroid.enableShrinkResourcesInReleaseBuilds=true',
+].join(' ')
+
 const steps = []
 if (!skipCheck) {
   steps.push({
@@ -54,7 +61,7 @@ steps.push({
 steps.push({
   title: 'build the release APK',
   cwd: androidDir,
-  command: gradle + ' :app:assembleRelease --no-daemon --stacktrace',
+  command: gradle + ' :app:assembleRelease --no-daemon --stacktrace ' + sizeFlags,
 })
 
 for (const [at, step] of steps.entries()) {

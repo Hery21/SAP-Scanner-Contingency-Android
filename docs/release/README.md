@@ -64,7 +64,7 @@ npm run release:android
   the app that is there.
 - `npm run release:check` looks at everything that a release needs, and says what is missing. It never prints a password.
 - `npm run release:android` does the check again, then generates the Android project (`expo prebuild --clean`), adds the release signing to it, builds
-  (`gradlew :app:assembleRelease`, started inside `android`), and then prints the size and the SHA-256 of the APK and looks at its signature. It stops when
+  (`gradlew :app:assembleRelease`, started inside `android`), and then prints the size and the SHA-256 of the APK and looks at its signature. The APK is built for `arm64-v8a` only (the Zebra MC3300x) and is minified, so it does not install on a 32-bit device or an x86 emulator. It stops when
   the APK is signed with the **debug** key. **Stop `npx expo start` first.** It takes a few minutes.
 
 The APK is `android\app\build\outputs\apk\release\app-release.apk`. Copy it to a name that says what it is, for example `hana-contigency-1.0.1-2.apk`

@@ -44,6 +44,9 @@ describe('build-android: the steps', () => {
     const root = makeFolder()
     const out = dry(root).out
     expect(out).toContain(':app:assembleRelease --no-daemon --stacktrace')
+    expect(out).toContain('-PreactNativeArchitectures=arm64-v8a')
+    expect(out).toContain('-Pandroid.enableMinifyInReleaseBuilds=true')
+    expect(out).toContain('-Pandroid.enableShrinkResourcesInReleaseBuilds=true')
     expect(out).toContain('(in ' + join(root, 'android') + ')')
   })
   it('has no step that builds the debug variant', () => {
