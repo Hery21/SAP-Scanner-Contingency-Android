@@ -10,8 +10,8 @@ type LinkButtonProps = {
   testID?: string
 }
 
-// A text that is pressed, for the actions that are not the main one of the screen: "Forgot password?" and "Back to sign in". It is as tall as the smallest
-// touch target (the rule of docs/DESIGN-RULES.md for buttons), and a screen reader says it is a button.
+// A text that is pressed, for the actions that are not the main one of the screen: "Forgot password?" and "Back to sign in". It takes only the height of its
+// text, and hitSlop widens the press area to the smallest touch target. A screen reader says it is a button.
 export function LinkButton({
   label,
   onPress,
@@ -28,10 +28,10 @@ export function LinkButton({
       disabled={disabled}
       onPress={onPress}
       testID={testID}
+      hitSlop={(theme.layout.touchTargetMinimum - theme.typography.lineHeight.body) / 2}
       style={{
         alignSelf: align,
         justifyContent: 'center',
-        minHeight: theme.layout.touchTargetMinimum,
         paddingHorizontal: theme.spacing.sm,
       }}
     >

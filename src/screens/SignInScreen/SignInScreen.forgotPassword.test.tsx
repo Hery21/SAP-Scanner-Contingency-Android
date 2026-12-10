@@ -105,11 +105,16 @@ describe('SignInScreen: the forgot-password link', () => {
     expect(screen.getByText(idMessages.signIn.forgotLink)).toBeTruthy()
   })
 
-  it('is a button for a screen reader, as tall as the smallest touch target, in the colour of an action', () => {
+  it('is a button for a screen reader, with the smallest touch target around its text, in the colour of an action', () => {
     renderScreen()
     const link = screen.getByTestId('sign-in-forgot')
     expect(link.props.accessibilityRole).toBe('button')
-    expect(styleOf(link).minHeight).toBeGreaterThanOrEqual(layout.touchTargetMinimum)
+    // Not as height on the screen: the target reaches past the text through hitSlop.
+    expect(styleOf(link).minHeight).toBeUndefined()
+    const { lineHeight } = styleOf(screen.getByText(idMessages.signIn.forgotLink))
+    expect(Number(lineHeight) + 2 * link.props.hitSlop).toBeGreaterThanOrEqual(
+      layout.touchTargetMinimum,
+    )
     expect(styleOf(screen.getByText(idMessages.signIn.forgotLink)).color).toBe(lightPalette.primary)
   })
 
