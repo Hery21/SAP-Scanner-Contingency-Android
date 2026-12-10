@@ -10,12 +10,22 @@ import {
 } from '../../pulp/loadingController'
 import { callCheck, callPostLoading, callSpecialGrades } from '../../pulp/pulpClient'
 import { makeIdempotencyKey } from '../../pulp/idempotencyKey'
+import { defaultDraftStore } from '../../pulp/draftStore/defaultDraftStore'
 import type { ScreenSpec, UserProfile } from '../../spec/types'
 import { userProfileOf } from '../../spec/userProfile'
 
 // A sign-in that was closed without signing in: the call was not made, and the operator is told that the session is not valid.
 const SIGN_IN_CLOSED: ApiResult = { ok: false, error: { code: 'TOKEN_INVALID', status: 401 } }
 const NOBODY: UserProfile = { whCode: '', whLoc: '', loading: '' }
+
+const draftOf = (user: string | undefined, screen: string): LoadingDeps['draft'] =>
+  user === undefined
+    ? undefined
+    : {
+        load: () => defaultDraftStore.load(user, screen),
+        save: (draft) => defaultDraftStore.save(user, screen, draft),
+        clear: () => defaultDraftStore.clear(user, screen),
+      }
 
 // The state of a loading screen, and the controller that changes it. The controller is made once for a screen, from the user who is signed in. Its calls go
 // through runWrite: it makes them with the token that is stored, opens the sign-in when there is none or the server refuses it, and makes the call again
@@ -37,6 +47,7 @@ export function useLoadingForm(spec: ScreenSpec, deps?: LoadingDeps) {
         post: (values, batches, key) =>
           through((token) => callPostLoading(appApiDeps, token, spec, values, batches, key)),
         makeKey: makeIdempotencyKey,
+        draft: draftOf(session?.user.employeeId, spec.id),
       },
     )
   })

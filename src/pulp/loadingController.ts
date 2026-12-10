@@ -3,6 +3,7 @@
 // React is needed. The rules of a field and of a scan are in src/spec/engine.ts; the answers are read by src/pulp/pulpClient.ts.
 import type { ApiErrorCode } from '../api/apiErrors'
 import type { ApiResult } from '../api/callApi'
+import type { Draft } from './draftStore/draftStore'
 import {
   acceptScan,
   buildPostBody,
@@ -38,6 +39,12 @@ export type LoadingDeps = {
   makeKey(): string
   // The clock that stamps a scan. Date.now when it is not given.
   now?(): number
+  // Where the unfinished work of this screen is kept. Nothing is kept when it is not given.
+  draft?: {
+    load(): Promise<Draft | null>
+    save(draft: Draft): Promise<void>
+    clear(): Promise<void>
+  }
 }
 
 // What the operator is told about the last thing that happened. The screen words it in the language of the moment.
@@ -144,6 +151,52 @@ export function createLoadingController(
     retryable ? { kind: 'failed', code, retryable: true } : { kind: 'failed', code }
   const signatureOf = (field: FieldDef): string => fieldCheckSignature(field, state.values) ?? ''
   const ready = (): boolean => canUseList(spec.fields, state.values, state.passed)
+
+  function draftOf(): Draft {
+    const { values, batches, scannedAt, key } = state
+    return { values, batches, scannedAt, key }
+  }
+  // Called after every change of the form or the list. The store never throws.
+  const keep = (): void => void deps.draft?.save(draftOf())
+
+  // The work that was left on this screen, as far as it still fits it. The fields of the user come from the user, not from the draft, and the
+  // server checks are asked again.
+  async function restore(): Promise<void> {
+    const untouched = state
+    const saved = await deps.draft?.load()
+    if (saved === undefined || saved === null || state !== untouched) return
+    if (saved.posted !== undefined) {
+      set({ ...state, notice: { kind: 'posted', docId: saved.posted } })
+      await deps.draft?.clear()
+      return
+    }
+    const values: Record<string, string> = { ...state.values }
+    for (const field of spec.fields) {
+      const value = saved.values[field.id]
+      if (value === undefined) continue
+      if (field.kind === 'select') {
+        const source = field.options
+        if (source.from === 'user') continue
+        if (source.from === 'static' && !source.options.some((option) => option.value === value))
+          continue
+      }
+      values[field.id] = value
+    }
+    const list = spec.scanList
+    const signature = listSignature(list, values)
+    // The batches belong to the values that they were scanned for. A list that the server gives is asked for again.
+    const fits = list.mode === 'scan' && listSignature(list, saved.values) === signature
+    const batches = fits ? saved.batches : []
+    set({
+      ...state,
+      values,
+      batches,
+      scannedAt: kept(saved.scannedAt, (batch) => batches.includes(batch)),
+      batchesFor: signature,
+      key: saved.key,
+    })
+    await runChecks()
+  }
 
   async function askField(field: FieldDef, lookup: Lookup, signature: string): Promise<void> {
     const flight = field.id + '|' + signature
@@ -257,6 +310,7 @@ export function createLoadingController(
       phase: outcome.done ? 'confirming' : 'filling',
       notice: null,
     })
+    keep()
   }
 
   async function save(): Promise<void> {
@@ -271,10 +325,15 @@ export function createLoadingController(
     const key =
       state.key !== null && state.key.body === body ? state.key : { value: deps.makeKey(), body }
     set({ ...state, phase: 'posting', key, notice: null })
+    // The key must be on the device before the post leaves: a post that is sent again after a restart makes no second document.
+    await deps.draft?.save(draftOf())
     const answer = readPosted(await settle(() => deps.post(values, batches, key.value)))
     if (answer.ok) {
       loadedFor = null
       set({ ...fresh(values, state.grades), notice: { kind: 'posted', docId: answer.docId } })
+      // Nobody is looking (the session ended and the screen is gone): keep the number, so that the operator sees it and does not load twice.
+      if (listeners.size === 0) await deps.draft?.save({ ...draftOf(), posted: answer.docId })
+      else await deps.draft?.clear()
       return
     }
     const error = answer.error
@@ -301,6 +360,7 @@ export function createLoadingController(
       }
     }
     set(next)
+    keep()
     if (error.code === 'BATCH_CONFLICT') await loadList()
   }
 
@@ -313,6 +373,7 @@ export function createLoadingController(
       }
     },
     async start() {
+      await restore()
       const hasGrades = spec.fields.some(
         (field) => field.kind === 'select' && field.options.from === 'master',
       )
@@ -337,6 +398,7 @@ export function createLoadingController(
         scannedAt: dropped ? {} : state.scannedAt,
         batchesFor: signature,
       })
+      keep()
     },
     async blur(id) {
       set({ ...state, touch: touch(state.touch, id) })
@@ -360,6 +422,7 @@ export function createLoadingController(
         phase: 'filling',
         notice: null,
       })
+      keep()
     },
     cancel() {
       if (state.phase === 'confirming') set({ ...state, phase: 'filling' })

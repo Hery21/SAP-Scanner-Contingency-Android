@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/useAuth'
 import { Button } from '../../components/Button/Button'
 import { Icon, isIconName } from '../../components/Icon/Icon'
 import { TaskTile } from '../../components/TaskTile/TaskTile'
+import { defaultDraftStore } from '../../pulp/draftStore/defaultDraftStore'
 import { readApiMode } from '../../config/apiMode/apiMode'
 import { useI18n } from '../../i18n/useI18n'
 import { MENU } from '../../modules/registry'
@@ -237,7 +238,8 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
           <Button
             label={messages.home.signOut}
             variant="secondary"
-            onPress={() => void signOut()}
+            // Saved scans are of this user: they go when the user signs out, not when the session only expires.
+            onPress={() => void defaultDraftStore.clearAll().then(() => signOut())}
           />
         </>
       ) : null}
