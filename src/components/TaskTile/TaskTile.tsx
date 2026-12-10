@@ -1,4 +1,4 @@
-import { Pressable, Text } from 'react-native'
+import { Pressable, Text, useWindowDimensions } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { Icon, type IconName } from '../Icon/Icon'
 import { createStyles } from './TaskTile.styles'
@@ -17,6 +17,13 @@ export function TaskTile({
 }) {
   const { theme } = useAppTheme()
   const styles = createStyles(theme)
+  const { height } = useWindowDimensions()
+  const { tileHeight, tileHeightShare, tileMinHeight } = theme.layout
+  const minHeight = Math.min(
+    tileHeight,
+    Math.max(tileMinHeight, Math.round(height * tileHeightShare)),
+  )
+  const compact = minHeight < tileHeight
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,9 +33,12 @@ export function TaskTile({
       style={({ pressed }) => [
         styles.tile,
         { opacity: pressed ? theme.opacity.pressed : 1, flexBasis: '47%', flexGrow: 1 },
+        compact && { minHeight, padding: theme.spacing.sm, gap: theme.spacing.xs },
       ]}
     >
-      {icon === undefined ? null : <Icon name={icon} size={theme.layout.iconXLarge} />}
+      {icon === undefined ? null : (
+        <Icon name={icon} size={compact ? theme.layout.iconLarge : theme.layout.iconXLarge} />
+      )}
       <Text style={styles.label}>{label}</Text>
     </Pressable>
   )

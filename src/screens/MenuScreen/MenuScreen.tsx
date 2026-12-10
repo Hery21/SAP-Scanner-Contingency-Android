@@ -56,7 +56,12 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
     <ScrollView
       testID="menu-screen"
       style={{ flex: 1, backgroundColor: theme.colors.background }}
-      contentContainerStyle={{ padding: theme.layout.screenPadding, gap: theme.spacing.lg }}
+      // Home fills the screen, and scrolls only when even the smallest sizes do not fit (large fonts).
+      contentContainerStyle={{
+        flexGrow: 1,
+        padding: theme.layout.screenPadding,
+        gap: isHome ? theme.spacing.md : theme.spacing.lg,
+      }}
     >
       <Stack.Screen options={{ title: localize(place?.node.title ?? MENU.title, language) }} />
       {isHome || path.join('/') === 'pulp' ? (
@@ -64,11 +69,17 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
           testID="menu-photo"
           source={isHome ? homePhoto : pulpPhoto}
           accessibilityIgnoresInvertColors
-          style={{
-            width: '100%',
-            height: theme.layout.photoHeight,
-            borderRadius: theme.radius.card,
-          }}
+          style={[
+            { width: '100%', borderRadius: theme.radius.card },
+            // On Home the photo takes the room that is left, up to its full height.
+            isHome
+              ? {
+                  flex: 1,
+                  minHeight: theme.layout.touchTargetMinimum,
+                  maxHeight: theme.layout.photoHeight,
+                }
+              : { height: theme.layout.photoHeight },
+          ]}
           resizeMode="cover"
         />
       ) : null}

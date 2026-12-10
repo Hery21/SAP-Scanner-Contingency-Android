@@ -117,6 +117,17 @@ describe('MenuScreen: Home', () => {
   })
 })
 
+describe('MenuScreen: Home on a short screen', () => {
+  it('gives the photo only the room that the rest leaves, so that every category is seen', async () => {
+    await renderMenu()
+    await buttons()
+    const photo = styleOf(screen.getByTestId('menu-photo'))
+    expect(photo.flex).toBe(1)
+    expect(photo.maxHeight).toBe(layout.photoHeight)
+    expect(screen.getByTestId('menu-screen').props.contentContainerStyle.flexGrow).toBe(1)
+  })
+})
+
 describe('MenuScreen: Sign out', () => {
   it('is the last thing on Home, below the six buttons', async () => {
     await renderMenu()

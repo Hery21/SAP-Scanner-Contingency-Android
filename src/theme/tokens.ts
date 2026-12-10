@@ -113,6 +113,9 @@ export const layout = {
   sectionGap: spacing.xl,
   buttonHeight: 48,
   tileHeight: 96,
+  // On a short screen a tile is this share of the screen height, so that Home fits, and never less than the minimum.
+  tileHeightShare: 0.11,
+  tileMinHeight: 64,
   stepCircle: 28,
   stepLine: 72,
   compactButtonHeight: 36,
