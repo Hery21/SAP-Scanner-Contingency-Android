@@ -76,12 +76,29 @@ const BASE: Values = {
 const spec = (id: string): ScreenSpec => SCREENS.find((screen) => screen.id === id) as ScreenSpec
 const batchesFor = (count: number) =>
   Array.from({ length: count }, (_value, at) => 'B' + String(at + 1).padStart(3, '0'))
-// The values of a form that is full, for a screen: the quantity is the number of batches on a screen that scans.
-const valuesFor = (screen: ScreenSpec, count = 3, extra: Values = {}): Values => ({
-  ...BASE,
-  ...(screen.scanList.mode === 'scan' ? { quantity: String(count) } : {}),
-  ...extra,
-})
+// The warehouse that a screen belongs to, and the mock user who works there.
+const USER_OF: Record<string, string> = { A01: 'operator', A04: 'apr', A05: 'ihp', A06: 'apy' }
+const warehouseOf = (screen: ScreenSpec): string =>
+  screen.visibleWhen?.find((condition) => condition.user === 'whCode')?.equals ?? 'A01'
+// The values of a form that is full, for a screen: the quantity is the number of batches on a screen that counts them.
+const valuesFor = (screen: ScreenSpec, count = 3, extra: Values = {}): Values => {
+  const values: Record<string, string> = {}
+  for (const field of screen.fields) {
+    let value = BASE[field.id] ?? field.default ?? '1'
+    if (field.kind === 'select' && field.options.from === 'static') {
+      const taken = field.differsFrom === undefined ? undefined : values[field.differsFrom]
+      const choices = field.options.options
+        .map((option) => option.value)
+        .filter((choice) => choice !== taken)
+      if (!choices.includes(value)) value = choices[0] ?? ''
+    }
+    values[field.id] = value
+  }
+  values.whCode = warehouseOf(screen)
+  if (screen.scanList.mode === 'scan' && screen.scanList.target !== undefined)
+    values[screen.scanList.target] = String(count)
+  return { ...values, ...extra }
+}
 
 // The lookups of the screens, one for each check, with the id of the value that is checked.
 const LOOKUPS = (() => {
@@ -410,6 +427,10 @@ describe('the mock: the batches of an IWI', () => {
 describe.each(SCREENS.map((screen) => [screen.id, screen.post.docPrefix] as const))(
   'the mock: posting %s',
   (id, prefix) => {
+    const signedIn = () => loggedIn(USER_OF[warehouseOf(spec(id))])
+    const plant = () => valuesFor(spec(id)).plant ?? ''
+    // The mock makes a batch conflict, and a test makes another body, by the Trans ID: not every form has one.
+    const withTransId = spec(id).fields.some((field) => field.id === 'transId') ? it : it.skip
     const post = (
       deps: ApiClientDeps,
       token: string,
@@ -427,66 +448,81 @@ describe.each(SCREENS.map((screen) => [screen.id, screen.post.docPrefix] as cons
       )
 
     it('makes the document: 201, with a number of the prefix of the type, the plant and a running number', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       const answer = readPosted(await post(deps, token, 'key-1'))
       expect(answer).toEqual({
         ok: true,
-        docId: prefix + '5100-000001',
+        docId: prefix + plant() + '-000001',
         postedAt: new Date(NOW).toISOString(),
         replay: false,
       })
     })
     it('numbers each document, one after the other', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       const first = readPosted(await post(deps, token, 'key-1'))
       const second = readPosted(await post(deps, token, 'key-2'))
       expect([first, second].map((answer) => (answer.ok ? answer.docId : null))).toEqual([
-        prefix + '5100-000001',
-        prefix + '5100-000002',
+        prefix + plant() + '-000001',
+        prefix + plant() + '-000002',
       ])
     })
     it('puts the plant of the form in the number', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       const answer = readPosted(
         await post(deps, token, 'key-1', valuesFor(spec(id), 3, { plant: '5103' })),
       )
       expect(answer.ok ? answer.docId : null).toBe(prefix + '5103-000001')
     })
     it('answers the same key with the same body with 200 and the same document, and makes no new one', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       const first = readPosted(await post(deps, token, 'key-1'))
       const again = readPosted(await post(deps, token, 'key-1'))
       expect(first.ok && first.replay).toBe(false)
       expect(again).toMatchObject({ ok: true, replay: true, docId: first.ok ? first.docId : null })
       const next = readPosted(await post(deps, token, 'key-2'))
-      expect(next.ok ? next.docId : null).toBe(prefix + '5100-000002')
+      expect(next.ok ? next.docId : null).toBe(prefix + plant() + '-000002')
     })
-    it('answers the same key with another body with 409 IDEMPOTENCY_KEY_REUSED', async () => {
-      const { deps, token } = await loggedIn()
-      await post(deps, token, 'key-1')
-      const other = await post(deps, token, 'key-1', valuesFor(spec(id), 3, { transId: 'B 1 ZZ' }))
-      expect(failure(other)).toEqual({ code: 'IDEMPOTENCY_KEY_REUSED', status: 409 })
-    })
+    withTransId(
+      'answers the same key with another body with 409 IDEMPOTENCY_KEY_REUSED',
+      async () => {
+        const { deps, token } = await signedIn()
+        await post(deps, token, 'key-1')
+        const other = await post(
+          deps,
+          token,
+          'key-1',
+          valuesFor(spec(id), 3, { transId: 'B 1 ZZ' }),
+        )
+        expect(failure(other)).toEqual({ code: 'IDEMPOTENCY_KEY_REUSED', status: 409 })
+      },
+    )
     it('answers the same key with other batches with 409 as well', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       await post(deps, token, 'key-1', undefined, ['B001', 'B002', 'B003'])
       const other = await post(deps, token, 'key-1', undefined, ['B001', 'B002', 'B004'])
       expect(failure(other)).toEqual({ code: 'IDEMPOTENCY_KEY_REUSED', status: 409 })
     })
-    it('names the first batch in a 409 BATCH_CONFLICT when the Trans ID is CONFLICT, and posts nothing', async () => {
-      const { deps, token } = await loggedIn()
-      const conflict = await post(
-        deps,
-        token,
-        'key-1',
-        valuesFor(spec(id), 3, { transId: 'CONFLICT' }),
-      )
-      expect(failure(conflict)).toEqual({ code: 'BATCH_CONFLICT', status: 409, batches: ['B001'] })
-      const next = readPosted(await post(deps, token, 'key-2'))
-      expect(next.ok ? next.docId : null).toBe(prefix + '5100-000001')
-    })
+    withTransId(
+      'names the first batch in a 409 BATCH_CONFLICT when the Trans ID is CONFLICT, and posts nothing',
+      async () => {
+        const { deps, token } = await signedIn()
+        const conflict = await post(
+          deps,
+          token,
+          'key-1',
+          valuesFor(spec(id), 3, { transId: 'CONFLICT' }),
+        )
+        expect(failure(conflict)).toEqual({
+          code: 'BATCH_CONFLICT',
+          status: 409,
+          batches: ['B001'],
+        })
+        const next = readPosted(await post(deps, token, 'key-2'))
+        expect(next.ok ? next.docId : null).toBe(prefix + plant() + '-000001')
+      },
+    )
     it('does not post a body that has no key: the contract asks for one', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       const body = buildPostBody(spec(id), valuesFor(spec(id)), batchesFor(3))
       const result = await callApi(deps, {
         method: 'POST',
@@ -497,14 +533,14 @@ describe.each(SCREENS.map((screen) => [screen.id, screen.post.docPrefix] as cons
       expect(failure(result)).toEqual({ code: 'VALIDATION_ERROR', status: 400 })
     })
     it('does not post a body with an empty key', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       expect(failure(await post(deps, token, ''))).toEqual({
         code: 'VALIDATION_ERROR',
         status: 400,
       })
     })
     it('does not post a header that lacks a field of the screen, or has one that the screen does not have, or has an empty value', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       const body = buildPostBody(spec(id), valuesFor(spec(id)), batchesFor(3))
       const send = (change: (header: Record<string, string>) => void) => {
         const header = { ...body.header }
@@ -531,7 +567,7 @@ describe.each(SCREENS.map((screen) => [screen.id, screen.post.docPrefix] as cons
       })
     })
     it('does not post a loading type that no screen has, or one that is written as text', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       const body = buildPostBody(spec(id), valuesFor(spec(id)), batchesFor(3))
       for (const loadingType of [9, '1', null]) {
         const result = await callApi(deps, {
@@ -545,7 +581,7 @@ describe.each(SCREENS.map((screen) => [screen.id, screen.post.docPrefix] as cons
       }
     })
     it('does not post a body for a screen that does not exist, or with the loading type of another screen', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       const body = buildPostBody(spec(id), valuesFor(spec(id)), batchesFor(3))
       for (const change of [
         { screen: 'pulp.nothing' },
@@ -563,26 +599,26 @@ describe.each(SCREENS.map((screen) => [screen.id, screen.post.docPrefix] as cons
       }
     })
     it('does not post for a user who may not open the screen', async () => {
-      const { deps, token } = await loggedIn('otherwh')
-      const answer = await post(deps, token, 'k', valuesFor(spec(id), 3, { whCode: 'B02' }))
+      const { deps, token } = await loggedIn('noloading')
+      const answer = await post(deps, token, 'k', valuesFor(spec(id)))
       expect(failure(answer)).toEqual({ code: 'FORBIDDEN', status: 403 })
     })
     it('does not post a batch twice in the list', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       expect(failure(await post(deps, token, 'k', undefined, ['B001', 'B001', 'B003']))).toEqual({
         code: 'VALIDATION_ERROR',
         status: 400,
       })
     })
     it('does not post an empty list of batches', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       expect(failure(await post(deps, token, 'k', valuesFor(spec(id), 1), []))).toEqual({
         code: 'VALIDATION_ERROR',
         status: 400,
       })
     })
     it('answers a posting that is tried again after a lost answer with the document of the first attempt', async () => {
-      const { deps, token } = await loggedIn()
+      const { deps, token } = await signedIn()
       const first = await post(deps, token, 'key-1')
       const retried = await post(deps, token, 'key-1')
       expect(readPosted(retried)).toMatchObject({ ok: true, replay: true })

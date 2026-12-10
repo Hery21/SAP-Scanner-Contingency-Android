@@ -286,7 +286,12 @@ export function prdEntryOf(spec: ScreenSpec): string {
       'id: ' + quote(spec.id),
       'title: ' + quote(spec.title.en),
       'loadingType: ' + String(spec.post.loadingType),
-      'list: ' + quote(spec.scanList.mode),
+      'list: ' +
+        quote(
+          spec.scanList.mode === 'scan' && spec.scanList.target === undefined
+            ? 'scan-open'
+            : spec.scanList.mode,
+        ),
       'successEn: ' + quote(spec.post.success.en),
       'fields: ' +
         list(

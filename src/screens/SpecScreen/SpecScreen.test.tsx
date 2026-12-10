@@ -83,11 +83,12 @@ describe.each(SCREENS.map((screen) => [screen.id] as const))('SpecScreen: %s', (
     renderScreen(type)
     expect(screen.queryByTestId('spec-notice')).toBeNull()
   })
-  it('starts each field with its default, and Trans ID empty', () => {
+  it('starts each text field with its default, or empty', () => {
     renderScreen(type)
-    const sloc = spec(type).fields.find((field) => field.id === 'sloc')
-    expect(screen.getByTestId('field-sloc').props.value).toBe(sloc?.default)
-    expect(screen.getByTestId('field-transId').props.value).toBe('')
+    for (const field of spec(type).fields) {
+      if (field.kind !== 'text') continue
+      expect(screen.getByTestId('field-' + field.id).props.value).toBe(field.default ?? '')
+    }
   })
 })
 

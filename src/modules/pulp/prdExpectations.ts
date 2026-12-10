@@ -18,8 +18,8 @@ export type PrdScreen = {
   readonly id: string
   readonly title: string
   readonly loadingType: LoadingType
-  // IWI and Breakbulk scan the batches one by one. Container retrieves them.
-  readonly list: 'scan' | 'retrieve'
+  // IWI and Breakbulk scan the batches one by one. Container retrieves them. scan-open scans until Save.
+  readonly list: 'scan' | 'scan-open' | 'retrieve'
   readonly successEn: string
   readonly fields: readonly PrdField[]
 }
@@ -116,8 +116,12 @@ export function compareToPrd(spec: ScreenSpec, prd: PrdScreen): string[] {
   if (spec.post.loadingType !== prd.loadingType) {
     problems.push('loadingType is ' + spec.post.loadingType + ', the PRD says ' + prd.loadingType)
   }
-  if (spec.scanList.mode !== prd.list)
-    problems.push('the list is "' + spec.scanList.mode + '", the PRD says "' + prd.list + '"')
+  const list =
+    spec.scanList.mode === 'scan' && spec.scanList.target === undefined
+      ? 'scan-open'
+      : spec.scanList.mode
+  if (list !== prd.list)
+    problems.push('the list is "' + list + '", the PRD says "' + prd.list + '"')
   if (spec.post.success.en !== prd.successEn)
     problems.push('the success text is "' + spec.post.success.en + '"')
   if (spec.fields.length !== prd.fields.length) {
