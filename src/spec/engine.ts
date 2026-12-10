@@ -216,7 +216,8 @@ export function isComplete(list: ScanList, values: Values, batches: readonly str
 export function buildPostBody(spec: ScreenSpec, values: Values, batches: readonly string[]) {
   const header: Record<string, string> = {}
   for (const field of spec.fields) header[field.id] = valueOf(values, field.id)
-  return { loadingType: spec.post.loadingType, header, batches: [...batches] }
+  // screen, not loadingType, says which form this is: several screens share a loading type.
+  return { screen: spec.id, loadingType: spec.post.loadingType, header, batches: [...batches] }
 }
 
 export const successText = (text: Localized, docId: string): Localized => ({

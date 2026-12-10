@@ -47,15 +47,15 @@ describe('the library that the builder offers', () => {
 })
 
 describe('freeLoadingType', () => {
-  it('gives the first of the five that is not taken', () => {
+  it('gives the first loading type that is not taken', () => {
     expect(freeLoadingType([])).toBe(1)
     expect(freeLoadingType([1, 2, 3])).toBe(4)
     expect(freeLoadingType([1, 3, 4])).toBe(2)
     expect(freeLoadingType([2, 3])).toBe(1)
   })
 
-  it('gives 1 when all five are taken, and leaves the check to say so', () => {
-    expect(freeLoadingType([1, 2, 3, 4, 5])).toBe(1)
+  it('gives 1 when all nine are taken, since screens may share one', () => {
+    expect(freeLoadingType([1, 2, 3, 4, 5, 6, 7, 8, 9])).toBe(1)
   })
 })
 

@@ -43,6 +43,7 @@ export const aprLoadingExample: ScreenSpec = {
   post: {
     path: '/api/v1/pulp/loadings',
     loadingType: 4,
+    docPrefix: 'EXA',
     success: {
       en: 'Example successfully posted. Example# {docId}',
       id: 'Contoh berhasil diposting. Contoh# {docId}',
@@ -83,6 +84,7 @@ export const aprLoadingTwo: ScreenSpec = {
   post: {
     path: '/api/v1/pulp/loadings',
     loadingType: 5,
+    docPrefix: 'EXB',
     success: { en: 'Two posted. Two# {docId}', id: 'Dua diposting. Dua# {docId}' },
   },
 }

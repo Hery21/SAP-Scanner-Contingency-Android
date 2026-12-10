@@ -1,14 +1,14 @@
 import { F, lookup } from '../../spec/fields'
-import type { FieldDef, Localized, Option, ScreenSpec } from '../../spec/types'
+import type { FieldDef, LoadingType, Localized, Option, ScreenSpec } from '../../spec/types'
 
 // The fields that the builder offers: the library of src/spec/fields.ts, so that a field is written once for all the screens.
 export const LIBRARY_FIELDS: readonly { readonly key: string; readonly field: FieldDef }[] =
   Object.entries(F).map(([key, field]) => ({ key, field }))
 
-const LOADING_TYPES = [1, 2, 3, 4, 5] as const
-export type LoadingType = (typeof LOADING_TYPES)[number]
+const LOADING_TYPES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const satisfies readonly LoadingType[]
+export type { LoadingType }
 
-// The first loading type of the five that no other screen has (the server tells a posting from another by it). All five taken: 1, and the check says so.
+// The first loading type that no other screen has. All taken: 1, because screens may share one.
 export const freeLoadingType = (taken: readonly number[]): LoadingType =>
   LOADING_TYPES.find((type) => !taken.includes(type)) ?? 1
 
@@ -32,6 +32,7 @@ export function newScreen(
     post: {
       path: '/api/v1/pulp/loadings',
       loadingType,
+      docPrefix: 'DOC',
       success: {
         en: title.en + ' successfully posted. Document# {docId}',
         id: title.id + ' berhasil diposting. Dokumen# {docId}',

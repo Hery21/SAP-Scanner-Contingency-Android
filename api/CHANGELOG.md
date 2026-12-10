@@ -3,6 +3,12 @@
 Changes to the contract, newest first. The format follows Keep a Changelog. Versions follow Semantic Versioning, as
 described under Versioning in README.md.
 
+## [0.4.0] - draft
+
+### Changed
+
+- `POST /api/v1/pulp/loadings`: the body gains `screen`, `loadingType` is 1 to 9, and `header` is a map of text values instead of one schema for each screen.
+
 ## [0.3.0] - draft
 
 ### Added

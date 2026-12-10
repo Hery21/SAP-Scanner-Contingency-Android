@@ -2,6 +2,7 @@
   "iwi": {
     "summary": "Loading IWI",
     "value": {
+      "screen": "pulp.loadingIwi",
       "loadingType": 1,
       "header": {
         "whCode": "A01",
@@ -22,6 +23,7 @@
   "lcrBreakbulk": {
     "summary": "Loading LCR Breakbulk",
     "value": {
+      "screen": "pulp.loadingLcrBreakbulk",
       "loadingType": 2,
       "header": {
         "whCode": "A01",
@@ -44,6 +46,7 @@
   "lcrContainer": {
     "summary": "Loading LCR Container",
     "value": {
+      "screen": "pulp.loadingLcrContainer",
       "loadingType": 3,
       "header": {
         "whCode": "A01",

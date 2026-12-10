@@ -21,8 +21,10 @@ jest.mock('expo-router', () => ({
 }))
 
 // What a loading screen draws before anything is typed. Typing, scanning and saving are in SpecScreen.interaction.test.tsx: they need events.
-const spec = (type: number) => {
-  const found = SCREENS.find((candidate) => candidate.post.loadingType === type)
+const spec = (type: number | string) => {
+  const found = SCREENS.find((candidate) =>
+    typeof type === 'string' ? candidate.id === type : candidate.post.loadingType === type,
+  )
   if (found === undefined) throw new Error('No screen of loading type ' + type)
   return found
 }
@@ -37,7 +39,7 @@ const DEPS: LoadingDeps = {
 }
 const hidden = { includeHiddenElements: true }
 
-function renderScreen(type: number, language?: Language) {
+function renderScreen(type: number | string, language?: Language) {
   const store = createSessionStore(createMemoryAdapter(), () => NOW)
   const world = makeWorld()
   render(
@@ -51,45 +53,43 @@ function renderScreen(type: number, language?: Language) {
   )
 }
 
-describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType] as const))(
-  'SpecScreen: %s',
-  (_title, type) => {
-    it('draws every field of its spec, in order', () => {
-      renderScreen(type)
-      for (const field of spec(type).fields) {
-        expect(screen.queryByTestId('field-' + field.id, hidden)).not.toBeNull()
-      }
-    })
-    it('draws the fields card by card: Warehouse, Transaction, Storage, in the order of the spec inside a card', () => {
-      renderScreen(type)
-      const drawn = screen
-        .getAllByTestId(/^field-[A-Za-z]+$/, hidden)
-        .map((field) => field.props.testID)
-      expect(drawn).toEqual(
-        groupBySection(spec(type).fields).flatMap((group) =>
-          group.fields.map((field) => 'field-' + field.id),
-        ),
-      )
-    })
-    it('puts each field in the card of its section', () => {
-      renderScreen(type)
-      for (const group of groupBySection(spec(type).fields)) {
-        const card = screen.getByTestId('spec-section-' + group.section, hidden)
-        for (const field of group.fields)
-          expect(within(card).queryByTestId('field-' + field.id, hidden)).not.toBeNull()
-      }
-    })
-    it('shows no notice when it is opened', () => {
-      renderScreen(type)
-      expect(screen.queryByTestId('spec-notice')).toBeNull()
-    })
-    it('starts SLoc as 1201 and the other fields empty', () => {
-      renderScreen(type)
-      expect(screen.getByTestId('field-sloc').props.value).toBe('1201')
-      expect(screen.getByTestId('field-transId').props.value).toBe('')
-    })
-  },
-)
+describe.each(SCREENS.map((screen) => [screen.id] as const))('SpecScreen: %s', (type) => {
+  it('draws every field of its spec, in order', () => {
+    renderScreen(type)
+    for (const field of spec(type).fields) {
+      expect(screen.queryByTestId('field-' + field.id, hidden)).not.toBeNull()
+    }
+  })
+  it('draws the fields card by card: Warehouse, Transaction, Storage, in the order of the spec inside a card', () => {
+    renderScreen(type)
+    const drawn = screen
+      .getAllByTestId(/^field-[A-Za-z]+$/, hidden)
+      .map((field) => field.props.testID)
+    expect(drawn).toEqual(
+      groupBySection(spec(type).fields).flatMap((group) =>
+        group.fields.map((field) => 'field-' + field.id),
+      ),
+    )
+  })
+  it('puts each field in the card of its section', () => {
+    renderScreen(type)
+    for (const group of groupBySection(spec(type).fields)) {
+      const card = screen.getByTestId('spec-section-' + group.section, hidden)
+      for (const field of group.fields)
+        expect(within(card).queryByTestId('field-' + field.id, hidden)).not.toBeNull()
+    }
+  })
+  it('shows no notice when it is opened', () => {
+    renderScreen(type)
+    expect(screen.queryByTestId('spec-notice')).toBeNull()
+  })
+  it('starts each field with its default, and Trans ID empty', () => {
+    renderScreen(type)
+    const sloc = spec(type).fields.find((field) => field.id === 'sloc')
+    expect(screen.getByTestId('field-sloc').props.value).toBe(sloc?.default)
+    expect(screen.getByTestId('field-transId').props.value).toBe('')
+  })
+})
 
 describe('SpecScreen: a screen that scans', () => {
   it('starts on the form: the fields, and a Next button that is locked, with the reason', () => {

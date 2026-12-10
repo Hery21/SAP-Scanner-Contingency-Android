@@ -58,7 +58,6 @@ export function validateState(state: BuilderState, around: Surroundings): Proble
   const screenIds = new Set<string>(around.handwrittenScreenIds)
   const constants = new Set<string>()
   const files = new Set<string>()
-  const loadingTypes = new Map<number, string>()
 
   for (const category of state) {
     const here = 'category ' + category.id
@@ -239,20 +238,8 @@ export function validateState(state: BuilderState, around: Surroundings): Proble
           spec.post.path +
           ' is not in the contract yet: write it in api/ first, or the mock will not answer it',
       )
-    if (![1, 2, 3, 4, 5].includes(spec.post.loadingType))
-      add('error', where, 'the loading type must be 1 to 5')
-    const used = loadingTypes.get(spec.post.loadingType)
-    if (used !== undefined)
-      add(
-        'warning',
-        where,
-        'the loading type ' +
-          spec.post.loadingType +
-          ' is used by ' +
-          used +
-          ' too: the server would not tell the two apart',
-      )
-    else loadingTypes.set(spec.post.loadingType, spec.id)
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(spec.post.loadingType))
+      add('error', where, 'the loading type must be 1 to 9')
     text(where, 'the success text', spec.post.success)
     for (const language of ['en', 'id'] as const) {
       if (!spec.post.success[language].includes('{docId}'))

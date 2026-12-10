@@ -1,64 +1,33 @@
+type: object
 description: |
-  One loading to post. The loadingType says which screen it is, and so which header it has. The batches are the scanned batches (Loading IWI and Loading LCR
-  Breakbulk) or the batches that the server gave for the IWI (Loading LCR Container).
-oneOf:
-  - type: object
-    description: Loading IWI.
-    required:
-      - loadingType
-      - header
-      - batches
-    additionalProperties: false
-    properties:
-      loadingType:
-        const: 1
-      header:
-        $ref: ./LoadingHeaderIwi.yaml
-      batches:
-        type: array
-        minItems: 1
-        uniqueItems: true
-        description: The batch numbers, each once.
-        items:
-          type: string
-          minLength: 1
-  - type: object
-    description: Loading LCR Breakbulk.
-    required:
-      - loadingType
-      - header
-      - batches
-    additionalProperties: false
-    properties:
-      loadingType:
-        const: 2
-      header:
-        $ref: ./LoadingHeaderLcrBreakbulk.yaml
-      batches:
-        type: array
-        minItems: 1
-        uniqueItems: true
-        description: The batch numbers, each once.
-        items:
-          type: string
-          minLength: 1
-  - type: object
-    description: Loading LCR Container.
-    required:
-      - loadingType
-      - header
-      - batches
-    additionalProperties: false
-    properties:
-      loadingType:
-        const: 3
-      header:
-        $ref: ./LoadingHeaderLcrContainer.yaml
-      batches:
-        type: array
-        minItems: 1
-        uniqueItems: true
-        description: The batch numbers, each once.
-        items:
-          type: string
-          minLength: 1
+  One loading to post. screen says which form it is (several forms share a loadingType). header holds the values of that form, every one as text, so that 007 stays
+  007. batches are the scanned batches, or the batches that the server gave for the IWI.
+required:
+  - screen
+  - loadingType
+  - header
+  - batches
+additionalProperties: false
+properties:
+  screen:
+    type: string
+    minLength: 1
+    description: The id of the screen, for example pulp.loadingIwi.
+  loadingType:
+    type: integer
+    minimum: 1
+    maximum: 9
+  header:
+    type: object
+    minProperties: 1
+    additionalProperties:
+      type: string
+      minLength: 1
+  batches:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    description: The batch numbers, each once.
+    items:
+      type: string
+      minLength: 1

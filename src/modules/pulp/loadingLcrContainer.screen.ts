@@ -56,6 +56,7 @@ export const loadingLcrContainer: ScreenSpec = {
   post: {
     path: '/api/v1/pulp/loadings',
     loadingType: 3,
+    docPrefix: 'LCRC',
     success: {
       en: 'LCR Container successfully posted. LCR Container# {docId}',
       id: 'LCR Container berhasil diposting. LCR Container# {docId}',

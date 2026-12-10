@@ -66,6 +66,8 @@ export type ScanList =
 // "MasterUser.WHCode = A01 and MasterUser.Loading = X": every condition must hold.
 export type Condition = { readonly user: UserKey; readonly equals: string }
 
+export type LoadingType = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+
 export type ScreenSpec = {
   readonly id: string
   readonly title: Localized
@@ -74,7 +76,9 @@ export type ScreenSpec = {
   readonly scanList: ScanList
   readonly post: {
     readonly path: string
-    readonly loadingType: 1 | 2 | 3 | 4 | 5
+    readonly loadingType: LoadingType
+    // What the document number of this screen starts with. The server makes the number; the mock uses this.
+    readonly docPrefix: string
     // {docId} is replaced by the document number that the server returns.
     readonly success: Localized
   }

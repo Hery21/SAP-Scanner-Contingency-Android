@@ -151,8 +151,8 @@ describe('adding a group and a screen', () => {
     const made = screenOf(state, { kind: 'screen', path: ['apr', 'loadingNew'] })
     expect(made.id).toBe('apr.loadingNew')
     expect(made.title).toEqual({ en: 'Loading New', id: 'Muat Baru' })
-    // 1, 2 and 3 are taken by Pulp, 4 and 5 by the two screens of the draft: all five are taken, so it starts from 1 and the check says so.
-    expect(made.post.loadingType).toBe(1)
+    // 1, 2 and 3 are taken by Pulp, 4 and 5 by the two screens of the draft: 6 is the first free one.
+    expect(made.post.loadingType).toBe(6)
     expect(made.post.success.en).toContain('{docId}')
   })
 

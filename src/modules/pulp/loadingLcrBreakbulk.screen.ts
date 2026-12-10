@@ -32,6 +32,7 @@ export const loadingLcrBreakbulk: ScreenSpec = {
   post: {
     path: '/api/v1/pulp/loadings',
     loadingType: 2,
+    docPrefix: 'LCR',
     success: {
       en: 'LCR Breakbulk successfully posted. LCR Breakbulk# {docId}',
       id: 'LCR Breakbulk berhasil diposting. LCR Breakbulk# {docId}',

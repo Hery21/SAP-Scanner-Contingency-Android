@@ -73,8 +73,7 @@ const BASE: Values = {
   sealNo: 'S-9',
   iwiNo: '17',
 }
-const spec = (type: number): ScreenSpec =>
-  SCREENS.find((screen) => screen.post.loadingType === type) as ScreenSpec
+const spec = (id: string): ScreenSpec => SCREENS.find((screen) => screen.id === id) as ScreenSpec
 const batchesFor = (count: number) =>
   Array.from({ length: count }, (_value, at) => 'B' + String(at + 1).padStart(3, '0'))
 // The values of a form that is full, for a screen: the quantity is the number of batches on a screen that scans.
@@ -181,11 +180,30 @@ describe('the mock: who is asking', () => {
       expect((await callSpecialGrades(deps, token)).ok).toBe(true)
     },
   )
-  it.each([['otherwh'], ['noloading']])(
+  it('answers a check of otherwh about their own warehouse, and refuses the posting of a Pulp screen', async () => {
+    const { deps, token } = await loggedIn('otherwh')
+    const answered = await check(deps, token, 'material', {
+      whCode: 'B02',
+      plant: '5100',
+      material: '1000234',
+    })
+    expect(readCheck(answered)).toEqual({ kind: 'valid' })
+    const iwi = spec('pulp.loadingIwi')
+    const posted = await callPostLoading(
+      deps,
+      token,
+      iwi,
+      valuesFor(iwi, 3, { whCode: 'B02' }),
+      batchesFor(3),
+      'k-1',
+    )
+    expect(failure(posted)).toEqual({ code: 'FORBIDDEN', status: 403 })
+  })
+  it.each([['noloading']])(
     'answers %s with 403 on every call of the Pulp screens',
     async (name) => {
       const { deps, token } = await loggedIn(name)
-      const iwi = spec(1)
+      const iwi = spec('pulp.loadingIwi')
       for (const id of ['material', 'batch', 'iwi', 'materialInIwi', 'batchesByIwi'] as CheckId[]) {
         const result = await check(deps, token, id, {
           whCode: name === 'otherwh' ? 'B02' : 'A01',
@@ -204,7 +222,7 @@ describe('the mock: who is asking', () => {
     const { deps, token } = await loggedIn()
     const result = await check(deps, token, 'material', { whCode: 'B02' })
     expect(failure(result)).toEqual({ code: 'FORBIDDEN', status: 403 })
-    const iwi = spec(1)
+    const iwi = spec('pulp.loadingIwi')
     const posted = await callPostLoading(
       deps,
       token,
@@ -389,10 +407,9 @@ describe('the mock: the batches of an IWI', () => {
   })
 })
 
-describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType] as const))(
+describe.each(SCREENS.map((screen) => [screen.id, screen.post.docPrefix] as const))(
   'the mock: posting %s',
-  (_title, type) => {
-    const PREFIX: Record<number, string> = { 1: 'IWI', 2: 'LCR', 3: 'LCRC' }
+  (id, prefix) => {
     const post = (
       deps: ApiClientDeps,
       token: string,
@@ -403,8 +420,8 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
       callPostLoading(
         deps,
         token,
-        spec(type),
-        values ?? valuesFor(spec(type), batches.length),
+        spec(id),
+        values ?? valuesFor(spec(id), batches.length),
         batches,
         key,
       )
@@ -414,7 +431,7 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
       const answer = readPosted(await post(deps, token, 'key-1'))
       expect(answer).toEqual({
         ok: true,
-        docId: PREFIX[type] + '5100-000001',
+        docId: prefix + '5100-000001',
         postedAt: new Date(NOW).toISOString(),
         replay: false,
       })
@@ -424,16 +441,16 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
       const first = readPosted(await post(deps, token, 'key-1'))
       const second = readPosted(await post(deps, token, 'key-2'))
       expect([first, second].map((answer) => (answer.ok ? answer.docId : null))).toEqual([
-        PREFIX[type] + '5100-000001',
-        PREFIX[type] + '5100-000002',
+        prefix + '5100-000001',
+        prefix + '5100-000002',
       ])
     })
     it('puts the plant of the form in the number', async () => {
       const { deps, token } = await loggedIn()
       const answer = readPosted(
-        await post(deps, token, 'key-1', valuesFor(spec(type), 3, { plant: '5103' })),
+        await post(deps, token, 'key-1', valuesFor(spec(id), 3, { plant: '5103' })),
       )
-      expect(answer.ok ? answer.docId : null).toBe(PREFIX[type] + '5103-000001')
+      expect(answer.ok ? answer.docId : null).toBe(prefix + '5103-000001')
     })
     it('answers the same key with the same body with 200 and the same document, and makes no new one', async () => {
       const { deps, token } = await loggedIn()
@@ -442,17 +459,12 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
       expect(first.ok && first.replay).toBe(false)
       expect(again).toMatchObject({ ok: true, replay: true, docId: first.ok ? first.docId : null })
       const next = readPosted(await post(deps, token, 'key-2'))
-      expect(next.ok ? next.docId : null).toBe(PREFIX[type] + '5100-000002')
+      expect(next.ok ? next.docId : null).toBe(prefix + '5100-000002')
     })
     it('answers the same key with another body with 409 IDEMPOTENCY_KEY_REUSED', async () => {
       const { deps, token } = await loggedIn()
       await post(deps, token, 'key-1')
-      const other = await post(
-        deps,
-        token,
-        'key-1',
-        valuesFor(spec(type), 3, { transId: 'B 1 ZZ' }),
-      )
+      const other = await post(deps, token, 'key-1', valuesFor(spec(id), 3, { transId: 'B 1 ZZ' }))
       expect(failure(other)).toEqual({ code: 'IDEMPOTENCY_KEY_REUSED', status: 409 })
     })
     it('answers the same key with other batches with 409 as well', async () => {
@@ -467,18 +479,18 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
         deps,
         token,
         'key-1',
-        valuesFor(spec(type), 3, { transId: 'CONFLICT' }),
+        valuesFor(spec(id), 3, { transId: 'CONFLICT' }),
       )
       expect(failure(conflict)).toEqual({ code: 'BATCH_CONFLICT', status: 409, batches: ['B001'] })
       const next = readPosted(await post(deps, token, 'key-2'))
-      expect(next.ok ? next.docId : null).toBe(PREFIX[type] + '5100-000001')
+      expect(next.ok ? next.docId : null).toBe(prefix + '5100-000001')
     })
     it('does not post a body that has no key: the contract asks for one', async () => {
       const { deps, token } = await loggedIn()
-      const body = buildPostBody(spec(type), valuesFor(spec(type)), batchesFor(3))
+      const body = buildPostBody(spec(id), valuesFor(spec(id)), batchesFor(3))
       const result = await callApi(deps, {
         method: 'POST',
-        path: spec(type).post.path,
+        path: spec(id).post.path,
         body,
         accessToken: token,
       })
@@ -493,13 +505,13 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
     })
     it('does not post a header that lacks a field of the screen, or has one that the screen does not have, or has an empty value', async () => {
       const { deps, token } = await loggedIn()
-      const body = buildPostBody(spec(type), valuesFor(spec(type)), batchesFor(3))
+      const body = buildPostBody(spec(id), valuesFor(spec(id)), batchesFor(3))
       const send = (change: (header: Record<string, string>) => void) => {
         const header = { ...body.header }
         change(header)
         return callApi(deps, {
           method: 'POST',
-          path: spec(type).post.path,
+          path: spec(id).post.path,
           body: { ...body, header },
           accessToken: token,
           headers: { 'Idempotency-Key': 'k' },
@@ -520,17 +532,40 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
     })
     it('does not post a loading type that no screen has, or one that is written as text', async () => {
       const { deps, token } = await loggedIn()
-      const body = buildPostBody(spec(type), valuesFor(spec(type)), batchesFor(3))
+      const body = buildPostBody(spec(id), valuesFor(spec(id)), batchesFor(3))
       for (const loadingType of [9, '1', null]) {
         const result = await callApi(deps, {
           method: 'POST',
-          path: spec(type).post.path,
+          path: spec(id).post.path,
           body: { ...body, loadingType },
           accessToken: token,
           headers: { 'Idempotency-Key': 'k' },
         })
         expect(failure(result)).toEqual({ code: 'VALIDATION_ERROR', status: 400 })
       }
+    })
+    it('does not post a body for a screen that does not exist, or with the loading type of another screen', async () => {
+      const { deps, token } = await loggedIn()
+      const body = buildPostBody(spec(id), valuesFor(spec(id)), batchesFor(3))
+      for (const change of [
+        { screen: 'pulp.nothing' },
+        { screen: undefined },
+        { loadingType: 9 },
+      ]) {
+        const result = await callApi(deps, {
+          method: 'POST',
+          path: spec(id).post.path,
+          body: { ...body, ...change },
+          accessToken: token,
+          headers: { 'Idempotency-Key': 'k' },
+        })
+        expect(failure(result)).toEqual({ code: 'VALIDATION_ERROR', status: 400 })
+      }
+    })
+    it('does not post for a user who may not open the screen', async () => {
+      const { deps, token } = await loggedIn('otherwh')
+      const answer = await post(deps, token, 'k', valuesFor(spec(id), 3, { whCode: 'B02' }))
+      expect(failure(answer)).toEqual({ code: 'FORBIDDEN', status: 403 })
     })
     it('does not post a batch twice in the list', async () => {
       const { deps, token } = await loggedIn()
@@ -541,7 +576,7 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
     })
     it('does not post an empty list of batches', async () => {
       const { deps, token } = await loggedIn()
-      expect(failure(await post(deps, token, 'k', valuesFor(spec(type), 1), []))).toEqual({
+      expect(failure(await post(deps, token, 'k', valuesFor(spec(id), 1), []))).toEqual({
         code: 'VALIDATION_ERROR',
         status: 400,
       })
@@ -559,7 +594,7 @@ describe.each(SCREENS.map((screen) => [screen.title.en, screen.post.loadingType]
 describe('the mock: what depends on the screen', () => {
   it('takes as many batches as the Quantity on a screen that scans, and refuses fewer or more', async () => {
     const { deps, token } = await loggedIn()
-    const iwi = spec(1)
+    const iwi = spec('pulp.loadingIwi')
     const quantity = (count: number, batches: number) =>
       callPostLoading(
         deps,
@@ -575,7 +610,7 @@ describe('the mock: what depends on the screen', () => {
   })
   it('takes any number of batches, at least one, on the screen that retrieves them', async () => {
     const { deps, token } = await loggedIn()
-    const container = spec(3)
+    const container = spec('pulp.loadingLcrContainer')
     for (const count of [1, 12]) {
       const result = await callPostLoading(
         deps,
@@ -590,7 +625,7 @@ describe('the mock: what depends on the screen', () => {
   })
   it('keeps the leading zeros of the typed numbers, because the body is made of text', async () => {
     const { deps, token } = await loggedIn()
-    const container = spec(3)
+    const container = spec('pulp.loadingLcrContainer')
     const body = buildPostBody(container, valuesFor(container), batchesFor(2))
     expect(body.header.containerId).toBe('00123')
     expect(
@@ -607,7 +642,7 @@ describe('the mock with the auth controller, as the loading screen will use it',
     const controller = createAuthController({ store, deps, presenter, now: () => NOW })
     return { deps, controller, presenter }
   }
-  const iwi = spec(1)
+  const iwi = spec('pulp.loadingIwi')
   const values = valuesFor(iwi)
   it('posts with the stored token, and gives the document', async () => {
     const { deps, controller } = app()

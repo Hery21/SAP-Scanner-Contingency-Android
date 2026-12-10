@@ -1,12 +1,15 @@
 // The answers of the mock API to the Pulp calls: the special grades, the five checks, the list of an IWI and the posting. Every body is built from the
 // contract examples (api/components/examples), so the mock cannot drift from the contract. The data is made up, and is described in src/api/README.md.
-// It does what the backend has to do: the token says who is asking, only the warehouse of that user may be asked about, only a user with WHCode A01 and
-// Loading true may use the Pulp calls, a posting is made once for each Idempotency-Key, and a posting is checked against the screen that it is for.
+// It does what the backend has to do: the token says who is asking, only the warehouse of that user may be asked about, only a user with Loading true
+// may use these calls, only a user who may open a screen may post it, a posting is made once for each Idempotency-Key, and a posting is checked against the screen that it is for.
 import errorExamples from '../../../api/components/examples/errors.json'
 import specialGradesExamples from '../../../api/components/examples/master.special-grades.json'
 import iwiBatchesExamples from '../../../api/components/examples/pulp.iwi-batches.json'
 import loadingsExamples from '../../../api/components/examples/pulp.loadings.json'
 import { SCREENS } from '../../modules/registry'
+import { holds } from '../../spec/engine'
+import type { ScreenSpec } from '../../spec/types'
+import { userProfileOf } from '../../spec/userProfile'
 import type { MockReply } from './mockReplies'
 
 export type MockUser = { readonly whCode: string; readonly loading: boolean }
@@ -28,8 +31,6 @@ export const MOCK_BATCH_LAST = 200
 // A value that makes the mock behave like a network failure, and like a slow server, so that a screen can be tried against them.
 export const MOCK_NETWORK_DOWN = 'NETDOWN'
 export const MOCK_SLOW = 'SLOW'
-// What a transaction number starts with, for each loading type. The backend adds a running number, as the contract says.
-const DOC_PREFIX: Readonly<Record<number, string>> = { 1: 'IWI', 2: 'LCR', 3: 'LCRC' }
 
 export const PULP_PATHS = {
   grades: '/api/v1/master/special-grades',
@@ -130,7 +131,7 @@ function headerOf(headers: Readonly<Record<string, string>>, name: string): stri
 }
 
 type Posting = {
-  loadingType: number
+  spec: ScreenSpec
   header: Record<string, string>
   batches: string[]
 }
@@ -146,8 +147,8 @@ function readPosting(text: string | undefined): Posting | null {
     return null
   }
   if (!isRecord(parsed) || !isRecord(parsed.header) || !Array.isArray(parsed.batches)) return null
-  const spec = SCREENS.find((screen) => screen.post.loadingType === parsed.loadingType)
-  if (spec === undefined || typeof parsed.loadingType !== 'number') return null
+  const spec = SCREENS.find((screen) => screen.id === parsed.screen)
+  if (spec === undefined || spec.post.loadingType !== parsed.loadingType) return null
   const ids = spec.fields.map((field) => field.id)
   const found = Object.keys(parsed.header)
   if (found.length !== ids.length || !ids.every((id) => found.includes(id))) return null
@@ -164,7 +165,7 @@ function readPosting(text: string | undefined): Posting | null {
   } else if (batches.length === 0) {
     return null
   }
-  return { loadingType: parsed.loadingType, header, batches }
+  return { spec, header, batches }
 }
 
 const pad = (value: number): string => String(value).padStart(6, '0')
@@ -213,7 +214,9 @@ export function createPulpMock(options: { now: () => number; slowMs: number }): 
     const posting = readPosting(request.body)
     const key = headerOf(request.headers, 'Idempotency-Key')
     if (posting === null || key === undefined || key === '') return problem('validationError')
-    if (posting.header.whCode !== user.whCode) return problem('forbidden')
+    const profile = userProfileOf({ ...user, whLoc: '' })
+    if (posting.header.whCode !== user.whCode || !holds(posting.spec.visibleWhen, profile))
+      return problem('forbidden')
     const fingerprint = user.whCode + ' ' + (request.body ?? '')
     const before = posted.get(key)
     if (before !== undefined) {
@@ -236,11 +239,7 @@ export function createPulpMock(options: { now: () => number; slowMs: number }): 
     const template = exampleValue(loadingsExamples, 'posted')
     const answer = {
       ...template,
-      docId:
-        (DOC_PREFIX[posting.loadingType] ?? 'DOC') +
-        (posting.header.plant ?? '') +
-        '-' +
-        pad(issued),
+      docId: posting.spec.post.docPrefix + (posting.header.plant ?? '') + '-' + pad(issued),
       postedAt: new Date(options.now()).toISOString(),
     }
     posted.set(key, { fingerprint, answer })
@@ -257,7 +256,7 @@ export function createPulpMock(options: { now: () => number; slowMs: number }): 
       if (user === null) return problem('tokenInvalid')
       if (path === PULP_PATHS.grades)
         return reply(200, exampleValue(specialGradesExamples, 'success'))
-      if (user.whCode !== 'A01' || !user.loading) return problem('forbidden')
+      if (!user.loading) return problem('forbidden')
       if (path === PULP_PATHS.iwiBatches) return iwiBatches(request, user)
       if (path === PULP_PATHS.loadings) return post(request, user)
       return check(request, path as keyof typeof CHECKS, user)

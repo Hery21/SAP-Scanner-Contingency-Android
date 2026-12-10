@@ -30,6 +30,7 @@ export const loadingIwi: ScreenSpec = {
   post: {
     path: '/api/v1/pulp/loadings',
     loadingType: 1,
+    docPrefix: 'IWI',
     success: {
       en: 'IWI successfully posted. IWI# {docId}',
       id: 'IWI berhasil diposting. IWI# {docId}',

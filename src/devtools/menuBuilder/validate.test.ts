@@ -313,13 +313,6 @@ describe('validateState: the list, the posting and who sees it', () => {
     expect(says(warningsOf(state), 'is not in the contract yet')).toBe(true)
   })
 
-  it('warns about a loading type that another screen has', () => {
-    const state = withExample({ post: { ...aprLoadingExample.post, loadingType: 5 } })
-    expect(says(warningsOf(state), 'the loading type 5 is used by apr.loadingExample too')).toBe(
-      true,
-    )
-  })
-
   it('does not take a condition on who sees a screen that is not about the warehouse, the location or the flag', () => {
     const state = withExample({
       visibleWhen: [

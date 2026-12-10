@@ -3,7 +3,7 @@
 This folder is the contract between the mobile app and the backend. It is written first: the backend and the app are
 built to match it, and every change to the API starts here.
 
-Status: draft 0.3.0. It covers sign-in, sign-out and forgot password, and the Pulp loading screens: the checks, the lists and the posting (Phase 7). Scan records and
+Status: draft 0.4.0. It covers sign-in, sign-out and forgot password, and the Pulp loading screens: the checks, the lists and the posting (Phase 7). Scan records and
 sync are added when question Q4 in docs/PLAN.md is answered.
 
 ## Layout

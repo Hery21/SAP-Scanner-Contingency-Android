@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: HANA Contigency mobile API
-  version: 0.3.0
+  version: 0.4.0
   summary: Contract between the HANA Contigency field app and its backend.
   description: |
     Contract-first. This description is written and reviewed before the backend or the app changes,
@@ -79,12 +79,6 @@ components:
       $ref: ./components/schemas/IwiBatchesRequest.yaml
     IwiBatchList:
       $ref: ./components/schemas/IwiBatchList.yaml
-    LoadingHeaderIwi:
-      $ref: ./components/schemas/LoadingHeaderIwi.yaml
-    LoadingHeaderLcrBreakbulk:
-      $ref: ./components/schemas/LoadingHeaderLcrBreakbulk.yaml
-    LoadingHeaderLcrContainer:
-      $ref: ./components/schemas/LoadingHeaderLcrContainer.yaml
     LoadingRequest:
       $ref: ./components/schemas/LoadingRequest.yaml
     LoadingPosted:

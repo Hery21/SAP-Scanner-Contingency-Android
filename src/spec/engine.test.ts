@@ -472,12 +472,14 @@ describe('buildPostBody', () => {
     post: {
       path: '/api/v1/test',
       loadingType: 2,
+      docPrefix: 'TST',
       success: { en: 'Done {docId}', id: 'Selesai {docId}' },
     },
   }
   const values = { plant: ' 5100 ', sloc: '1201', quantity: '3', batch: 'B9' }
   it('sends the loading type, the header fields and the batches', () => {
     expect(buildPostBody(spec, values, ['B1', 'B2', 'B3'])).toEqual({
+      screen: 'test.screen',
       loadingType: 2,
       header: { plant: '5100', sloc: '1201', quantity: '3' },
       batches: ['B1', 'B2', 'B3'],

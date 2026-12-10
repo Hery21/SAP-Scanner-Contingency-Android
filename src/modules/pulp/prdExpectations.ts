@@ -1,4 +1,4 @@
-import type { ScreenSpec } from '../../spec/types'
+import type { LoadingType, ScreenSpec } from '../../spec/types'
 
 // What the PRD says about the three Pulp screens, copied BY HAND from the field tables of PRD.md (B.3.1, B.3.2, B.3.3). The specs are compared with this
 // and not with themselves, so a field that is dropped, moved or renamed in a spec is found. If the PRD changes, change this file first.
@@ -17,7 +17,7 @@ export type PrdField = {
 export type PrdScreen = {
   readonly id: string
   readonly title: string
-  readonly loadingType: 1 | 2 | 3 | 4 | 5
+  readonly loadingType: LoadingType
   // IWI and Breakbulk scan the batches one by one. Container retrieves them.
   readonly list: 'scan' | 'retrieve'
   readonly successEn: string

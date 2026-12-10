@@ -43,6 +43,7 @@ const KEY_ORDER = [
   'target',
   'path',
   'loadingType',
+  'docPrefix',
   'success',
   'user',
   'equals',

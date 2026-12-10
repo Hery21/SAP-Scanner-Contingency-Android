@@ -39,30 +39,7 @@ function listUnder(text: string, key: string): string[] {
   }
   return items
 }
-// The enum of one property of a schema file.
-function enumOf(text: string, property: string): string[] {
-  const lines = text.split('\n')
-  const start = lines.findIndex((line) => line === '  ' + property + ':')
-  if (start < 0) return []
-  const items: string[] = []
-  let inEnum = false
-  for (const line of lines.slice(start + 1)) {
-    if (/^ {2}\S/.test(line)) break
-    if (/^ {4}enum:\s*$/.test(line)) inEnum = true
-    else if (inEnum) {
-      const found = /^ {6}- (.+)$/.exec(line)
-      if (found?.[1] === undefined) break
-      items.push(found[1].replace(/^'(.*)'$/, '$1'))
-    }
-  }
-  return items
-}
 
-const HEADER_SCHEMA: Record<number, string> = {
-  1: 'LoadingHeaderIwi',
-  2: 'LoadingHeaderLcrBreakbulk',
-  3: 'LoadingHeaderLcrContainer',
-}
 const CHECK_SCHEMA: Record<CheckId, string> = {
   material: 'MaterialCheckRequest',
   batch: 'BatchCheckRequest',
@@ -145,58 +122,20 @@ describe('the paths of the contract and of the app', () => {
   })
 })
 
-describe('the header of a posting and the screen that it is for', () => {
-  it.each(SCREENS.map((screen) => [screen.id, screen] as const))(
-    '%s has a header with the fields of its form, no more and no less',
-    (_id, screen) => {
-      const text = schema(HEADER_SCHEMA[screen.post.loadingType] ?? 'missing')
-      const ids = screen.fields.map((field) => field.id)
-      expect(propertyKeys(text)).toEqual(ids)
-      expect(listUnder(text, 'required')).toEqual(ids)
-      expect(text).toContain('additionalProperties: false')
-    },
-  )
-  it('has a header for every loading type of the screens, and a member of the request for each', () => {
-    const request = schema('LoadingRequest')
-    for (const screen of SCREENS) {
-      expect(HEADER_SCHEMA[screen.post.loadingType]).toBeDefined()
-      expect(request).toContain('const: ' + screen.post.loadingType)
-      expect(request).toContain('./' + HEADER_SCHEMA[screen.post.loadingType] + '.yaml')
-    }
-    expect((request.match(/const: \d/g) ?? []).length).toBe(SCREENS.length)
+describe('the body of a posting', () => {
+  const text = schema('LoadingRequest')
+  it('has the screen, the loading type, the header and the batches, and nothing else', () => {
+    expect(propertyKeys(text)).toEqual(['screen', 'loadingType', 'header', 'batches'])
+    expect(listUnder(text, 'required')).toEqual(['screen', 'loadingType', 'header', 'batches'])
+    expect(text).toContain('additionalProperties: false')
   })
-  it.each(SCREENS.map((screen) => [screen.id, screen] as const))(
-    '%s has the choices of its dropdowns, in the order of the screen',
-    (_id, screen) => {
-      const text = schema(HEADER_SCHEMA[screen.post.loadingType] ?? 'missing')
-      for (const field of screen.fields) {
-        if (field.kind === 'select' && field.options.from === 'static') {
-          expect({ field: field.id, choices: enumOf(text, field.id) }).toEqual({
-            field: field.id,
-            choices: field.options.options.map((option) => option.value),
-          })
-        } else {
-          expect(enumOf(text, field.id)).toEqual([])
-        }
-      }
-    },
-  )
-  it('has the pattern of the Quantity field, where a screen has one', () => {
-    for (const screen of SCREENS) {
-      const text = schema(HEADER_SCHEMA[screen.post.loadingType] ?? 'missing')
-      for (const field of screen.fields) {
-        if (field.kind === 'text' && field.pattern !== undefined) {
-          expect(text).toContain("pattern: '" + field.pattern + "'")
-        }
-      }
-    }
+  it('takes a header of text values, so that a new screen needs no change to the contract', () => {
+    expect(text).toContain('  header:\n    type: object')
+    expect(text).toContain('    additionalProperties:\n      type: string\n      minLength: 1')
   })
-  it('says that every value is text, so that a typed number keeps its leading zeros', () => {
-    for (const type of [1, 2, 3]) {
-      const text = schema(HEADER_SCHEMA[type] ?? 'missing')
-      const keys = propertyKeys(text)
-      expect((text.match(/^ {4}type: string$/gm) ?? []).length).toBe(keys.length)
-    }
+  it('allows every loading type of the screens', () => {
+    for (const screen of SCREENS) expect(screen.post.loadingType).toBeLessThanOrEqual(9)
+    expect(text).toContain('    maximum: 9')
   })
 })
 
@@ -273,7 +212,6 @@ describe('the version of the contract', () => {
   })
   it('registers every schema file, which the contract convention asks for', () => {
     for (const name of [
-      ...Object.values(HEADER_SCHEMA),
       ...Object.values(CHECK_SCHEMA),
       'LoadingRequest',
       'LoadingPosted',
