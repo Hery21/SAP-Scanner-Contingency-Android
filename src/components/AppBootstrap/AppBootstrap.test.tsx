@@ -3,13 +3,13 @@ import { Text } from 'react-native'
 
 import { AppBootstrap } from './AppBootstrap'
 
-jest.mock('@expo-google-fonts/inter', () => ({
-  Inter_400Regular: 'Inter_400Regular',
-  Inter_500Medium: 'Inter_500Medium',
+jest.mock('@expo-google-fonts/inter/400Regular', () => ({ Inter_400Regular: 'Inter_400Regular' }))
+jest.mock('@expo-google-fonts/inter/500Medium', () => ({ Inter_500Medium: 'Inter_500Medium' }))
+jest.mock('@expo-google-fonts/inter/600SemiBold', () => ({
   Inter_600SemiBold: 'Inter_600SemiBold',
-  Inter_700Bold: 'Inter_700Bold',
-  useFonts: jest.fn(),
 }))
+jest.mock('@expo-google-fonts/inter/700Bold', () => ({ Inter_700Bold: 'Inter_700Bold' }))
+jest.mock('@expo-google-fonts/inter/useFonts', () => ({ useFonts: jest.fn() }))
 
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(() => Promise.resolve(true)),
@@ -20,7 +20,7 @@ jest.mock('expo-status-bar', () => ({
   StatusBar: jest.fn(() => null),
 }))
 
-const mockUseFonts = jest.requireMock('@expo-google-fonts/inter').useFonts as jest.Mock
+const mockUseFonts = jest.requireMock('@expo-google-fonts/inter/useFonts').useFonts as jest.Mock
 const mockSplashScreen = jest.requireMock('expo-splash-screen') as {
   preventAutoHideAsync: jest.Mock
   hideAsync: jest.Mock
