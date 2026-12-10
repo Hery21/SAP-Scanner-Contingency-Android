@@ -16,7 +16,7 @@ export type DraftAdapter = {
   read(name: string): Promise<string | null>
   write(name: string, text: string): Promise<void>
   remove(name: string): Promise<void>
-  removeAll(): Promise<void>
+  removeStartingWith(prefix: string): Promise<void>
 }
 
 // None of these throws: a storage that fails is the same as no draft.
@@ -24,7 +24,8 @@ export type DraftStore = {
   load(user: string, screen: string): Promise<Draft | null>
   save(user: string, screen: string, draft: Draft): Promise<void>
   clear(user: string, screen: string): Promise<void>
-  clearAll(): Promise<void>
+  // The drafts of one user: another user of the same device keeps theirs.
+  clearUser(user: string): Promise<void>
 }
 
 const VERSION = 1
@@ -55,9 +56,10 @@ function readDraft(text: string): Draft | null {
   return stored.draft as unknown as Draft
 }
 
-// A name that is safe as a file name.
-const nameOf = (user: string, screen: string): string =>
-  (user + '.' + screen).replace(/[^A-Za-z0-9._-]/g, '_')
+// Names that are safe as file names. The part of the user has no dot, so that one user's names never start with another's.
+const safe = (text: string): string => text.replace(/[^A-Za-z0-9._-]/g, '_')
+const prefixOf = (user: string): string => safe(user).replace(/[.]/g, '_') + '.'
+const nameOf = (user: string, screen: string): string => prefixOf(user) + safe(screen)
 
 export function createDraftStore(adapter: DraftAdapter): DraftStore {
   // Calls run one after the other, so that a later save is never overtaken by an earlier one.
@@ -83,7 +85,7 @@ export function createDraftStore(adapter: DraftAdapter): DraftStore {
         undefined,
       ),
     clear: (user, screen) => enqueue(() => adapter.remove(nameOf(user, screen)), undefined),
-    clearAll: () => enqueue(() => adapter.removeAll(), undefined),
+    clearUser: (user) => enqueue(() => adapter.removeStartingWith(prefixOf(user)), undefined),
   }
 }
 
@@ -100,8 +102,8 @@ export function createMemoryDraftAdapter(): DraftAdapter {
       files.delete(name)
       return Promise.resolve()
     },
-    removeAll: () => {
-      files.clear()
+    removeStartingWith: (prefix) => {
+      for (const name of files.keys()) if (name.startsWith(prefix)) files.delete(name)
       return Promise.resolve()
     },
   }

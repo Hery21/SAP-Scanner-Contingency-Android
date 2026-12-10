@@ -10,8 +10,8 @@ import { MenuScreen } from './MenuScreen'
 
 jest.mock('expo-router', () => ({ Stack: { Screen: () => null } }))
 
-it('removes the saved scans when the user signs out', async () => {
-  const clearAll = jest.spyOn(defaultDraftStore, 'clearAll').mockResolvedValue()
+it("removes the saved scans of the user who signs out, and nobody else's", async () => {
+  const clearUser = jest.spyOn(defaultDraftStore, 'clearUser').mockResolvedValue()
   const store = createSessionStore(createMemoryAdapter(), () => NOW)
   await store.save(sessionOf('token-1'))
   render(
@@ -24,5 +24,5 @@ it('removes the saved scans when the user signs out', async () => {
     </ThemeProvider>,
   )
   fireEvent.press(await screen.findByText(idMessages.home.signOut))
-  await waitFor(() => expect(clearAll).toHaveBeenCalled())
+  await waitFor(() => expect(clearUser).toHaveBeenCalledWith(sessionOf('token-1').user.employeeId))
 })

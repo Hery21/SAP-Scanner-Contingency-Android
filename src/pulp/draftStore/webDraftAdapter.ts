@@ -7,9 +7,9 @@ export const webDraftAdapter: DraftAdapter = {
   read: async (name) => localStorage.getItem(PREFIX + name),
   write: async (name, text) => localStorage.setItem(PREFIX + name, text),
   remove: async (name) => localStorage.removeItem(PREFIX + name),
-  removeAll: async () => {
+  removeStartingWith: async (prefix) => {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(PREFIX)) localStorage.removeItem(key)
+      if (key.startsWith(PREFIX + prefix)) localStorage.removeItem(key)
     }
   },
 }

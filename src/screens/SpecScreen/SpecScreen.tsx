@@ -248,7 +248,7 @@ function LoadingForm({ spec, deps }: SpecScreenProps) {
             <View style={{ flex: 1 }}>
               <Button
                 label={messages.form.saveButton}
-                onPress={() => (open ? controller.askToSave() : void controller.save())}
+                onPress={() => void (open ? controller.askToSave() : controller.save())}
                 disabled={open && count === 0}
                 loading={posting}
                 testID="spec-save"

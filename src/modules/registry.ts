@@ -54,6 +54,7 @@ const BASE_MENU: MenuNode = {
     { id: 'apy', title: { en: 'APY', id: 'APY' }, soon: true },
     { id: 'binToBin', title: { en: 'BIN TO BIN', id: 'BIN TO BIN' }, soon: true },
     { id: 'ihp', title: { en: 'IHP', id: 'IHP' }, soon: true },
+    { id: 'intercompany', title: { en: 'Intercompany', id: 'Intercompany' }, soon: true },
   ],
 }
 // What the menu builder made (src/devtools/menuBuilder) is part of the menu: a category of the builder takes the place of the hand-written node with its id.

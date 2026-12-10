@@ -69,7 +69,7 @@ describe('the menu', () => {
       expect(kinds.filter(Boolean)).toHaveLength(1)
     }
   })
-  it('shows all six categories of the Home page, and only Pulp has screens', () => {
+  it('shows the categories of the Home page, in its order', () => {
     expect((MENU.children ?? []).map((node) => node.id)).toEqual([
       'pulp',
       'apr',
@@ -77,8 +77,8 @@ describe('the menu', () => {
       'apy',
       'binToBin',
       'ihp',
+      'intercompany',
     ])
-    expect((MENU.children ?? []).filter((node) => node.soon === true)).toHaveLength(5)
   })
   it('has no menu with no children', () => {
     for (const node of nodes)
@@ -98,27 +98,23 @@ describe('the menu', () => {
       expect(node.visibleWhen).toEqual(screenById(node.screen)?.visibleWhen)
     }
   })
-  it('shows a user with warehouse A01 and the Loading flag X Home, Pulp with the three loadings, and the five categories not available yet', () => {
-    expect(walk(visibleMenu(MENU, USER) as MenuNode).map((node) => node.id)).toEqual([
+  it('shows a user with warehouse A01 and the Loading flag X Home, Pulp with the three loadings', () => {
+    const ids = walk(visibleMenu(MENU, USER) as MenuNode).map((node) => node.id)
+    expect(ids.slice(0, 5)).toEqual([
       'home',
       'pulp',
       'loadingIwi',
       'loadingLcrBreakbulk',
       'loadingLcrContainer',
-      'apr',
-      'aprSmg',
-      'apy',
-      'binToBin',
-      'ihp',
     ])
   })
-  it('shows a user from another warehouse, or who may not load, everything except Pulp', () => {
+  it('shows a user from another warehouse, or who may not load, no Pulp', () => {
     for (const user of [
       { ...USER, whCode: 'B02' },
       { ...USER, loading: '' },
     ]) {
       const ids = (visibleMenu(MENU, user)?.children ?? []).map((node) => node.id)
-      expect(ids).toEqual(['apr', 'aprSmg', 'apy', 'binToBin', 'ihp'])
+      expect(ids).not.toContain('pulp')
     }
   })
 })

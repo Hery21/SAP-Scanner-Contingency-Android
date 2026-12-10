@@ -86,7 +86,7 @@ export type LoadingController = {
   removeBatch(batch: string): void
   cancel(): void
   // Asks "Save or Cancel" for a list that has no target to reach; shows what is missing when the form is not complete.
-  askToSave(): void
+  askToSave(): Promise<void>
   // Posts when the form is complete, and shows what is missing when it is not.
   save(): Promise<void>
 }
@@ -428,10 +428,16 @@ export function createLoadingController(
       if (state.phase === 'confirming') set({ ...state, phase: 'filling' })
     },
     askToSave() {
-      if (state.phase !== 'filling') return
-      if (isComplete(spec.scanList, state.values, state.batches))
-        set({ ...state, phase: 'confirming' })
-      else set({ ...state, touch: submit(state.touch) })
+      const before = state.notice
+      // After the scans that are still being checked: their batches belong to the document.
+      queue = queue.then(() => {
+        // A scan that was refused or failed meanwhile is shown instead; the operator presses Save again.
+        if (state.phase !== 'filling' || (state.notice !== null && state.notice !== before)) return
+        if (isComplete(spec.scanList, state.values, state.batches))
+          set({ ...state, phase: 'confirming' })
+        else set({ ...state, touch: submit(state.touch) })
+      })
+      return queue
     },
     save,
   }

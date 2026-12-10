@@ -28,6 +28,8 @@ export type Messages = {
     // The page that a category with no screens yet opens, and what a menu says when the user may not see it.
     notAvailableTitle: string
     notAvailableBody: string
+    // What a built menu says to a user who may not use it.
+    noAccessBody: string
     // At the bottom of Home, for the system administrator of a development build only: which API this build talks to.
     devApiMock: string
     devApiLive: string

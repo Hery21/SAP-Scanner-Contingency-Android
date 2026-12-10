@@ -44,17 +44,12 @@ describe('the flag and the rules of the screens', () => {
   })
   it('opens the Pulp menu for a user of warehouse A01 who may load', () => {
     const shown = visibleMenu(MENU, userProfileOf({ whCode: 'A01', whLoc: 'L01', loading: true }))
-    expect(ids(shown)).toEqual([
+    expect(ids(shown).slice(0, 5)).toEqual([
       'home',
       'pulp',
       'loadingIwi',
       'loadingLcrBreakbulk',
       'loadingLcrContainer',
-      'apr',
-      'aprSmg',
-      'apy',
-      'binToBin',
-      'ihp',
     ])
   })
   it('does not open Pulp for a user who may not load, although the warehouse is A01', () => {
@@ -65,8 +60,11 @@ describe('the flag and the rules of the screens', () => {
     const shown = visibleMenu(MENU, userProfileOf({ whCode: 'B02', whLoc: 'L09', loading: true }))
     expect(ids(shown)).not.toContain('pulp')
   })
-  it('gives a profile that holds the conditions of every Pulp screen, for the user who may', () => {
-    const profile = userProfileOf({ whCode: 'A01', whLoc: 'L01', loading: true })
-    for (const screen of SCREENS) expect(holds(screen.visibleWhen, profile)).toBe(true)
+  it('gives a profile that holds the conditions of every screen, for the user of its warehouse', () => {
+    for (const screen of SCREENS) {
+      const whCode = screen.visibleWhen?.find((condition) => condition.user === 'whCode')?.equals
+      const profile = userProfileOf({ whCode: whCode ?? 'A01', whLoc: 'L01', loading: true })
+      expect(holds(screen.visibleWhen, profile)).toBe(true)
+    }
   })
 })

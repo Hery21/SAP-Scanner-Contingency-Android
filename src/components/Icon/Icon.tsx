@@ -47,6 +47,12 @@ const DRAWINGS = {
       <Path d="m9 5 9 5" />
     </>
   ),
+  intercompany: (
+    <>
+      <Path d="M2 21V9l5 3V9l5 3v9zM15 21V3h5v18" />
+      <Path d="M3 4h9M9 1l3 3-3 3" />
+    </>
+  ),
   back: <Path d="M19 12H5M11 6l-6 6 6 6" />,
   check: <Path d="m5 12 5 5L20 7" />,
   success: (

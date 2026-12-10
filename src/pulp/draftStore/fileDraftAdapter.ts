@@ -20,8 +20,11 @@ export const fileDraftAdapter: DraftAdapter = {
     const file = fileOf(name)
     if (file.exists) file.delete()
   },
-  removeAll: async () => {
+  removeStartingWith: async (prefix) => {
     const drafts = folder()
-    if (drafts.exists) drafts.delete()
+    if (!drafts.exists) return
+    for (const entry of drafts.list()) {
+      if (entry instanceof File && entry.name.startsWith(prefix)) entry.delete()
+    }
   },
 }

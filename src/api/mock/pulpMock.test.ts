@@ -569,7 +569,7 @@ describe.each(SCREENS.map((screen) => [screen.id, screen.post.docPrefix] as cons
     it('does not post a loading type that no screen has, or one that is written as text', async () => {
       const { deps, token } = await signedIn()
       const body = buildPostBody(spec(id), valuesFor(spec(id)), batchesFor(3))
-      for (const loadingType of [9, '1', null]) {
+      for (const loadingType of [99, '1', null]) {
         const result = await callApi(deps, {
           method: 'POST',
           path: spec(id).post.path,
@@ -586,7 +586,7 @@ describe.each(SCREENS.map((screen) => [screen.id, screen.post.docPrefix] as cons
       for (const change of [
         { screen: 'pulp.nothing' },
         { screen: undefined },
-        { loadingType: 9 },
+        { loadingType: spec(id).post.loadingType === 9 ? 1 : 9 },
       ]) {
         const result = await callApi(deps, {
           method: 'POST',

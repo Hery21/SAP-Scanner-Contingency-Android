@@ -24,26 +24,27 @@ export type MenuScreenProps = {
   showDevTools?: boolean
 }
 
-// Home and every submenu: one column of big buttons, drawn from the menu that this user may see.
+// Home has every category for every user; a submenu has the screens that this user may see.
 export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScreenProps) {
   const { theme } = useAppTheme()
   const { language, messages } = useI18n()
   const { session, signOut } = useAuth()
   const root = session === null ? null : visibleMenu(MENU, userProfileOf(session.user))
   const found = root === null ? null : resolvePath(root, path)
+  // The same place in the whole menu: it is there although the user may not use it.
+  const place = resolvePath(MENU, path)
   const isHome = path.length === 0
   const blocked = session !== null && !session.user.contingencyActive
   const who =
     session === null ? null : session.user.name !== '' ? session.user.name : session.user.userName
 
-  const open = (node: MenuNode) =>
-    onNavigate(
-      node.screen !== undefined
-        ? `/loading/${node.screen}`
-        : node.children !== undefined
-          ? `/menu/${[...path, node.id].join('/')}`
-          : '/not-available',
-    )
+  const open = (node: MenuNode) => {
+    const menu = `/menu/${[...path, node.id].join('/')}`
+    const may = found?.node.children?.some((child) => child.id === node.id) === true
+    if (node.soon === true) onNavigate('/not-available')
+    // A screen that is not for this user opens as a menu, which says so.
+    else onNavigate(node.screen !== undefined && may ? `/loading/${node.screen}` : menu)
+  }
 
   const textStyle = {
     fontFamily: theme.typography.family.semibold,
@@ -57,7 +58,7 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
       style={{ flex: 1, backgroundColor: theme.colors.background }}
       contentContainerStyle={{ padding: theme.layout.screenPadding, gap: theme.spacing.lg }}
     >
-      <Stack.Screen options={{ title: localize(found?.node.title ?? MENU.title, language) }} />
+      <Stack.Screen options={{ title: localize(place?.node.title ?? MENU.title, language) }} />
       {isHome || path.join('/') === 'pulp' ? (
         <Image
           testID="menu-photo"
@@ -168,18 +169,12 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
         <Text style={{ color: theme.colors.error, fontSize: theme.typography.size.bodyLarge }}>
           {messages.home.contingencyInactive}
         </Text>
-      ) : found === null ? (
-        session === null ? null : (
-          <Text style={{ color: theme.colors.text, fontSize: theme.typography.size.bodyLarge }}>
-            {messages.home.notAvailableBody}
-          </Text>
-        )
-      ) : isHome ? (
+      ) : session === null ? null : isHome ? (
         <View
           testID="menu-grid"
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}
         >
-          {(found.node.children ?? []).map((node) => (
+          {(MENU.children ?? []).map((node) => (
             <TaskTile
               key={node.id}
               testID={`menu-button-${node.id}`}
@@ -189,6 +184,10 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
             />
           ))}
         </View>
+      ) : found === null ? (
+        <Text style={{ color: theme.colors.text, fontSize: theme.typography.size.bodyLarge }}>
+          {place === null ? messages.home.notAvailableBody : messages.home.noAccessBody}
+        </Text>
       ) : (
         (found.node.children ?? []).map((node) => {
           const label = localize(node.title, language)
@@ -238,8 +237,10 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
           <Button
             label={messages.home.signOut}
             variant="secondary"
-            // Saved scans are of this user: they go when the user signs out, not when the session only expires.
-            onPress={() => void defaultDraftStore.clearAll().then(() => signOut())}
+            // The saved scans of this user go at sign-out, not when the session only expires.
+            onPress={() =>
+              void defaultDraftStore.clearUser(session.user.employeeId).then(() => signOut())
+            }
           />
         </>
       ) : null}

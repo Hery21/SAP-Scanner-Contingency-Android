@@ -20,6 +20,7 @@ export const enMessages: Messages = {
     contingencyInactive: 'Contingency is not active. Transactions are blocked.',
     notAvailableTitle: 'Not available yet',
     notAvailableBody: 'This menu is not available yet.',
+    noAccessBody: 'Your account has no access to this menu.',
     devApiMock: 'Mock API, no backend',
     devApiLive: 'Live API (EXPO_PUBLIC_API_URL)',
   },

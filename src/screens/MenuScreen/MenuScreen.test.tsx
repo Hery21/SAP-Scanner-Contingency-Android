@@ -4,6 +4,9 @@ import { AuthProvider } from '../../auth/AuthProvider'
 import { NOW, makeWorld, sessionOf } from '../../auth/authTestSupport'
 import { createMemoryAdapter, createSessionStore } from '../../auth/sessionStore'
 import { styleOf } from '../../components/componentTestSupport'
+import { MENU } from '../../modules/registry'
+import { visibleMenu } from '../../spec/engine'
+import { userProfileOf } from '../../spec/userProfile'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import type { Language } from '../../i18n/languages'
 import { idMessages } from '../../i18n/locales/id'
@@ -56,10 +59,19 @@ const buttons = async () => {
 }
 
 describe('MenuScreen: Home', () => {
-  it('has the six categories of the PRD, in its order', async () => {
+  const CATEGORIES = ['Pulp', 'APR', 'APR SMG', 'APY', 'BIN TO BIN', 'IHP', 'Intercompany']
+  const mayNotLoad = () => {
+    const base = sessionOf('token-1')
+    return { ...base, user: { ...base.user, loading: false } }
+  }
+  it('has every category, in the order of the PRD', async () => {
     await renderMenu()
-    expect(await buttons()).toEqual(['Pulp', 'APR', 'APR SMG', 'APY', 'BIN TO BIN', 'IHP'])
+    expect(await buttons()).toEqual(CATEGORIES)
     expect(mockHeader.title).toBe('Home')
+  })
+  it('has every category for a user who may use none of them', async () => {
+    await renderMenu([], { session: mayNotLoad() })
+    expect(await buttons()).toEqual(CATEGORIES)
   })
   it('says who is signed in, on a card with the name under the label', async () => {
     await renderMenu()
@@ -67,17 +79,27 @@ describe('MenuScreen: Home', () => {
     expect(screen.getByText('Example Operator')).toBeTruthy()
     expect(screen.getByTestId('operator-card')).toBeTruthy()
   })
-  it('opens the menu of Pulp, and a category with no screens yet opens the page that says so', async () => {
+  it('opens what is built, and says so for what is not', async () => {
     const onNavigate = await renderMenu()
-    fireEvent.press(await screen.findByTestId('menu-button-pulp'))
-    expect(onNavigate).toHaveBeenLastCalledWith('/menu/pulp')
-    fireEvent.press(screen.getByTestId('menu-button-apr'))
-    expect(onNavigate).toHaveBeenLastCalledWith('/not-available')
+    await screen.findByTestId('menu-button-pulp')
+    const shown = visibleMenu(MENU, userProfileOf(sessionOf('token-1').user))
+    for (const node of MENU.children ?? []) {
+      fireEvent.press(screen.getByTestId('menu-button-' + node.id))
+      const may = shown?.children?.some((child) => child.id === node.id) === true
+      expect(onNavigate).toHaveBeenLastCalledWith(
+        node.soon === true
+          ? '/not-available'
+          : may && node.screen !== undefined
+            ? '/loading/' + node.screen
+            : '/menu/' + node.id,
+      )
+    }
   })
-  it('hides Pulp from a user who may not load, and still shows the other five', async () => {
-    const base = sessionOf('token-1')
-    await renderMenu([], { session: { ...base, user: { ...base.user, loading: false } } })
-    expect(await buttons()).toEqual(['APR', 'APR SMG', 'APY', 'BIN TO BIN', 'IHP'])
+  it('says that there is no access to a category that is not for the user', async () => {
+    await renderMenu(['pulp'], { session: mayNotLoad() })
+    expect(await screen.findByText(idMessages.home.noAccessBody)).toBeTruthy()
+    expect(names()).toEqual([])
+    expect(mockHeader.title).toBe('Pulp')
   })
   it('is in English when the language is English', async () => {
     await renderMenu([], { language: 'en' })
@@ -183,7 +205,7 @@ describe('MenuScreen: a submenu', () => {
     await buttons()
     expect(screen.queryByTestId('menu-hero')).toBeNull()
   })
-  it('says that the menu is not available when the path leads nowhere, or the user may not see it', async () => {
+  it('says that the menu is not available when the path leads nowhere', async () => {
     await renderMenu(['nothing'])
     expect(await screen.findByText(idMessages.home.notAvailableBody)).toBeTruthy()
   })

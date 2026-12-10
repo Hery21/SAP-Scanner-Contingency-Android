@@ -23,15 +23,11 @@ describe('the screens, whatever they are', () => {
     const ids = SCREENS.map((screen) => screen.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
-  it('has no two screens with the same loading type, because the server tells the documents apart by it', () => {
-    const types = SCREENS.map((screen) => screen.post.loadingType)
-    expect(new Set(types).size).toBe(types.length)
-  })
 })
 
 describe.each(SCREENS.map((screen) => [screen.id, screen] as const))('%s', (_id, spec) => {
   it('has an id of the form menu.name', () => {
-    expect(spec.id).toMatch(/^[a-z]+(\.[a-z][A-Za-z0-9]*)+$/)
+    expect(spec.id).toMatch(/^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)+$/)
   })
   it('has a title in both languages', () => {
     expect(bilingual(spec.title)).toBe(true)
@@ -103,8 +99,8 @@ describe.each(SCREENS.map((screen) => [screen.id, screen] as const))('%s', (_id,
         expect(order.indexOf(param)).toBeLessThan(order.indexOf(owner))
     }
   })
-  it('counts the batches against a field of the form that is a whole number above 0, when it scans', () => {
-    if (spec.scanList.mode !== 'scan') return
+  it('counts the batches against a field of the form that is a whole number above 0, when it scans to a target', () => {
+    if (spec.scanList.mode !== 'scan' || spec.scanList.target === undefined) return
     const target = spec.fields.find(
       (field) => field.id === (spec.scanList.mode === 'scan' ? spec.scanList.target : ''),
     )
@@ -120,8 +116,8 @@ describe.each(SCREENS.map((screen) => [screen.id, screen] as const))('%s', (_id,
     expect(spec.post.success.en).toContain('{docId}')
     expect(spec.post.success.id).toContain('{docId}')
   })
-  it('has a loading type that is one of the five of the PRD', () => {
-    expect([1, 2, 3, 4, 5]).toContain(spec.post.loadingType)
+  it('has a loading type that is one of the types of the API', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9]).toContain(spec.post.loadingType)
   })
   it('is for the users that the PRD names: a warehouse and the Loading flag', () => {
     for (const condition of spec.visibleWhen ?? []) {

@@ -3,6 +3,7 @@ import { createMockApiDeps } from '../api/mock/mockDeps'
 import type { ApiResult } from '../api/callApi'
 import { loadingIwi } from '../modules/pulp/loadingIwi.screen'
 import { loadingLcrContainer } from '../modules/pulp/loadingLcrContainer.screen'
+import type { ScanList, ScreenSpec } from '../spec/types'
 import { createDraftStore, createMemoryDraftAdapter } from './draftStore/draftStore'
 import { createLoadingController, type LoadingDeps } from './loadingController'
 import { callPostLoading } from './pulpClient'
@@ -163,5 +164,46 @@ describe('the draft of a loading screen', () => {
     await controller.scan('B002')
     await controller.save()
     expect((await drafts.load('E1', loadingIwi.id))?.batches).toEqual(['B001', 'B002'])
+  })
+})
+
+describe('Save while a scan is still being checked', () => {
+  // A list with no target, which the operator saves.
+  const OPEN: ScreenSpec = {
+    ...loadingIwi,
+    scanList: {
+      mode: 'scan',
+      input: (loadingIwi.scanList as Extract<ScanList, { mode: 'scan' }>).input,
+    },
+  }
+  async function scanning(answer: ApiResult) {
+    let answerBatch: () => void = () => {}
+    let held = false
+    const check: LoadingDeps['check'] = (_lookup, own) => {
+      if (own !== 'batch' || !held) return Promise.resolve(ok({ valid: true }))
+      return new Promise((resolve) => {
+        answerBatch = () => resolve(answer)
+      })
+    }
+    const { controller } = make(store(), { check }, OPEN)
+    await fill(controller)
+    held = true
+    const scanned = controller.scan('B002')
+    const asked = controller.askToSave()
+    await Promise.resolve()
+    answerBatch()
+    await Promise.all([scanned, asked])
+    return controller.getState()
+  }
+  it('asks only after the check, so that the batch is in the document', async () => {
+    const state = await scanning(ok({ valid: true }))
+    expect(state.batches).toEqual(['B001', 'B002'])
+    expect(state.phase).toBe('confirming')
+  })
+  it('does not ask when that batch is refused, so that the operator sees why', async () => {
+    const state = await scanning(ok({ valid: false }))
+    expect(state.batches).toEqual(['B001'])
+    expect(state.phase).toBe('filling')
+    expect(state.notice?.kind).toBe('refused')
   })
 })

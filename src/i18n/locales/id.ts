@@ -20,6 +20,7 @@ export const idMessages: Messages = {
     contingencyInactive: 'Kontingensi tidak aktif. Transaksi diblokir.',
     notAvailableTitle: 'Belum tersedia',
     notAvailableBody: 'Menu ini belum tersedia.',
+    noAccessBody: 'Akun Anda tidak memiliki akses ke menu ini.',
     devApiMock: 'API tiruan, tanpa backend',
     devApiLive: 'API langsung (EXPO_PUBLIC_API_URL)',
   },
