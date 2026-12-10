@@ -17,8 +17,8 @@ export const createStyles = (theme: AppTheme, kind: FeedbackKind) => ({
   text: {
     color: theme.colors.text,
     fontFamily: theme.typography.family.medium,
-    fontSize: theme.typography.size.body,
-    lineHeight: theme.typography.lineHeight.body,
+    fontSize: theme.typography.size.titleSmall,
+    lineHeight: theme.typography.lineHeight.titleSmall,
   },
   detail: {
     color: theme.colors.textSecondary,

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { Alert } from 'react-native'
+import { Alert, Vibration } from 'react-native'
 import type { PropsWithChildren } from 'react'
 import type { ApiResult } from '../../api/callApi'
 import { AuthProvider } from '../../auth/AuthProvider'
@@ -59,9 +59,9 @@ function WhenSignedIn({ children }: PropsWithChildren) {
   const { session } = useAuth()
   return session === null ? null : children
 }
-async function openScan() {
+async function openScan(valid = true) {
   const deps: LoadingDeps = {
-    check: jest.fn(async () => ok({ valid: true })),
+    check: jest.fn(async () => ok({ valid })),
     loadGrades: async () => ok({ items: [] }),
     post: jest.fn(async () => ok({ docId: 'SR1', postedAt: '2026-11-17T09:12:30.000Z' })),
     makeKey: () => 'key-1',
@@ -121,5 +121,27 @@ describe('SpecScreen: scan until Save', () => {
     await scan('B002')
     expect(screen.queryByText('B002')).toBeNull()
     expect(deps.check).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('SpecScreen: a result that is felt', () => {
+  it('vibrates twice quickly for a document, and once', async () => {
+    const buzz = jest.spyOn(Vibration, 'vibrate').mockImplementation(() => undefined)
+    buzz.mockClear()
+    await openScan()
+    await scan('B001')
+    fireEvent.press(screen.getByTestId('spec-save'))
+    await waitFor(() => expect(alerts).toBe(1))
+    await press(idMessages.form.saveButton)
+    await screen.findByTestId('spec-notice')
+    expect(buzz.mock.calls).toEqual([[[0, 80, 80, 80]]])
+  })
+  it('vibrates long for a batch that is refused', async () => {
+    const buzz = jest.spyOn(Vibration, 'vibrate').mockImplementation(() => undefined)
+    buzz.mockClear()
+    await openScan(false)
+    await scan('B001')
+    await screen.findByTestId('spec-notice')
+    expect(buzz.mock.calls).toEqual([[600]])
   })
 })

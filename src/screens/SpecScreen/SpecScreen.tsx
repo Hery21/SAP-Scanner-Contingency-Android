@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Alert, BackHandler, ScrollView, Text, View } from 'react-native'
+import { Alert, BackHandler, ScrollView, Text, Vibration, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '../../components/Button/Button'
 import { FeedbackBanner } from '../../components/FeedbackBanner/FeedbackBanner'
@@ -70,6 +70,12 @@ function LoadingForm({ spec, deps }: SpecScreenProps) {
     transaction: messages.form.sectionTransaction,
     storage: messages.form.sectionStorage,
   }
+
+  // A result that is felt on a noisy floor: two short buzzes for a document, a long one for a refusal or a failure.
+  useEffect(() => {
+    if (state.notice === null) return
+    Vibration.vibrate(state.notice.kind === 'posted' ? [0, 80, 80, 80] : 600)
+  }, [state.notice])
 
   // The count is reached, or the list of the IWI has come: ask to save.
   useEffect(() => {
