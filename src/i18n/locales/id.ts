@@ -66,11 +66,11 @@ export const idMessages: Messages = {
     forgotLink: 'Lupa kata sandi?',
     forgotTitle: 'Lupa kata sandi',
     forgotIntro:
-      'Masukkan nama pengguna Anda. Jika kata sandi akun Anda dapat diatur ulang di sini, tautan untuk mengatur kata sandi baru dikirim ke alamat e-mail akun tersebut.',
+      'Masukkan nama pengguna Anda. Jika akun Anda terkunci, tautan untuk membukanya dikirim ke alamat e-mail akun tersebut.',
     forgotSubmit: 'Kirim tautan',
     forgotSubmitting: 'Mengirim…',
     forgotSent:
-      'Jika akun ini memiliki alamat e-mail, tautan untuk mengatur kata sandi baru telah dikirim ke alamat tersebut.',
+      'Jika akun ini terkunci dan memiliki alamat e-mail, tautan untuk membukanya telah dikirim ke alamat tersebut.',
     forgotBack: 'Kembali ke masuk',
     reason: 'Masuk diperlukan untuk mengirim data ke server.',
     userName: 'Nama pengguna',

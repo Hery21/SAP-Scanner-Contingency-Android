@@ -16,17 +16,16 @@ const directoryAccount = {
   code: 'PASSWORD_NOT_RESETTABLE',
 }
 
-describe('forgot password: the contract has the two answers', () => {
+describe('forgot password: the contract sends an unlock link and always answers 202', () => {
   const path = readFileSync(resolve(process.cwd(), 'api/paths/auth.forgot-password.yaml'), 'utf8')
 
-  it('answers a locked account with 403, from the example of the log-in', () => {
-    expect(path).toMatch(/^\s+["']?403["']?:/m)
-    expect(path).toContain('auth.log-in.json#/accountLocked')
+  it('says it unlocks the account', () => {
+    expect(path).toMatch(/unlock/i)
   })
 
-  it('answers a directory account with 409 PASSWORD_NOT_RESETTABLE', () => {
-    expect(path).toMatch(/^\s+["']?409["']?:/m)
-    expect(path).toContain('PASSWORD_NOT_RESETTABLE')
+  it('has no 403 and no 409, so a user name cannot be told from another', () => {
+    expect(path).not.toMatch(/^\s+["']?403["']?:/m)
+    expect(path).not.toMatch(/^\s+["']?409["']?:/m)
   })
 })
 
