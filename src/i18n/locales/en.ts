@@ -77,7 +77,7 @@ export const enMessages: Messages = {
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     submit: 'Log in',
-    submitting: 'Signing in…',
+    submitting: 'Logging in…',
     retrying: 'Trying again ({attempt} of {maxAttempts})…',
   },
   errors: {
