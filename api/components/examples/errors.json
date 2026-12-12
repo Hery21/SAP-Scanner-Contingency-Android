@@ -27,7 +27,7 @@
     }
   },
   "forbidden": {
-    "summary": "Signed in but not allowed",
+    "summary": "Logged in but not allowed",
     "value": {
       "title": "Forbidden",
       "status": 403,

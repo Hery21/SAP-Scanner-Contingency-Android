@@ -128,7 +128,7 @@ You are a lazy senior developer: the smallest change that fully solves the task.
 
 - No numbered or ambiguous names (Screen2.tsx, utils1.ts). A file name says what it contains.
 - Hooks are named useX. A hook used by one unit lives in that unit's folder as `<Name>.hooks.ts`; otherwise in src/hooks/.
-- Expo Router file names are the URLs. Keep them lowercase with hyphens (`sign-in.tsx`).
+- Expo Router file names are the URLs. Keep them lowercase with hyphens (`log-in.tsx`).
 
 ### 7. Commits
 

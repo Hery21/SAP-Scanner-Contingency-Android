@@ -112,7 +112,7 @@ describe.each(SCREENS.map((screen) => [screen.id, screen] as const))('%s', (_id,
       expect(spec.fields.map((field) => field.id)).not.toContain('quantity')
   })
   it('posts to the API of this version, and says the document number in the success text, in both languages', () => {
-    expect(spec.post.path).toMatch(/^\/api\/v1\/[a-z/-]+$/)
+    expect(spec.post.path).toMatch(/^\/api\/mobile\/[a-z/-]+$/)
     expect(spec.post.success.en).toContain('{docId}')
     expect(spec.post.success.id).toContain('{docId}')
   })

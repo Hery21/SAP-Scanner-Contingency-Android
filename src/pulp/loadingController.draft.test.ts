@@ -1,4 +1,4 @@
-import { signIn } from '../auth/authClient'
+import { logIn } from '../auth/authClient'
 import { createMockApiDeps } from '../api/mock/mockDeps'
 import type { ApiResult } from '../api/callApi'
 import { loadingIwi } from '../modules/pulp/loadingIwi.screen'
@@ -112,7 +112,7 @@ describe('the draft of a loading screen', () => {
   })
   it('makes one document when the answer of the first post was never seen', async () => {
     const api = createMockApiDeps({ now: () => NOW, sleep: () => Promise.resolve() })
-    const session = await signIn(api, { userName: 'operator', password: 'x' })
+    const session = await logIn(api, { userName: 'operator', password: 'x' })
     if (!session.ok) throw new Error(session.error.code)
     const send: LoadingDeps['post'] = (values, batches, key) =>
       callPostLoading(api, session.session.accessToken, loadingIwi, values, batches, key)

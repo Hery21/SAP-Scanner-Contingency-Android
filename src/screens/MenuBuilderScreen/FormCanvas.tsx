@@ -18,7 +18,7 @@ type FormCanvasProps = {
 }
 
 const ACCESS_WORDS = {
-  everyone: 'Everyone who is signed in can open it.',
+  everyone: 'Everyone who is logged in can open it.',
   pulp: 'Only Pulp users (warehouse A01 with Loading X) can open it.',
   custom: 'Only users who match its own condition can open it.',
 } as const

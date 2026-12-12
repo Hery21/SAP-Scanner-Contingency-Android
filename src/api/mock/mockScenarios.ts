@@ -19,8 +19,8 @@ export type MockScenario =
   | {
       readonly userName: string
       readonly outcome: 'problem'
-      // The file of contract examples that the error is in: auth.sign-in.json or errors.json.
-      readonly source: 'sign-in' | 'errors'
+      // The file of contract examples that the error is in: auth.log-in.json or errors.json.
+      readonly source: 'log-in' | 'errors'
       readonly example: string
     }
   | { readonly userName: string; readonly outcome: 'badGateway' }
@@ -43,16 +43,16 @@ export const MOCK_SCENARIOS: readonly MockScenario[] = [
   { userName: 'nocontingency', outcome: 'success', roles: ['Operator'], contingencyActive: false },
   { userName: 'noloading', outcome: 'success', roles: ['Operator'], loading: false },
   { userName: 'slow', outcome: 'success', roles: ['Operator'], slow: true },
-  { userName: 'invalid', outcome: 'problem', source: 'sign-in', example: 'invalidCredentials' },
-  { userName: 'locked', outcome: 'problem', source: 'sign-in', example: 'accountLocked' },
-  { userName: 'inactive', outcome: 'problem', source: 'sign-in', example: 'accountInactive' },
-  { userName: 'deactivated', outcome: 'problem', source: 'sign-in', example: 'accountDeactivated' },
-  { userName: 'newuser', outcome: 'problem', source: 'sign-in', example: 'passwordSetupRequired' },
-  { userName: 'webonly', outcome: 'problem', source: 'sign-in', example: 'deviceNotAllowed' },
+  { userName: 'invalid', outcome: 'problem', source: 'log-in', example: 'invalidCredentials' },
+  { userName: 'locked', outcome: 'problem', source: 'log-in', example: 'accountLocked' },
+  { userName: 'inactive', outcome: 'problem', source: 'log-in', example: 'accountInactive' },
+  { userName: 'deactivated', outcome: 'problem', source: 'log-in', example: 'accountDeactivated' },
+  { userName: 'newuser', outcome: 'problem', source: 'log-in', example: 'passwordSetupRequired' },
+  { userName: 'webonly', outcome: 'problem', source: 'log-in', example: 'deviceNotAllowed' },
   {
     userName: 'directory',
     outcome: 'problem',
-    source: 'sign-in',
+    source: 'log-in',
     example: 'authProviderUnavailable',
   },
   { userName: 'broken', outcome: 'problem', source: 'errors', example: 'internalError' },

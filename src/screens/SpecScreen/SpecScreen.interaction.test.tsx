@@ -74,7 +74,7 @@ function fakeDeps(overrides: Partial<LoadingDeps> = {}) {
   }
 }
 
-// The screen is drawn once somebody is signed in, because the controller is made from the user of the session.
+// The screen is drawn once somebody is logged in, because the controller is made from the user of the session.
 function WhenSignedIn({ children }: PropsWithChildren) {
   const { session } = useAuth()
   return session === null ? null : children

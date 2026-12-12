@@ -1,6 +1,6 @@
-// Keeps the signed-in session between app starts. The logic lives here; where the bytes go is an adapter with three calls,
+// Keeps the logged-in session between app starts. The logic lives here; where the bytes go is an adapter with three calls,
 // so the rules can be tested without a device (secureStoreAdapter.ts is the one for a device, webStorageAdapter.ts for the web).
-import { parseSignInResponse, type Session } from './parseSignInResponse'
+import { parseLogInResponse, type Session } from './parseLogInResponse'
 
 // The session is one value under this key. A key may hold letters, digits, dot, dash and underscore (SecureStore's rule).
 export const SESSION_KEY = 'hana_contigency.session'
@@ -12,7 +12,7 @@ export type SessionAdapter = {
 }
 
 // None of these throws: a storage that fails is reported as nothing found (load) or false (save, clear).
-// The app then simply asks the operator to sign in again.
+// The app then simply asks the operator to log in again.
 export type SessionStore = {
   // The stored session, or null when there is none, it is expired, or it cannot be read. Unusable values are removed.
   load(): Promise<Session | null>
@@ -31,7 +31,7 @@ export function isExpired(session: Pick<Session, 'expiresAt'>, nowMs: number): b
   return Number.isNaN(expiresAtMs) || expiresAtMs - EXPIRY_MARGIN_MS <= nowMs
 }
 
-// The stored value has the shape of a sign-in answer, so it is read back by the same parser and is as strict as a fresh answer.
+// The stored value has the shape of a log-in answer, so it is read back by the same parser and is as strict as a fresh answer.
 function serialize(session: Session): string {
   return JSON.stringify({
     v: STORAGE_VERSION,
@@ -63,7 +63,7 @@ function deserialize(text: string): Session | null {
   if (typeof stored !== 'object' || stored === null) return null
   const { v, session } = stored as { v?: unknown; session?: unknown }
   if (v !== STORAGE_VERSION) return null
-  const result = parseSignInResponse(200, session)
+  const result = parseLogInResponse(200, session)
   return result.ok ? result.session : null
 }
 
@@ -71,7 +71,7 @@ export function createSessionStore(
   adapter: SessionAdapter,
   now: () => number = Date.now,
 ): SessionStore {
-  // Calls run one after the other, so a sign-out that follows a sign-in closely always ends with no session.
+  // Calls run one after the other, so a log-out that follows a log-in closely always ends with no session.
   let queue: Promise<unknown> = Promise.resolve()
   function enqueue<T>(task: () => Promise<T>): Promise<T> {
     const run = queue.then(task)

@@ -66,7 +66,7 @@ export const loadingIwi: ScreenSpec = {
   fields: [F.whCode, F.whLoc, F.plant, F.sloc, F.transId, F.quantity, F.material, F.specialGrade, F.sourceStorage, F.destStorage, F.printer],
   scanList: { mode: 'scan', input: { id: 'batch', label: { en: 'Batch', id: 'Batch' }, lookup: lookup.batch }, target: 'quantity' },
   post: {
-    path: '/api/v1/pulp/loadings',
+    path: '/api/mobile/pulp/loadings',
     loadingType: 1,
     success: { en: 'IWI successfully posted. IWI# {docId}', id: 'IWI berhasil diposting. IWI# {docId}' },
   },
@@ -83,7 +83,7 @@ export type Localized = { readonly en: string; readonly id: string }
 
 export type Option = { readonly value: string; readonly label: Localized }
 
-// What the signed-in user brings: the warehouse code, the warehouse location and the Loading flag of MasterUser.
+// What the logged-in user brings: the warehouse code, the warehouse location and the Loading flag of MasterUser.
 export type UserKey = 'whCode' | 'whLoc' | 'loading'
 export type MasterTable = 'specialGrade'
 
@@ -209,7 +209,7 @@ validates it more strictly there.
 
 | # | Behaviour | Source |
 | --- | --- | --- |
-| B1 | WH Code and WH Location are filled from the signed-in user and are not typed. SLoc starts as 1201. | PRD field tables |
+| B1 | WH Code and WH Location are filled from the logged-in user and are not typed. SLoc starts as 1201. | PRD field tables |
 | B2 | **Scanning is blocked until every field is valid and the server has accepted Material** (and, in LCR Container, IWI No.). The batch check needs those fields. | PRD "Batch Validation" uses WHCode, Plant, SLoc, Material, SpecialGrade |
 | B3 | Quantity is a whole number above 0. The operator scans until the count equals it. | PRD 3.1 and 3.2 |
 | B4 | A batch the server does not know is refused with "Batch not in inventory" and is not added. | PRD |
@@ -225,13 +225,13 @@ validates it more strictly there.
 
 | Built | Effect |
 | --- | --- |
-| **Sign-in on demand** (Phase 1) | The PRD says login first, then Home. A **login gate** is needed. Expo Router has `Stack.Protected` with a `guard` prop for it (from SDK 53). Keep the existing sign-in modal for **session expiry**, so that an operator in the middle of a scan is not thrown to the login page and does not lose the screen. The gate uses "has signed in this run", not "has a session now". |
+| **Log-in on demand** (Phase 1) | The PRD says login first, then Home. A **login gate** is needed. Expo Router has `Stack.Protected` with a `guard` prop for it (from SDK 53). Keep the existing log-in modal for **session expiry**, so that an operator in the middle of a scan is not thrown to the login page and does not lose the screen. The gate uses "has logged in this run", not "has a session now". |
 | **Bottom tabs** (Phase 2) | The PRD wireframe has no tabs: Home, then submenus, then the screen with a back arrow ("< Pulp / Loading IWI"). Recommend **replacing the tabs by a stack**. Settings (language, theme) moves to a button on Home. `AppTabs`, `AppTabBar` and `TabIcon` are removed. |
 | **Scan field** (3.0), **vibration** (3.1) | **Reused.** A batch barcode is one line, so a keyboard-style scanner typing into a focused field works. `ScanInput`, `cleanScan`, the focus handling, and `scanFeedback` become the `ScanField`. |
 | **Duplicate pop-up** (3.2) | Its idea is reused for B5, as a refusal message and not a pop-up. |
 | **Scan cards, scan store** (4.0) | Replaced by the scanned-batch table of the `SpecScreen`. `ScanCard` may be reused for the rows. |
 | **TextField, PasswordField, Button, theme, languages, release scripts, design rules** | Reused as they are. The Button already wraps (4.0a). |
-| **API client, mock API, sign-in contract** | Kept and extended: the user needs `whCode`, `whLoc` and `loading`; new checks and one post are added to the contract; the mock answers them (7.1). |
+| **API client, mock API, log-in contract** | Kept and extended: the user needs `whCode`, `whLoc` and `loading`; new checks and one post are added to the contract; the mock answers them (7.1). |
 | **Legacy stock-take features** (the 5.x roadmap) | They stay required. Each is a node of the menu that opens a **custom screen** instead of a spec screen (the registry allows both). Where it goes is question Q2. |
 
 ## 6. The units
@@ -239,11 +239,11 @@ validates it more strictly there.
 | Unit | What | Needs from outside |
 | --- | --- | --- |
 | **7.0 Spec core** | `types`, `fields`, `engine`, the three Pulp specs, the registry. Tests: the specs equal the PRD (labels, order, options), the engine rules B1 to B11, and a **mutation-style set** that proves the tests catch a missing field, a swapped order, a lost option. Pure code. **Written as unit 7.0** (274 tests). | nothing |
-| **7.1 Contract and mock** | The user profile (`whCode`, `whLoc`, `loading`). The lookups: material, material in IWI, IWI, batch, batches by IWI, special grades. One post: `POST /api/v1/pulp/loadings`. Mock scenarios for found and not found, and for a failed post. | the backend design: Q3, Q4 |
+| **7.1 Contract and mock** | The user profile (`whCode`, `whLoc`, `loading`). The lookups: material, material in IWI, IWI, batch, batches by IWI, special grades. One post: `POST /api/mobile/pulp/loadings`. Mock scenarios for found and not found, and for a failed post. | the backend design: Q3, Q4 |
 | **7.2 Field components** | `FormField` (picks the component by `kind`), `SelectField` (a list sheet, big touch rows, the current value shown), `ScanField`, inline errors, accessibility. Text and password reuse the existing fields. | nothing |
 | **7.3 SpecScreen** | The header with the back arrow, the fields, the server checks on blur, the scan gating, the batch table (Number, Batch), the Save / Cancel sheet, the post through the existing `runWrite`, the success text, and "start a new one". | 7.0 to 7.2 |
 | **7.4 Navigation** | The login gate, `MenuScreen`, the dynamic route, menu access (B10), Settings on Home. Tabs removed. | Q1 |
-| **7.5 Login to the PRD** | Username 3 to 30 characters and Password 6 to 50, an inline error on blur and on submit ("Username is required"), the show / hide eye. The existing sign-in screen is reused. | nothing |
+| **7.5 Login to the PRD** | Username 3 to 30 characters and Password 6 to 50, an inline error on blur and on submit ("Username is required"), the show / hide eye. The existing log-in screen is reused. | nothing |
 | **7.6 The other menus** | APR, APR SMG, APY, BIN TO BIN, IHP: **one spec file each**, plus one component for any new kind of field. | their PRD sections |
 | **7.7 Draft (recommended)** | The form and the scanned batches are kept on the device, so that a crash or a flat battery in the middle of 50 scans does not lose them. | Q7 |
 | Stock-take | The 5.x units of the legacy roadmap, as a menu node. | Q2, and what was asked before |
@@ -265,7 +265,7 @@ The first five block nothing in 7.0, so I will start with these defaults. Please
 | Q6 | **Language of the labels.** Do the operators read English or Indonesian? The PRD is in English. | both languages; the Indonesian text is the English text where the term is technical |
 | Q7 | **Is a draft wanted** (section 6, 7.7)? | yes |
 | Q8 | **Document number.** Is it `IWI5100` (prefix and plant, as the PRD says), or with a running number? The server makes it either way. | the server decides |
-| Q9 | **Offline.** The PRD says menus are for an "online user". Is there an offline user? The legacy stock-take works without a network and needs no sign-in. | the stock-take stays usable without signing in |
+| Q9 | **Offline.** The PRD says menus are for an "online user". Is there an offline user? The legacy stock-take works without a network and needs no log-in. | the stock-take stays usable without logging in |
 | Q10 | Screenshots of B.1, B.2 and B.3: the PRD file has none. | |
 
 ### The PRD's own open questions, and what I do meanwhile
@@ -285,7 +285,7 @@ The first five block nothing in 7.0, so I will start with these defaults. Please
 
 ## 8. What was checked, and what was not
 
-Checked, with a prototype of this design in a scratch folder (types, field library, engine, three screen files, the registry):
+Checked, with a prototype of this delog in a scratch folder (types, field library, engine, three screen files, the registry):
 
 - **Strict TypeScript** compiles all of it. `satisfies` is used for the field library, so a field with a wrong kind is a type error.
 - **A script read the PRD tables** (7 tables, 44 fields) and compared each spec: every field present and none extra, the same order, the same dropdown or text

@@ -28,7 +28,7 @@ export const loadingIwi: ScreenSpec = {
     target: 'quantity',
   },
   post: {
-    path: '/api/v1/pulp/loadings',
+    path: '/api/mobile/pulp/loadings',
     loadingType: 1,
     docPrefix: 'IWI',
     success: {

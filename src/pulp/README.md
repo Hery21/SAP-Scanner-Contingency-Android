@@ -10,8 +10,8 @@ The client side of the contract in `api/openapi.yaml` for the three loading scre
 | `pulpClient.ts` | `callCheck`, `callSpecialGrades`, `callPostLoading`, and a `read*` function for each answer |
 | `idempotencyKey.ts` | `makeIdempotencyKey`: a new random UUID for each document |
 
-Every `call*` function returns an `ApiResult`, so it can be run by `runWrite` of the auth controller: the call is made with the stored token, the sign-in opens when the token is
-refused, and the call is replayed once after the sign-in. The name says write, but it is the one rule for a call that needs a session, and the Pulp reads need one too. A `read*`
+Every `call*` function returns an `ApiResult`, so it can be run by `runWrite` of the auth controller: the call is made with the stored token, the log-in opens when the token is
+refused, and the call is replayed once after the log-in. The name says write, but it is the one rule for a call that needs a session, and the Pulp reads need one too. A `read*`
 function turns the `ApiResult` into the answer that a screen needs, and never throws.
 
 ## The three kinds of call
@@ -33,7 +33,7 @@ function turns the `ApiResult` into the answer that a screen needs, and never th
 ## The key of a posting
 
 Make the key **once**, when the operator is asked to save (`makeIdempotencyKey()`), and keep it until the call is answered. A Save that is pressed twice, or sent again after a timeout, or
-replayed after a sign-in, then makes one document. Make a new key when the operator starts a new document, and after `IDEMPOTENCY_KEY_REUSED`.
+replayed after a log-in, then makes one document. Make a new key when the operator starts a new document, and after `IDEMPOTENCY_KEY_REUSED`.
 
 ## What the tests keep equal
 

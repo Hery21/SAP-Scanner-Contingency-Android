@@ -50,8 +50,8 @@ describe('resolveApiBaseUrl: a valid URL', () => {
   it('ends without a slash, so a path that starts with a slash can be added', () => {
     const result = resolve('https://example.com/hana/')
     if (!result.ok) throw new Error('expected an accepted URL')
-    expect(result.baseUrl + '/api/v1/auth/sign-in').toBe(
-      'https://example.com/hana/api/v1/auth/sign-in',
+    expect(result.baseUrl + '/api/mobile/auth/login').toBe(
+      'https://example.com/hana/api/mobile/auth/login',
     )
   })
 })

@@ -22,7 +22,7 @@ export type RetryInfo = {
 
 export type ApiRequest = {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-  // Starts with a slash, for example /api/v1/auth/sign-in.
+  // Starts with a slash, for example /api/mobile/auth/login.
   path: string
   body?: unknown
   accessToken?: string

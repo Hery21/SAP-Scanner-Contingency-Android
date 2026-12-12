@@ -22,9 +22,9 @@ src/i18n/
 ```text
 const { messages, language, setLanguage, toggleLanguage } = useI18n()
 
-messages.signIn.title
+messages.logIn.title
 messages.errors[failure.code]
-format(messages.signIn.retrying, { attempt, maxAttempts })
+format(messages.logIn.retrying, { attempt, maxAttempts })
 ```
 
 ## Adding a text
@@ -43,4 +43,4 @@ format(messages.signIn.retrying, { attempt, maxAttempts })
 - A new language is added to `LANGUAGES` and `LANGUAGE_NAMES` in `languages.ts`, gets a locale file, and is added to `dictionaries.ts`.
 - The language is kept in memory and is not remembered after the app closes. The theme choice is the same. Both wait for the storage
   decision of Phase 5.
-- The provider is not in the root layout yet. Unit 1.8 puts it there, together with the sign-in route.
+- The provider is not in the root layout yet. Unit 1.8 puts it there, together with the log-in route.

@@ -18,7 +18,7 @@ The PRD is a guide, not a contract. Where this document differs from it, this do
 
 ## Non-goals
 
-- The real backend and the real sign-in (PLAN Phase 10).
+- The real backend and the real log-in (PLAN Phase 10).
 - Offline posting and sync.
 - iOS, web release, and the legacy stock-take (it has no specification).
 - Trying the app on a scanner, until there is one.
@@ -74,15 +74,15 @@ New fields in `src/spec/fields.ts`: Tare Weight, Target Quantity, Product Aging,
 
 ### 1.5 Contingency block
 
-- The sign-in answer gains `contingencyActive`.
-- When it is false, Home says contingency is not active and offers no transaction screen. Settings and sign-out stay.
+- The log-in answer gains `contingencyActive`.
+- When it is false, Home says contingency is not active and offers no transaction screen. Settings and log-out stay.
 - The post is also refused with a `CONTINGENCY_INACTIVE` error, because a session lasts 24 hours and the flag can be old.
 - The mock has a user for each state.
 
 ### 1.6 Saved draft
 
 - The form values, the scanned batches and the idempotency key are written to the device on every change, one draft per user and screen.
-- Opening the screen again restores them. A successful post and a sign-out delete them.
+- Opening the screen again restores them. A successful post and a log-out delete them.
 - Keeping the key means a post that is sent again after an app restart cannot make a second document.
 - Storage: `expo-file-system`.
 - PROGRESS.md notes a risk when a session expires during a post (the confirmation can be lost and the load posted twice). Reproduce it and fix it here.

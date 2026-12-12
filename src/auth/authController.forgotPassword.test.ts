@@ -46,7 +46,7 @@ describe('the auth controller: forgot password', () => {
     expect(world.seen.forgotPassword).toHaveLength(1)
   })
 
-  it('changes no state: nobody is signed in by it, and nothing is stored', async () => {
+  it('changes no state: nobody is logged in by it, and nothing is stored', async () => {
     const { controller, store } = setup()
     await controller.restore()
     const before = controller.getState()
@@ -55,9 +55,9 @@ describe('the auth controller: forgot password', () => {
     expect(await store.load()).toBeNull()
   })
 
-  it('leaves a session that is signed in as it is, and still sends no token', async () => {
+  it('leaves a session that is logged in as it is, and still sends no token', async () => {
     const { world, controller } = setup()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     const before = controller.getState()
     expect(before.status).toBe('signedIn')
     await controller.forgotPassword('someone-else')

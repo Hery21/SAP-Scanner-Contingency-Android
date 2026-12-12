@@ -1,6 +1,6 @@
 import type { Condition, UserProfile } from './types'
 
-// The part of the signed-in user that the specs need: the profile of MasterUser, as the sign-in answer gives it.
+// The part of the logged-in user that the specs need: the profile of MasterUser, as the log-in answer gives it.
 export type ProfileSource = {
   readonly whCode: string
   readonly whLoc: string

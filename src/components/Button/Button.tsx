@@ -9,7 +9,7 @@ export type ButtonProps = {
   // primary is filled with the primary colour; secondary is an outline with primary text. A disabled button is grey.
   variant?: ButtonVariant
   disabled?: boolean
-  // A button that is off but will be on in a moment (the sign-in): drawn in its colour, faded, and not grey.
+  // A button that is off but will be on in a moment (the log-in): drawn in its colour, faded, and not grey.
   faded?: boolean
   // Shows a spinner and ignores presses, for a call that is under way.
   loading?: boolean

@@ -23,7 +23,7 @@ export type FormFieldProps = {
   onBlur?: (id: string) => void
   // The error to show, already decided by the form (shownErrors), or null.
   error: Localized | null
-  // The signed-in user: WH Code and WH Location are filled from the account.
+  // The logged-in user: WH Code and WH Location are filled from the account.
   user: UserProfile
   // The choices that the server gave for the Special Grade dropdown. None until the app has them.
   grades?: readonly Option[]
@@ -85,8 +85,8 @@ export function FormField({
         value={value}
         onChangeText={(text) => onChange(field.id, text)}
         onBlur={() => onBlur?.(field.id)}
-        showLabel={messages.signIn.showPassword}
-        hideLabel={messages.signIn.hidePassword}
+        showLabel={messages.logIn.showPassword}
+        hideLabel={messages.logIn.hidePassword}
         error={errorText}
         disabled={disabled}
         autoCapitalize="none"

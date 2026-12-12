@@ -1,4 +1,4 @@
-import { createAuthController, type SignInPresenter } from './authController'
+import { createAuthController, type LogInPresenter } from './authController'
 import {
   HOUR_MS,
   NOW,
@@ -9,13 +9,13 @@ import {
   makePresenter,
   makeWorld,
   sessionOf,
-  signInBody,
+  logInBody,
   tokenExpiredBody,
   validationErrorBody,
   writeCall,
   type Routes,
 } from './authTestSupport'
-import type { Session } from './parseSignInResponse'
+import type { Session } from './parseLogInResponse'
 import { createMemoryAdapter, createSessionStore, type SessionStore } from './sessionStore'
 
 const SAVED = { kind: 'done', result: { ok: true, status: 200, body: { saved: true } } }
@@ -27,7 +27,7 @@ type Options = {
   routes?: Routes
   events?: string[]
   // undefined: a presenter that notes open and close in events. null: no presenter at all.
-  presenter?: SignInPresenter | null
+  presenter?: LogInPresenter | null
   store?: SessionStore
 }
 
@@ -54,20 +54,20 @@ describe('auth controller: restoring the stored session', () => {
     expect(controller.getState()).toEqual({ status: 'unknown', session: null })
   })
 
-  it('is signed out when nothing is stored', async () => {
+  it('is logged out when nothing is stored', async () => {
     const { controller } = await setup()
     await controller.restore()
     expect(controller.getState()).toEqual({ status: 'signedOut', session: null })
   })
 
-  it('is signed in with the stored session', async () => {
+  it('is logged in with the stored session', async () => {
     const stored = sessionOf('token-old')
     const { controller } = await setup({ stored })
     await controller.restore()
     expect(controller.getState()).toEqual({ status: 'signedIn', session: stored })
   })
 
-  it('is signed out when the stored session has expired', async () => {
+  it('is logged out when the stored session has expired', async () => {
     const { controller } = await setup({ stored: sessionOf('token-old', -HOUR_MS) })
     await controller.restore()
     expect(controller.getState().status).toBe('signedOut')
@@ -81,7 +81,7 @@ describe('auth controller: restoring the stored session', () => {
     expect(load).toHaveBeenCalledTimes(1)
   })
 
-  it('does not overwrite a sign-in that finished while the store was still loading', async () => {
+  it('does not overwrite a log-in that finished while the store was still loading', async () => {
     const base = createSessionStore(createMemoryAdapter(), () => NOW)
     const slow: SessionStore = {
       ...base,
@@ -93,7 +93,7 @@ describe('auth controller: restoring the stored session', () => {
     }
     const { controller } = await setup({ store: slow })
     const restored = controller.restore()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     await restored
     expect(controller.getState().session?.accessToken).toBe('token-new')
   })
@@ -119,7 +119,7 @@ describe('auth controller: listeners', () => {
     await controller.restore()
     expect(listener).toHaveBeenCalledTimes(1)
     unsubscribe()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(listener).toHaveBeenCalledTimes(1)
   })
 
@@ -131,98 +131,98 @@ describe('auth controller: listeners', () => {
   })
 })
 
-describe('auth controller: signing in', () => {
+describe('auth controller: logging in', () => {
   it('signs in, keeps the session in memory and in the store', async () => {
     const { controller, store } = await setup()
     await controller.restore()
-    const outcome = await controller.signIn(credentials)
+    const outcome = await controller.logIn(credentials)
     expect(outcome.ok).toBe(true)
     expect(controller.getState()).toEqual({ status: 'signedIn', session: sessionOf('token-new') })
     expect(await store.load()).toEqual(sessionOf('token-new'))
   })
 
-  it('reports a failed sign-in with its code, and changes nothing', async () => {
+  it('reports a failed log-in with its code, and changes nothing', async () => {
     const { controller, store } = await setup({
-      routes: { signIn: [{ status: 401, body: invalidCredentialsBody() }] },
+      routes: { logIn: [{ status: 401, body: invalidCredentialsBody() }] },
     })
     await controller.restore()
-    const outcome = await controller.signIn(credentials)
+    const outcome = await controller.logIn(credentials)
     expect(outcome).toEqual({ ok: false, error: { code: 'INVALID_CREDENTIALS', status: 401 } })
     expect(controller.getState()).toEqual({ status: 'signedOut', session: null })
     expect(await store.load()).toBeNull()
   })
 
-  it('stays signed in for this run when the session cannot be saved', async () => {
+  it('stays logged in for this run when the session cannot be saved', async () => {
     const base = createSessionStore(createMemoryAdapter(), () => NOW)
     const { controller } = await setup({ store: { ...base, save: () => Promise.resolve(false) } })
-    const outcome = await controller.signIn(credentials)
+    const outcome = await controller.logIn(credentials)
     expect(outcome.ok).toBe(true)
     expect(controller.getState().status).toBe('signedIn')
   })
 
   it('makes one call when it is asked twice at once, so that a double tap counts once towards a lockout', async () => {
     const { controller, world } = await setup()
-    const first = controller.signIn(credentials)
-    const second = controller.signIn(credentials)
+    const first = controller.logIn(credentials)
+    const second = controller.logIn(credentials)
     expect(second).toBe(first)
     await first
-    expect(world.seen.signIn).toHaveLength(1)
+    expect(world.seen.logIn).toHaveLength(1)
   })
 
   it('makes a new call once the earlier one has finished', async () => {
     const { controller, world } = await setup()
-    await controller.signIn(credentials)
-    await controller.signIn(credentials)
-    expect(world.seen.signIn).toHaveLength(2)
+    await controller.logIn(credentials)
+    await controller.logIn(credentials)
+    expect(world.seen.logIn).toHaveLength(2)
   })
 
   it('never keeps the password', async () => {
     const { controller } = await setup()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(JSON.stringify(controller.getState())).not.toContain(credentials.password)
   })
 })
 
-describe('auth controller: signing out', () => {
+describe('auth controller: logging out', () => {
   it('signs out here first, then tells the server with the token', async () => {
     const { controller, store, world } = await setup({ stored: sessionOf('token-old') })
     await controller.restore()
-    await controller.signOut()
+    await controller.logOut()
     expect(controller.getState()).toEqual({ status: 'signedOut', session: null })
     expect(await store.load()).toBeNull()
     await flush()
-    expect(world.seen.signOut).toHaveLength(1)
-    expect(world.seen.signOut[0]?.headers.Authorization).toBe('Bearer token-old')
+    expect(world.seen.logOut).toHaveLength(1)
+    expect(world.seen.logOut[0]?.headers.Authorization).toBe('Bearer token-old')
   })
 
-  it('is signed out here even when the server cannot be reached, and does not throw', async () => {
+  it('is logged out here even when the server cannot be reached, and does not throw', async () => {
     const { controller, store } = await setup({
       stored: sessionOf('token-old'),
-      routes: { signOut: [{ status: 500, body: undefined }] },
+      routes: { logOut: [{ status: 500, body: undefined }] },
     })
     await controller.restore()
-    await expect(controller.signOut()).resolves.toBeUndefined()
+    await expect(controller.logOut()).resolves.toBeUndefined()
     expect(controller.getState().status).toBe('signedOut')
     expect(await store.load()).toBeNull()
     await flush()
   })
 
-  it('makes no server call when nobody is signed in', async () => {
+  it('makes no server call when nobody is logged in', async () => {
     const { controller, world } = await setup()
-    await controller.signOut()
+    await controller.logOut()
     await flush()
-    expect(world.seen.signOut).toHaveLength(0)
+    expect(world.seen.logOut).toHaveLength(0)
   })
 
   it('still tells the server about a stored session that was not loaded yet', async () => {
     const { controller, world } = await setup({ stored: sessionOf('token-old') })
-    await controller.signOut()
+    await controller.logOut()
     await flush()
-    expect(world.seen.signOut[0]?.headers.Authorization).toBe('Bearer token-old')
+    expect(world.seen.logOut[0]?.headers.Authorization).toBe('Bearer token-old')
   })
 })
 
-describe('auth controller: a write when the user is signed in', () => {
+describe('auth controller: a write when the user is logged in', () => {
   it('makes the call once with the stored token, and opens no modal', async () => {
     const { controller, events, world, call } = await setup({ stored: sessionOf('token-old') })
     expect(await controller.runWrite(call)).toEqual(SAVED)
@@ -230,7 +230,7 @@ describe('auth controller: a write when the user is signed in', () => {
     expect(world.seen.write[0]?.headers.Authorization).toBe('Bearer token-old')
   })
 
-  it('reports a 403 as it is: once, with no modal, and the user stays signed in', async () => {
+  it('reports a 403 as it is: once, with no modal, and the user stays logged in', async () => {
     const { controller, events, world, call } = await setup({
       stored: sessionOf('token-old'),
       routes: { write: [{ status: 403, body: forbiddenBody() }] },
@@ -259,22 +259,22 @@ describe('auth controller: a write when the user is signed in', () => {
   })
 })
 
-describe('auth controller: a write when nobody is signed in', () => {
+describe('auth controller: a write when nobody is logged in', () => {
   it('opens the modal first and sends nothing', async () => {
     const { controller, events, world, call } = await setup()
     const running = controller.runWrite(call)
     await flush()
     expect(events).toEqual(['open'])
     expect(world.seen.write).toHaveLength(0)
-    controller.cancelSignIn()
+    controller.cancelLogIn()
     await running
   })
 
-  it('closes the modal after the sign-in and only then makes the call, once, with the new token', async () => {
+  it('closes the modal after the log-in and only then makes the call, once, with the new token', async () => {
     const { controller, events, world, call } = await setup()
     const running = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual(SAVED)
     expect(events).toEqual(['open', 'close', 'write token-new'])
     expect(world.seen.write).toHaveLength(1)
@@ -282,7 +282,7 @@ describe('auth controller: a write when nobody is signed in', () => {
 
   it('waits until the modal has finished closing before it makes the call', async () => {
     const events: string[] = []
-    const presenter: SignInPresenter = {
+    const presenter: LogInPresenter = {
       open: () => {
         events.push('open')
       },
@@ -295,7 +295,7 @@ describe('auth controller: a write when nobody is signed in', () => {
     const { controller, call } = await setup({ events, presenter })
     const running = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     await running
     expect(events).toEqual(['open', 'closing', 'closed', 'write token-new'])
   })
@@ -304,7 +304,7 @@ describe('auth controller: a write when nobody is signed in', () => {
     const { controller, events, world, call } = await setup()
     const running = controller.runWrite(call)
     await flush()
-    controller.cancelSignIn()
+    controller.cancelLogIn()
     expect(await running).toEqual(CANCELLED)
     expect(events).toEqual(['open'])
     expect(world.seen.write).toHaveLength(0)
@@ -313,18 +313,18 @@ describe('auth controller: a write when nobody is signed in', () => {
   it('keeps the modal open and the write waiting after a wrong password, and finishes after a right one', async () => {
     const { controller, events, call } = await setup({
       routes: {
-        signIn: [
+        logIn: [
           { status: 401, body: invalidCredentialsBody() },
-          { status: 200, body: signInBody('token-new') },
+          { status: 200, body: logInBody('token-new') },
         ],
       },
     })
     const running = controller.runWrite(call)
     await flush()
-    const wrong = await controller.signIn(credentials)
+    const wrong = await controller.logIn(credentials)
     expect(wrong).toEqual({ ok: false, error: { code: 'INVALID_CREDENTIALS', status: 401 } })
     expect(events).toEqual(['open'])
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual(SAVED)
     expect(events).toEqual(['open', 'close', 'write token-new'])
   })
@@ -335,7 +335,7 @@ describe('auth controller: a write when nobody is signed in', () => {
     })
     const running = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual({ kind: 'done', result: REFUSED })
     expect(events).toEqual(['open', 'close', 'write token-new'])
     expect(world.seen.write).toHaveLength(1)
@@ -351,7 +351,7 @@ describe('auth controller: a write whose token the server refuses (401)', () => 
     ],
   }
 
-  it('opens the modal, and after the sign-in closes it and replays the write once with the new token', async () => {
+  it('opens the modal, and after the log-in closes it and replays the write once with the new token', async () => {
     const { controller, events, world, call } = await setup({
       stored: sessionOf('token-old'),
       routes: refusedThenSaved,
@@ -359,7 +359,7 @@ describe('auth controller: a write whose token the server refuses (401)', () => 
     const running = controller.runWrite(call)
     await flush()
     expect(events).toEqual(['write token-old', 'open'])
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual(SAVED)
     expect(events).toEqual(['write token-old', 'open', 'close', 'write token-new'])
     expect(world.seen.write).toHaveLength(2)
@@ -375,7 +375,7 @@ describe('auth controller: a write whose token the server refuses (401)', () => 
     await flush()
     expect(controller.getState()).toEqual({ status: 'signedOut', session: null })
     expect(await store.load()).toBeNull()
-    controller.cancelSignIn()
+    controller.cancelLogIn()
     await running
   })
 
@@ -386,7 +386,7 @@ describe('auth controller: a write whose token the server refuses (401)', () => 
     })
     const running = controller.runWrite(call)
     await flush()
-    controller.cancelSignIn()
+    controller.cancelLogIn()
     expect(await running).toEqual(CANCELLED)
     expect(events).toEqual(['write token-old', 'open'])
     expect(world.seen.write).toHaveLength(1)
@@ -405,7 +405,7 @@ describe('auth controller: a write whose token the server refuses (401)', () => 
     })
     const running = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual({
       kind: 'done',
       result: { ok: false, error: { code: 'FORBIDDEN', status: 403 } },
@@ -421,7 +421,7 @@ describe('auth controller: a write whose token the server refuses (401)', () => 
     })
     const running = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual({ kind: 'done', result: REFUSED })
     expect(world.seen.write).toHaveLength(2)
     expect(events.filter((event) => event === 'open')).toHaveLength(1)
@@ -443,7 +443,7 @@ describe('auth controller: a write whose token the server refuses (401)', () => 
     const second = controller.runWrite(call)
     await flush()
     expect(events.filter((event) => event === 'open')).toHaveLength(1)
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await first).toEqual(SAVED)
     expect(await second).toEqual(SAVED)
     expect(events.filter((event) => event === 'open')).toHaveLength(1)
@@ -456,7 +456,7 @@ describe('auth controller: a write whose token the server refuses (401)', () => 
     ])
   })
 
-  it('uses a newer session instead of opening a modal when someone signed in while the call was out', async () => {
+  it('uses a newer session instead of opening a modal when someone logged in while the call was out', async () => {
     const { controller, events, world, call } = await setup({
       stored: sessionOf('token-old'),
       routes: {
@@ -468,7 +468,7 @@ describe('auth controller: a write whose token the server refuses (401)', () => 
     })
     const running = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual(SAVED)
     expect(events).toEqual(['write token-old', 'write token-new'])
     expect(world.seen.write).toHaveLength(2)
@@ -490,7 +490,7 @@ describe('auth controller: a session that expired while the app was open', () =>
     expect(world.seen.write).toHaveLength(0)
     expect(controller.getState().status).toBe('signedOut')
     expect(await store.load()).toBeNull()
-    controller.cancelSignIn()
+    controller.cancelLogIn()
     expect(await running).toEqual(CANCELLED)
   })
 })
@@ -505,7 +505,7 @@ describe('auth controller: a modal that cannot be shown or closed', () => {
   it('cancels the write when the modal cannot be opened, and can open it the next time', async () => {
     const events: string[] = []
     let attempts = 0
-    const presenter: SignInPresenter = {
+    const presenter: LogInPresenter = {
       open: () => {
         attempts += 1
         if (attempts === 1) throw new Error('The router is not ready.')
@@ -520,14 +520,14 @@ describe('auth controller: a modal that cannot be shown or closed', () => {
     const second = controller.runWrite(call)
     await flush()
     expect(events).toEqual(['open'])
-    controller.cancelSignIn()
+    controller.cancelLogIn()
     expect(await second).toEqual(CANCELLED)
     expect(world.seen.write).toHaveLength(0)
   })
 
-  it('still replays the write when the modal cannot be closed, because the user is signed in', async () => {
+  it('still replays the write when the modal cannot be closed, because the user is logged in', async () => {
     const events: string[] = []
-    const presenter: SignInPresenter = {
+    const presenter: LogInPresenter = {
       open: () => {
         events.push('open')
       },
@@ -538,29 +538,29 @@ describe('auth controller: a modal that cannot be shown or closed', () => {
     const { controller, call } = await setup({ events, presenter })
     const running = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual(SAVED)
     expect(events).toEqual(['open', 'write token-new'])
   })
 
-  it('does not throw when cancelSignIn is called with nothing waiting', async () => {
+  it('does not throw when cancelLogIn is called with nothing waiting', async () => {
     const { controller } = await setup()
-    expect(() => controller.cancelSignIn()).not.toThrow()
+    expect(() => controller.cancelLogIn()).not.toThrow()
   })
 
   it('closes only a modal that it opened', async () => {
     const { controller, events } = await setup()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(events).toEqual([])
   })
 })
 describe('auth controller: a dismissal while the modal is closing', () => {
-  // Closing the modal removes the sign-in screen, and the screen tells the controller that it was removed (cancelSignIn), as it does
-  // for the back arrow, the Android back button and a swipe down. That report must not cancel the write of a user who has just signed in.
+  // Closing the modal removes the log-in screen, and the screen tells the controller that it was removed (cancelLogIn), as it does
+  // for the back arrow, the Android back button and a swipe down. That report must not cancel the write of a user who has just logged in.
   it('does not cancel the write when the screen reports its own removal while the modal closes', async () => {
     const events: string[] = []
     let dismiss: () => void = () => undefined
-    const presenter: SignInPresenter = {
+    const presenter: LogInPresenter = {
       open: () => {
         events.push('open')
       },
@@ -572,10 +572,10 @@ describe('auth controller: a dismissal while the modal is closing', () => {
       },
     }
     const { controller, world, call } = await setup({ events, presenter })
-    dismiss = () => controller.cancelSignIn()
+    dismiss = () => controller.cancelLogIn()
     const running = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual(SAVED)
     expect(events).toEqual(['open', 'closing', 'closed', 'write token-new'])
     expect(world.seen.write).toHaveLength(1)
@@ -583,7 +583,7 @@ describe('auth controller: a dismissal while the modal is closing', () => {
   it('lets two writes that share the modal both go ahead when the removal is reported while it closes', async () => {
     const events: string[] = []
     let dismiss: () => void = () => undefined
-    const presenter: SignInPresenter = {
+    const presenter: LogInPresenter = {
       open: () => {
         events.push('open')
       },
@@ -595,21 +595,21 @@ describe('auth controller: a dismissal while the modal is closing', () => {
       },
     }
     const { controller, world, call } = await setup({ events, presenter })
-    dismiss = () => controller.cancelSignIn()
+    dismiss = () => controller.cancelLogIn()
     const first = controller.runWrite(call)
     const second = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await first).toEqual(SAVED)
     expect(await second).toEqual(SAVED)
     expect(events.filter((event) => event === 'open')).toHaveLength(1)
     expect(world.seen.write).toHaveLength(2)
   })
-  it('still cancels the write when the user dismisses the screen before signing in', async () => {
+  it('still cancels the write when the user dismisses the screen before logging in', async () => {
     const { controller, events, world, call } = await setup()
     const running = controller.runWrite(call)
     await flush()
-    controller.cancelSignIn()
+    controller.cancelLogIn()
     expect(await running).toEqual(CANCELLED)
     expect(events).toEqual(['open'])
     expect(world.seen.write).toHaveLength(0)
@@ -618,15 +618,15 @@ describe('auth controller: a dismissal while the modal is closing', () => {
     const { controller, call } = await setup()
     const running = controller.runWrite(call)
     await flush()
-    await controller.signIn(credentials)
+    await controller.logIn(credentials)
     expect(await running).toEqual(SAVED)
-    controller.cancelSignIn()
+    controller.cancelLogIn()
     expect(controller.getState().status).toBe('signedIn')
   })
-  it('changes nothing when the removal is reported with nothing waiting and nobody signing in', async () => {
+  it('changes nothing when the removal is reported with nothing waiting and nobody logging in', async () => {
     const { controller, events } = await setup()
     await controller.restore()
-    controller.cancelSignIn()
+    controller.cancelLogIn()
     expect(controller.getState().status).toBe('signedOut')
     expect(events).toEqual([])
   })

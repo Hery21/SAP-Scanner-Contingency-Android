@@ -25,13 +25,13 @@ x-enumDescriptions:
   INVALID_CREDENTIALS: The user name or password is not correct. Also used for an unknown user name.
   ACCOUNT_LOCKED: The account is locked, for example after too many failed attempts.
   ACCOUNT_INACTIVE: The account is no longer active.
-  ACCOUNT_DEACTIVATED: The account was deactivated after 30 days without a sign-in.
+  ACCOUNT_DEACTIVATED: The account was deactivated after 30 days without a log-in.
   PASSWORD_SETUP_REQUIRED: A local account has no password yet. A password-setup e-mail was sent.
   PASSWORD_NOT_RESETTABLE: The password of this account is kept in the company directory and cannot be reset through the app.
   DEVICE_NOT_ALLOWED: This account may not use the mobile app.
   TOKEN_INVALID: The access token is missing or malformed.
   TOKEN_EXPIRED: The access token has expired.
-  FORBIDDEN: The user is signed in but may not do this.
+  FORBIDDEN: The user is logged in but may not do this.
   CONTINGENCY_INACTIVE: Contingency is not active, so no transaction can be posted.
   AUTH_PROVIDER_UNAVAILABLE: The directory service that checks company passwords did not answer in time.
   BATCH_CONFLICT: At least one batch of a posting can no longer be loaded. Nothing was posted, and the batches are named in the answer.

@@ -1,8 +1,8 @@
 post:
   tags:
     - Auth
-  operationId: signIn
-  summary: Sign in with a company account
+  operationId: logIn
+  summary: Log in with a company account
   description: |
     Verifies the credentials and starts a session. The app calls this only when it must write data.
     Viewing and scanning never need it.
@@ -10,8 +10,8 @@ post:
     Rules for the backend:
     - The credentials are verified first. INVALID_CREDENTIALS is the same answer for an unknown user name and for a wrong password.
     - Account-state errors (locked, inactive, deactivated, password setup, device not allowed) are returned only after the credentials were verified, so they cannot be used to find out which user names exist.
-    - Repeated failed attempts count towards the same lockout rule as the web sign-in.
-    - A new sign-in replaces the previous token of the same user (one active session per user).
+    - Repeated failed attempts count towards the same lockout rule as the web log-in.
+    - A new log-in replaces the previous token of the same user (one active session per user).
     - The call to the directory (LDAP) has a timeout. If the directory does not answer, respond with AUTH_PROVIDER_UNAVAILABLE and never leave the request open.
   security: []
   requestBody:
@@ -19,20 +19,20 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../components/schemas/SignInRequest.yaml
+          $ref: ../components/schemas/LogInRequest.yaml
         examples:
           operator:
-            $ref: ../components/examples/auth.sign-in.json#/request
+            $ref: ../components/examples/auth.log-in.json#/request
   responses:
     '200':
-      description: Signed in.
+      description: Logged in.
       content:
         application/json:
           schema:
-            $ref: ../components/schemas/SignInResponse.yaml
+            $ref: ../components/schemas/LogInResponse.yaml
           examples:
             operator:
-              $ref: ../components/examples/auth.sign-in.json#/success
+              $ref: ../components/examples/auth.log-in.json#/success
     '400':
       $ref: ../components/responses/BadRequest.yaml
     '401':
@@ -43,24 +43,24 @@ post:
             $ref: ../components/schemas/ProblemDetails.yaml
           examples:
             invalidCredentials:
-              $ref: ../components/examples/auth.sign-in.json#/invalidCredentials
+              $ref: ../components/examples/auth.log-in.json#/invalidCredentials
     '403':
-      description: The credentials are correct but this account cannot sign in. The code says why.
+      description: The credentials are correct but this account cannot log in. The code says why.
       content:
         application/problem+json:
           schema:
             $ref: ../components/schemas/ProblemDetails.yaml
           examples:
             accountLocked:
-              $ref: ../components/examples/auth.sign-in.json#/accountLocked
+              $ref: ../components/examples/auth.log-in.json#/accountLocked
             accountInactive:
-              $ref: ../components/examples/auth.sign-in.json#/accountInactive
+              $ref: ../components/examples/auth.log-in.json#/accountInactive
             accountDeactivated:
-              $ref: ../components/examples/auth.sign-in.json#/accountDeactivated
+              $ref: ../components/examples/auth.log-in.json#/accountDeactivated
             passwordSetupRequired:
-              $ref: ../components/examples/auth.sign-in.json#/passwordSetupRequired
+              $ref: ../components/examples/auth.log-in.json#/passwordSetupRequired
             deviceNotAllowed:
-              $ref: ../components/examples/auth.sign-in.json#/deviceNotAllowed
+              $ref: ../components/examples/auth.log-in.json#/deviceNotAllowed
     '500':
       $ref: ../components/responses/InternalError.yaml
     '503':
@@ -71,4 +71,4 @@ post:
             $ref: ../components/schemas/ProblemDetails.yaml
           examples:
             authProviderUnavailable:
-              $ref: ../components/examples/auth.sign-in.json#/authProviderUnavailable
+              $ref: ../components/examples/auth.log-in.json#/authProviderUnavailable

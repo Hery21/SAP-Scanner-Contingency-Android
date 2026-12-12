@@ -7,7 +7,7 @@ import { idMessages } from './locales/id'
 
 type Flat = Record<string, string>
 
-// { signIn: { title: 'Masuk' } } becomes { 'signIn.title': 'Masuk' }.
+// { logIn: { title: 'Masuk' } } becomes { 'logIn.title': 'Masuk' }.
 function flatten(value: unknown, prefix = ''): Flat {
   if (typeof value === 'string') return { [prefix]: value }
   if (typeof value !== 'object' || value === null) {
@@ -68,7 +68,7 @@ describe('dictionaries: both languages say the same things', () => {
   )
 
   it('keeps the numbers in the retry text, in both languages', () => {
-    for (const message of [idText('signIn.retrying'), enText('signIn.retrying')]) {
+    for (const message of [idText('logIn.retrying'), enText('logIn.retrying')]) {
       expect(placeholdersOf(message)).toEqual(['attempt', 'maxAttempts'])
     }
   })

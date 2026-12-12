@@ -1,5 +1,5 @@
-import signInExamples from '../../api/components/examples/auth.sign-in.json'
-import { parseSignInResponse, type Session } from './parseSignInResponse'
+import logInExamples from '../../api/components/examples/auth.log-in.json'
+import { parseLogInResponse, type Session } from './parseLogInResponse'
 import {
   EXPIRY_MARGIN_MS,
   SESSION_KEY,
@@ -11,14 +11,14 @@ import {
 } from './sessionStore'
 
 type ContractExample = { summary: string; value: unknown }
-const examples: Record<string, ContractExample> = signInExamples
+const examples: Record<string, ContractExample> = logInExamples
 
 const NOW = Date.parse('2026-10-30T00:00:00.000Z')
 const HOUR_MS = 60 * 60 * 1000
 
 // A real session: the contract success example, read by the parser.
 function exampleSession(expiresInMs = 24 * HOUR_MS): Session {
-  const result = parseSignInResponse(200, examples.success?.value)
+  const result = parseLogInResponse(200, examples.success?.value)
   if (!result.ok) throw new Error('The contract success example must parse')
   return { ...result.session, expiresAt: new Date(NOW + expiresInMs).toISOString() }
 }
@@ -253,7 +253,7 @@ describe('session store: storage that fails', () => {
 })
 
 describe('session store: calls run one after the other', () => {
-  it('keeps a sign-out that comes right after a sign-in', async () => {
+  it('keeps a log-out that comes right after a log-in', async () => {
     const inner = createMemoryAdapter()
     const store = newStore(slowWrite(inner, 30))
     const saved = store.save(exampleSession())
@@ -263,7 +263,7 @@ describe('session store: calls run one after the other', () => {
     expect(await store.load()).toBeNull()
   })
 
-  it('keeps a sign-in that comes right after a sign-out', async () => {
+  it('keeps a log-in that comes right after a log-out', async () => {
     const inner = createMemoryAdapter()
     const store = newStore(slowWrite(inner, 30))
     const session = exampleSession()

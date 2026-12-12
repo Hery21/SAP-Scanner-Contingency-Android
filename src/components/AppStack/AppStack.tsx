@@ -1,12 +1,12 @@
 import { Stack } from 'expo-router'
 import { useAuth } from '../../auth/useAuth'
 import { HeaderActions } from '../HeaderActions/HeaderActions'
-import { createSignInScreenOptions } from '../../navigation/signInHeader'
+import { createLogInScreenOptions } from '../../navigation/logInHeader'
 import { APP_TITLE, createStackOptions } from '../../navigation/stackOptions'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-// The navigator, with the login gate. The screens of the app exist only for a signed-in user, and the sign-in only for a user who is not:
-// a cold start, a sign-out and a session that expired all land on the sign-in, and signing in lands on Home.
+// The navigator, with the login gate. The screens of the app exist only for a logged-in user, and the log-in only for a user who is not:
+// a cold start, a log-out and a session that expired all land on the log-in, and logging in lands on Home.
 export function AppStack() {
   const { theme } = useAppTheme()
   const { status } = useAuth()
@@ -25,7 +25,7 @@ export function AppStack() {
         <Stack.Screen name="not-available" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" options={createSignInScreenOptions(theme)} />
+        <Stack.Screen name="log-in" options={createLogInScreenOptions(theme)} />
       </Stack.Protected>
     </Stack>
   )

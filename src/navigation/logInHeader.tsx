@@ -4,21 +4,21 @@ import { useAppTheme } from '../theme/useAppTheme'
 import { APP_TITLE } from './stackOptions'
 import { View } from 'react-native'
 
-// The options of the sign-in screen of the stack: a modal with a see-through header, so that the picture runs under it, with the language
-// and theme controls on the right and no back button (the sign-in is the only screen of a user who is signed out).
+// The options of the log-in screen of the stack: a modal with a see-through header, so that the picture runs under it, with the language
+// and theme controls on the right and no back button (the log-in is the only screen of a user who is logged out).
 // The title is still set, for the system (the label of the screen, and what the back button of iOS would say).
-// The language toggle of the sign-in header, with a gap at its right end. The gap is the padding of the screen, so that the toggle lines
+// The language toggle of the log-in header, with a gap at its right end. The gap is the padding of the screen, so that the toggle lines
 // up with the right edge of the card below it. It is on this box and not in LanguageToggle, which stays a plain control. The native header
 // may add some space of its own on a platform, and the gap is added to that.
-export function SignInHeaderRight() {
+export function LogInHeaderRight() {
   const { theme } = useAppTheme()
   return (
-    <View testID="sign-in-header-right" style={{ marginRight: theme.layout.screenPadding }}>
+    <View testID="log-in-header-right" style={{ marginRight: theme.layout.screenPadding }}>
       <HeaderActions />
     </View>
   )
 }
-export function createSignInScreenOptions(theme: AppTheme) {
+export function createLogInScreenOptions(theme: AppTheme) {
   return {
     presentation: 'modal' as const,
     title: APP_TITLE,
@@ -28,6 +28,6 @@ export function createSignInScreenOptions(theme: AppTheme) {
     headerStyle: { backgroundColor: 'transparent' },
     headerTintColor: theme.colors.text,
     headerBackVisible: false,
-    headerRight: () => <SignInHeaderRight />,
+    headerRight: () => <LogInHeaderRight />,
   }
 }

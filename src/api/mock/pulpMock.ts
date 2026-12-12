@@ -37,13 +37,13 @@ export const MOCK_NETWORK_DOWN = 'NETDOWN'
 export const MOCK_SLOW = 'SLOW'
 
 export const PULP_PATHS = {
-  grades: '/api/v1/master/special-grades',
-  material: '/api/v1/pulp/validate-material',
-  batch: '/api/v1/pulp/validate-batch',
-  iwi: '/api/v1/pulp/validate-iwi',
-  materialInIwi: '/api/v1/pulp/validate-material-in-iwi',
-  iwiBatches: '/api/v1/pulp/iwi-batches',
-  loadings: '/api/v1/pulp/loadings',
+  grades: '/api/mobile/master/special-grades',
+  material: '/api/mobile/pulp/validate-material',
+  batch: '/api/mobile/pulp/validate-batch',
+  iwi: '/api/mobile/pulp/validate-iwi',
+  materialInIwi: '/api/mobile/pulp/validate-material-in-iwi',
+  iwiBatches: '/api/mobile/pulp/iwi-batches',
+  loadings: '/api/mobile/pulp/loadings',
 } as const
 
 type UnknownRecord = Record<string, unknown>

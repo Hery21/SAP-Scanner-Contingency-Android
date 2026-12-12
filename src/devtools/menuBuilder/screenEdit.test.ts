@@ -66,7 +66,7 @@ describe('newScreen', () => {
     expect(spec.id).toBe('apr.loadingNew')
     expect(spec.title).toEqual(TITLE)
     expect(spec.post.loadingType).toBe(4)
-    expect(spec.post.path).toBe('/api/v1/pulp/loadings')
+    expect(spec.post.path).toBe('/api/mobile/pulp/loadings')
   })
 
   it('has the number of the document in both success texts', () => {

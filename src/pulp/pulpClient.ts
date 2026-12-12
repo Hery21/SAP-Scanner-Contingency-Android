@@ -1,6 +1,6 @@
 // The calls of the Pulp loading screens: the checks at a scan, the list of an IWI, the special grades, and the posting. The contract is
 // api/openapi.yaml, and the screens are the specs of src/modules. Every function here returns an ApiResult, so that the auth controller can run it
-// (runWrite: it makes the call with the stored token, opens the sign-in when the token is refused, and replays the call once). A read* function turns an
+// (runWrite: it makes the call with the stored token, opens the log-in when the token is refused, and replays the call once). A read* function turns an
 // ApiResult into the answer that a screen needs, and it never throws. The server's own text is never kept.
 import type { ApiFailure } from '../api/apiErrors'
 import {
@@ -16,13 +16,13 @@ import type { CheckId, Lookup, Option, ScreenSpec, Values } from '../spec/types'
 
 // Keep these equal to the paths of the contract. pulpContract.test.ts checks that they are there.
 export const CHECK_PATHS: Readonly<Record<CheckId, string>> = {
-  material: '/api/v1/pulp/validate-material',
-  materialInIwi: '/api/v1/pulp/validate-material-in-iwi',
-  iwi: '/api/v1/pulp/validate-iwi',
-  batch: '/api/v1/pulp/validate-batch',
-  batchesByIwi: '/api/v1/pulp/iwi-batches',
+  material: '/api/mobile/pulp/validate-material',
+  materialInIwi: '/api/mobile/pulp/validate-material-in-iwi',
+  iwi: '/api/mobile/pulp/validate-iwi',
+  batch: '/api/mobile/pulp/validate-batch',
+  batchesByIwi: '/api/mobile/pulp/iwi-batches',
 }
-export const SPECIAL_GRADES_PATH = '/api/v1/master/special-grades'
+export const SPECIAL_GRADES_PATH = '/api/mobile/master/special-grades'
 
 // A check at a scan has a short timeout and is made once: a person is waiting at a scanner, and three attempts of 15 seconds would be a minute. If it
 // fails the operator scans again.
@@ -136,7 +136,7 @@ function readConflictBatches(body: unknown): readonly string[] | null {
 
 // Posts a loading. This goes through performCall and not callApi, because a BATCH_CONFLICT has to bring the batches that cannot be loaded, which callApi
 // does not keep. The posting is tried again by the client like any call (a failed connection, a server error): that is safe because every attempt, and
-// every replay after a sign-in, sends the same Idempotency-Key, and the backend makes one document for it. The key is made once, when the operator is
+// every replay after a log-in, sends the same Idempotency-Key, and the backend makes one document for it. The key is made once, when the operator is
 // asked to save (makeIdempotencyKey), and kept until the call is answered.
 export async function callPostLoading(
   deps: ApiClientDeps,

@@ -3,12 +3,12 @@ import { Polygon, Rect, Stop } from 'react-native-svg'
 import { TOGGLE_THEME, ThemeToggle } from '../../components/componentTestSupport'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { darkPalette, lightPalette } from '../../theme/tokens'
-import { SignInPhotoOverlay } from './SignInPhotoOverlay'
+import { LogInPhotoOverlay } from './LogInPhotoOverlay'
 
 function renderOverlay() {
   render(
     <ThemeProvider>
-      <SignInPhotoOverlay />
+      <LogInPhotoOverlay />
       <ThemeToggle />
     </ThemeProvider>,
   )
@@ -18,10 +18,10 @@ const fadeStops = () => screen.UNSAFE_getAllByType(Stop)
 const fadeStart = () => fadeStops()[0]
 const tint = () => screen.UNSAFE_getAllByType(Rect)[0]
 
-describe('SignInPhotoOverlay', () => {
+describe('LogInPhotoOverlay', () => {
   it('is decoration: a screen reader skips it and a finger goes through it', () => {
     renderOverlay()
-    const overlay = screen.getByTestId('sign-in-photo-overlay', { includeHiddenElements: true })
+    const overlay = screen.getByTestId('log-in-photo-overlay', { includeHiddenElements: true })
     expect(overlay.props.accessibilityElementsHidden).toBe(true)
     expect(overlay.props.importantForAccessibility).toBe('no-hide-descendants')
     expect(overlay.props.pointerEvents).toBe('none')

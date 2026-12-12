@@ -28,7 +28,7 @@ export type MenuScreenProps = {
 export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScreenProps) {
   const { theme } = useAppTheme()
   const { language, messages } = useI18n()
-  const { session, signOut } = useAuth()
+  const { session, logOut } = useAuth()
   const root = session === null ? null : visibleMenu(MENU, userProfileOf(session.user))
   const found = root === null ? null : resolvePath(root, path)
   // The same place in the whole menu: it is there although the user may not use it.
@@ -210,11 +210,11 @@ export function MenuScreen({ path, onNavigate, showDevTools = __DEV__ }: MenuScr
             </Text>
           ) : null}
           <Button
-            label={messages.home.signOut}
+            label={messages.home.logOut}
             variant="secondary"
-            // The saved scans of this user go at sign-out, not when the session only expires.
+            // The saved scans of this user go at log-out, not when the session only expires.
             onPress={() =>
-              void defaultDraftStore.clearUser(session.user.employeeId).then(() => signOut())
+              void defaultDraftStore.clearUser(session.user.employeeId).then(() => logOut())
             }
           />
         </>

@@ -257,7 +257,7 @@ Use a generous hit area even when the visible icon is smaller.
 All screen layouts below apply to both light and dark modes. Use the
 colour tokens in Section 2 for the corresponding theme.
 
-### 6.1 Sign In
+### 6.1 Log In
 
 **Top to bottom:**
 
@@ -311,7 +311,7 @@ reference.
 3.  Signed-in operator card:
     -   Blue surface or blue gradient.
     -   White circular user icon.
-    -   `Signed in as` and `Example Operator`.
+    -   `Logged in as` and `Example Operator`.
     -   Approximately 54dp high.
     -   14dp corners.
 4.  Six task tiles in a two-column, three-row grid:
@@ -330,7 +330,7 @@ reference.
   Row 3, left     BIN TO BIN   Transfer arrows
   Row 3, right    IHP          Storage box
 
-5.  Sign out:
+5.  Log out:
     -   Full-width outlined blue button.
     -   44--48dp high.
     -   At the bottom of the scrollable content.
@@ -733,7 +733,7 @@ Use only where the reference shows the curved blue footer treatment.
 
   Home header             Plain title             Warehouse hero image
 
-  User identity           Small text              Blue signed-in operator
+  User identity           Small text              Blue logged-in operator
                                                   card
 
   Pulp submenu            Outlined list           Contextual hero card
@@ -764,7 +764,7 @@ The following elements are defining features and should not be removed:
 
 1.  Two-column task tile grid.
 2.  Contextual industrial photography.
-3.  Blue signed-in operator card.
+3.  Blue logged-in operator card.
 4.  Raised section cards for form grouping.
 5.  Prominent two-step indicator.
 6.  Dedicated scan instruction card.
@@ -787,17 +787,17 @@ App
     │   ├── LanguageSelector
     │   └── ThemeToggle
     │
-    ├── SignInScreen
+    ├── LogInScreen
     │   ├── BrandHeader
     │   ├── WarehouseIllustration
-    │   └── SignInCard
+    │   └── LogInCard
     │
     ├── HomeScreen
     │   ├── WarehouseHero
     │   ├── OperatorCard
     │   ├── TaskGrid
     │   │   └── TaskTile
-    │   └── SignOutButton
+    │   └── LogOutButton
     │
     ├── PulpScreen
     │   ├── PulpHero
@@ -838,15 +838,15 @@ App
 -   [ ] Theme control is present in the top bar.
 -   [ ] Blue `#1A73E8` is the light-theme brand primary.
 
-### Sign In and navigation
+### Log In and navigation
 
--   [ ] Sign-in illustration / warehouse visual follows the reference.
+-   [ ] Log-in illustration / warehouse visual follows the reference.
 -   [ ] Username and password fields have leading icons.
 -   [ ] Password visibility toggle has eye-on and eye-off states.
 -   [ ] Masuk is the primary action.
 -   [ ] Home contains six task tiles in a two-column grid.
 -   [ ] Each task has its own icon.
--   [ ] Sign out is at the bottom of Home content.
+-   [ ] Log out is at the bottom of Home content.
 -   [ ] Pulp submenu contains all three Loading options.
 
 ### Loading IWI Step 1

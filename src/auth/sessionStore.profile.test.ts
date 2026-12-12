@@ -1,14 +1,14 @@
-import signInExamples from '../../api/components/examples/auth.sign-in.json'
-import { parseSignInResponse, type Session } from './parseSignInResponse'
+import logInExamples from '../../api/components/examples/auth.log-in.json'
+import { parseLogInResponse, type Session } from './parseLogInResponse'
 import { STORAGE_VERSION, createMemoryAdapter, createSessionStore } from './sessionStore'
 
 // The profile of the user is stored with the session. The stored shape changed, so an older value is removed and the operator signs in again: without
-// that, a session that was stored before the profile existed would sign in a user whom the menu knows nothing about.
+// that, a session that was stored before the profile existed would log in a user whom the menu knows nothing about.
 const NOW = Date.parse('2026-11-17T00:00:00.000Z')
 const HOUR_MS = 60 * 60 * 1000
 
 function session(profile: { whCode?: string; whLoc?: string; loading?: boolean } = {}): Session {
-  const result = parseSignInResponse(200, signInExamples.success.value)
+  const result = parseLogInResponse(200, logInExamples.success.value)
   if (!result.ok) throw new Error('The contract success example must parse')
   return {
     ...result.session,

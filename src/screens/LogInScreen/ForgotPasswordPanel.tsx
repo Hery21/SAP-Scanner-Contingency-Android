@@ -10,7 +10,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { LinkButton } from './LinkButton'
 
-// A directory account is not a failure of the call: the server answered, and what it says is for the user to read, like the password setup of the sign-in.
+// A directory account is not a failure of the call: the server answered, and what it says is for the user to read, like the password setup of the log-in.
 // So is the 202. Both are shown as a notice, and every other answer as an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_NOT_RESETTABLE'
 
@@ -18,7 +18,7 @@ type ForgotPasswordPanelProps = {
   onBack: () => void
 }
 
-// What the card of the sign-in shows after "Forgot password?", in place of the sign-in form: the user name (its own, and empty), the button that sends the
+// What the card of the log-in shows after "Forgot password?", in place of the log-in form: the user name (its own, and empty), the button that sends the
 // request, and the way back. The server answers 202 for a Keycloak account and for a user name that it does not know, so the notice does not say that an
 // e-mail was sent. A directory account (409) and a locked account (403) are told so (api/paths/auth.forgot-password.yaml). The text of the server is never shown.
 export function ForgotPasswordPanel({ onBack }: ForgotPasswordPanelProps) {
@@ -57,7 +57,7 @@ export function ForgotPasswordPanel({ onBack }: ForgotPasswordPanelProps) {
             textAlign: 'center',
           }}
         >
-          {messages.signIn.forgotTitle}
+          {messages.logIn.forgotTitle}
         </Text>
         <Text
           testID="forgot-intro"
@@ -69,12 +69,12 @@ export function ForgotPasswordPanel({ onBack }: ForgotPasswordPanelProps) {
             textAlign: 'center',
           }}
         >
-          {messages.signIn.forgotIntro}
+          {messages.logIn.forgotIntro}
         </Text>
       </View>
       <View style={{ gap: theme.spacing.lg }}>
         <TextField
-          label={messages.signIn.userName}
+          label={messages.logIn.userName}
           value={userName}
           onChangeText={(text) => {
             setUserName(text)
@@ -100,7 +100,7 @@ export function ForgotPasswordPanel({ onBack }: ForgotPasswordPanelProps) {
               lineHeight: theme.typography.lineHeight.bodySmall,
             }}
           >
-            {format(messages.signIn.retrying, {
+            {format(messages.logIn.retrying, {
               attempt: retry.attempt,
               maxAttempts: retry.maxAttempts,
             })}
@@ -124,19 +124,19 @@ export function ForgotPasswordPanel({ onBack }: ForgotPasswordPanelProps) {
                 lineHeight: theme.typography.lineHeight.body,
               }}
             >
-              {result === 'sent' ? messages.signIn.forgotSent : messages.errors[result]}
+              {result === 'sent' ? messages.logIn.forgotSent : messages.errors[result]}
             </Text>
           </View>
         ) : null}
       </View>
       <Button
-        label={submitting ? messages.signIn.forgotSubmitting : messages.signIn.forgotSubmit}
+        label={submitting ? messages.logIn.forgotSubmitting : messages.logIn.forgotSubmit}
         onPress={() => void submit()}
         disabled={!canSubmit}
         loading={submitting}
         testID="forgot-submit"
       />
-      <LinkButton label={messages.signIn.forgotBack} onPress={onBack} testID="forgot-back" />
+      <LinkButton label={messages.logIn.forgotBack} onPress={onBack} testID="forgot-back" />
     </>
   )
 }

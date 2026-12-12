@@ -21,14 +21,14 @@ export type Session = {
 
 // UNEXPECTED_RESPONSE is raised by the app and never sent by the server: the answer broke the contract
 // (a body that is not JSON, a missing field, a code the app does not know).
-export type SignInErrorCode = ErrorCode | 'UNEXPECTED_RESPONSE'
+export type LogInErrorCode = ErrorCode | 'UNEXPECTED_RESPONSE'
 
-export type SignInFailure = {
-  code: SignInErrorCode
+export type LogInFailure = {
+  code: LogInErrorCode
   status: number
 }
 
-export type SignInResult = { ok: true; session: Session } | { ok: false; error: SignInFailure }
+export type LogInResult = { ok: true; session: Session } | { ok: false; error: LogInFailure }
 
 type UnknownRecord = Record<string, unknown>
 
@@ -86,12 +86,12 @@ function readErrorCode(body: unknown): ErrorCode | null {
   return isErrorCode(code) ? code : null
 }
 
-function failure(code: SignInErrorCode, status: number): SignInResult {
+function failure(code: LogInErrorCode, status: number): LogInResult {
   return { ok: false, error: { code, status } }
 }
 
 // status is the HTTP status of the response; body is the parsed JSON, or whatever came back if it was not JSON.
-export function parseSignInResponse(status: number, body: unknown): SignInResult {
+export function parseLogInResponse(status: number, body: unknown): LogInResult {
   if (status >= 200 && status < 300) {
     const session = readSession(body)
     return session ? { ok: true, session } : failure('UNEXPECTED_RESPONSE', status)

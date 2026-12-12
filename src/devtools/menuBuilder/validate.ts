@@ -228,9 +228,9 @@ export function validateState(state: BuilderState, around: Surroundings): Proble
     } else {
       lookupOf(where, 'the list that the server gives', scan.load, ids, null)
     }
-    if (!spec.post.path.startsWith('/api/v1/'))
-      add('error', where, 'the path of the posting must start with /api/v1/')
-    else if (spec.post.path !== '/api/v1/pulp/loadings')
+    if (!spec.post.path.startsWith('/api/mobile/'))
+      add('error', where, 'the path of the posting must start with /api/mobile/')
+    else if (spec.post.path !== '/api/mobile/pulp/loadings')
       add(
         'warning',
         where,

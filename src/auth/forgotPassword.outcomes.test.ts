@@ -1,13 +1,13 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import signInExamples from '../../api/components/examples/auth.sign-in.json'
+import logInExamples from '../../api/components/examples/auth.log-in.json'
 import { makeDeps, problemOf, type ContractExample } from '../api/testSupport'
 import { enMessages } from '../i18n/locales/en'
 import { idMessages } from '../i18n/locales/id'
 import { forgotPassword } from './authClient'
 
-const examples: Record<string, ContractExample> = signInExamples
+const examples: Record<string, ContractExample> = logInExamples
 const USER_NAME = 'operator'
 const directoryAccount = {
   title: 'Password not resettable',
@@ -19,9 +19,9 @@ const directoryAccount = {
 describe('forgot password: the contract has the two answers', () => {
   const path = readFileSync(resolve(process.cwd(), 'api/paths/auth.forgot-password.yaml'), 'utf8')
 
-  it('answers a locked account with 403, from the example of the sign-in', () => {
+  it('answers a locked account with 403, from the example of the log-in', () => {
     expect(path).toMatch(/^\s+["']?403["']?:/m)
-    expect(path).toContain('auth.sign-in.json#/accountLocked')
+    expect(path).toContain('auth.log-in.json#/accountLocked')
   })
 
   it('answers a directory account with 409 PASSWORD_NOT_RESETTABLE', () => {

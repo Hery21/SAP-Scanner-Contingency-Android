@@ -80,7 +80,7 @@ On one device, the scanner if you have it:
 
 1. Install it: `adb install -r hana-contigency-1.0.1-2.apk`. The `-r` replaces the app and keeps its data.
 2. Open the Data tab. There must be **no** development tools card.
-3. Sign in. It must reach the real backend.
+3. Log in. It must reach the real backend.
 4. Scan a barcode. It appears, and the device gives its short vibration.
 5. Look at the version: `adb shell dumpsys package com.rapp.hana_contigency | Select-String version` must show the version and the versionCode that you built.
 

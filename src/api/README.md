@@ -1,7 +1,7 @@
 # The API client and the mock API
 
 The app talks to the backend through one client (`callApi.ts`, `sendOnce.ts`, `retryPolicy.ts`). The contract is in `api/openapi.yaml`, and
-it has two calls so far: sign-in and sign-out. The backend is not ready yet, so in development the app can run **without** it.
+it has two calls so far: log-in and log-out. The backend is not ready yet, so in development the app can run **without** it.
 
 ## The two modes
 
@@ -9,7 +9,7 @@ it has two calls so far: sign-in and sign-out. The backend is not ready yet, so 
 
 | Mode | What the app does | When to use it |
 | --- | --- | --- |
-| `mock` | Answers sign-in and sign-out by itself, from the contract examples. No server, no network. | The backend is not ready, or you are on a device that cannot reach your computer (a scanner). **This is the default in development.** |
+| `mock` | Answers log-in and log-out by itself, from the contract examples. No server, no network. | The backend is not ready, or you are on a device that cannot reach your computer (a scanner). **This is the default in development.** |
 | `live` | Calls the real backend at `EXPO_PUBLIC_API_URL`. | The backend is ready. |
 
 The rules, which tests keep:
@@ -45,15 +45,15 @@ contract examples (`api/components/examples`), so the mock cannot drift from the
 | `invalid` | Wrong user name or password |
 | `locked` | Account locked |
 | `inactive` | Account no longer active |
-| `deactivated` | Account deactivated after 30 days without a sign-in |
+| `deactivated` | Account deactivated after 30 days without a log-in |
 | `newuser` | Password not set yet: an e-mail was sent |
 | `webonly` | The account cannot be used in the mobile app |
 | `directory` | The company password service did not answer (503, tried again) |
 | `broken` | The server had a problem (500, tried again) |
 | `badgateway` | A 502 HTML page from a proxy, not the contract |
-| `legacy` | The answer of the old signInMobile, not the contract |
+| `legacy` | The answer of the old logInMobile, not the contract |
 
-Any other user name is a wrong password. An empty user name or password is a validation error. Sign-out always works. Forgot password answers 202, with no body, for a user name that is well formed, except `locked` (403 ACCOUNT_LOCKED) and `ldap` (409 PASSWORD_NOT_RESETTABLE). `badgateway` and
+Any other user name is a wrong password. An empty user name or password is a validation error. Log-out always works. Forgot password answers 202, with no body, for a user name that is well formed, except `locked` (403 ACCOUNT_LOCKED) and `ldap` (409 PASSWORD_NOT_RESETTABLE). `badgateway` and
 `legacy` exist to prove that the app refuses what the contract does not allow.
 
 ## Three ways to run without the real backend
@@ -122,5 +122,5 @@ to do: the token says who is asking, and a call without a known token is 401.
 
 ## What it does not cover
 
-The upload of scans (Phase 5) needs its own replies in the mock when the contract has them. The mock server of `npm run mock:api` answers only sign-in and sign-out for
+The upload of scans (Phase 5) needs its own replies in the mock when the contract has them. The mock server of `npm run mock:api` answers only log-in and log-out for
 now: the Pulp calls are answered by the mock in the app.

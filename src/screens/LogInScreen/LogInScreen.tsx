@@ -25,28 +25,28 @@ import { APP_TITLE } from '../../navigation/stackOptions'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { ForgotPasswordPanel } from './ForgotPasswordPanel'
 import { LinkButton } from './LinkButton'
-import { SignInPhotoOverlay } from './SignInPhotoOverlay'
+import { LogInPhotoOverlay } from './LogInPhotoOverlay'
 
-const signInPhoto = require('../../../assets/images/1.webp') as number
+const logInPhoto = require('../../../assets/images/1.webp') as number
 
 // A password setup is not a failure: the server sent an e-mail, so the message is a notice and not an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
 
 // The card is as wide as the screen, up to this, so that it does not stretch over a tablet.
-export const SIGN_IN_CARD_MAX_WIDTH = 420
+export const LOG_IN_CARD_MAX_WIDTH = 420
 
 // The name of the app on two lines, as in the mockup. The text is the name of the app; only the break is new.
 const BRAND = APP_TITLE.replace(' ', '\n')
 
-// The form of the sign-in modal, in a card over the navy background: the name of the app, the illustration, the title, the reason,
+// The form of the log-in modal, in a card over the navy background: the name of the app, the illustration, the title, the reason,
 // the two fields and the button. The choice of the language is in the header of its route, which
-// the stack sets: see navigation/signInHeader.tsx. The illustration is hidden while the keyboard is open, so that the fields stay in
+// the stack sets: see navigation/logInHeader.tsx. The illustration is hidden while the keyboard is open, so that the fields stay in
 // view. The status bar is light, because the header above is navy in both colour schemes.
-export function SignInScreen() {
+export function LogInScreen() {
   const { theme } = useAppTheme()
   const insets = useSafeAreaInsets()
   const { messages } = useI18n()
-  const { signIn } = useAuth()
+  const { logIn } = useAuth()
   const keyboardVisible = useKeyboardVisible()
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
@@ -55,14 +55,14 @@ export function SignInScreen() {
   const [retry, setRetry] = useState<RetryInfo | null>(null)
   // The fields that were left once (unit 7.5). An empty one of them says that it is required, from then on.
   const [touched, setTouched] = useState({ userName: false, password: false })
-  // The panel of "Forgot password?" is shown in place of the sign-in form. The sign-in state above is kept while it is open.
+  // The panel of "Forgot password?" is shown in place of the log-in form. The log-in state above is kept while it is open.
   const [forgot, setForgot] = useState(false)
   const passwordInput = useRef<TextInput>(null)
   const canSubmit = !submitting && userName.trim() !== '' && password !== ''
   const userNameError =
-    touched.userName && userName.trim() === '' ? messages.signIn.userNameRequired : undefined
+    touched.userName && userName.trim() === '' ? messages.logIn.userNameRequired : undefined
   const passwordError =
-    touched.password && password === '' ? messages.signIn.passwordRequired : undefined
+    touched.password && password === '' ? messages.logIn.passwordRequired : undefined
   const notice = failure === NOTICE_CODE
 
   async function submit() {
@@ -74,7 +74,7 @@ export function SignInScreen() {
     setSubmitting(true)
     setFailure(null)
     setRetry(null)
-    const outcome = await signIn({ userName: userName.trim(), password }, { onRetry: setRetry })
+    const outcome = await logIn({ userName: userName.trim(), password }, { onRetry: setRetry })
     setRetry(null)
     setSubmitting(false)
     if (outcome.ok) {
@@ -86,7 +86,7 @@ export function SignInScreen() {
 
   return (
     <KeyboardAvoidingView
-      testID="sign-in-screen"
+      testID="log-in-screen"
       style={{ flex: 1, backgroundColor: theme.colors.background }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
@@ -114,7 +114,7 @@ export function SignInScreen() {
             }}
           >
             <Text
-              testID="sign-in-brand"
+              testID="log-in-brand"
               accessibilityRole="header"
               style={{
                 color: theme.colors.onPrimaryContainer,
@@ -129,12 +129,12 @@ export function SignInScreen() {
           </View>
           {keyboardVisible ? null : (
             <View
-              testID="sign-in-photo-box"
+              testID="log-in-photo-box"
               style={{ flex: 1, minHeight: theme.layout.menuButtonHeight, overflow: 'hidden' }}
             >
               <Image
-                testID="sign-in-photo"
-                source={signInPhoto}
+                testID="log-in-photo"
+                source={logInPhoto}
                 accessibilityIgnoresInvertColors
                 resizeMode="cover"
                 // Width and height too: without them a picture keeps the size of its file, and only its corner is seen.
@@ -144,15 +144,15 @@ export function SignInScreen() {
                   { top: theme.spacing.xs, width: '100%', height: '100%' },
                 ]}
               />
-              <SignInPhotoOverlay />
+              <LogInPhotoOverlay />
             </View>
           )}
         </View>
         <View
-          testID="sign-in-card"
+          testID="log-in-card"
           style={{
             width: '100%',
-            maxWidth: SIGN_IN_CARD_MAX_WIDTH,
+            maxWidth: LOG_IN_CARD_MAX_WIDTH,
             alignSelf: 'center',
             // The card rises over the bottom of the photo and has no border: its top corners are round, as in the mockup.
             marginTop: -theme.spacing.xl,
@@ -170,7 +170,7 @@ export function SignInScreen() {
             <>
               {/* The title "Masuk" is gone (unit 9.22): the name of the app above the photo is the heading. The reason under it stays switched off (unit 7.5). */}
               {/* <Text
-                testID="sign-in-reason"
+                testID="log-in-reason"
                 style={{
                   color: theme.colors.textSecondary,
                   fontFamily: theme.typography.family.regular,
@@ -179,11 +179,11 @@ export function SignInScreen() {
                   textAlign: 'center',
                 }}
               >
-                {messages.signIn.reason}
+                {messages.logIn.reason}
               </Text> */}
               <View style={{ gap: theme.spacing.lg }}>
                 <TextField
-                  label={messages.signIn.userName}
+                  label={messages.logIn.userName}
                   startAdornment={<Icon name="user" size={theme.layout.iconMedium} />}
                   value={userName}
                   onChangeText={(text) => {
@@ -199,18 +199,18 @@ export function SignInScreen() {
                   onSubmitEditing={() => passwordInput.current?.focus()}
                   error={userNameError}
                   onBlur={() => setTouched((current) => ({ ...current, userName: true }))}
-                  testID="sign-in-user-name"
+                  testID="log-in-user-name"
                 />
                 <PasswordField
-                  label={messages.signIn.password}
+                  label={messages.logIn.password}
                   startAdornment={<Icon name="lock" size={theme.layout.iconMedium} />}
                   value={password}
                   onChangeText={(text) => {
                     setPassword(text)
                     setFailure(null)
                   }}
-                  showLabel={messages.signIn.showPassword}
-                  hideLabel={messages.signIn.hidePassword}
+                  showLabel={messages.logIn.showPassword}
+                  hideLabel={messages.logIn.hidePassword}
                   disabled={submitting}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -221,12 +221,12 @@ export function SignInScreen() {
                   inputRef={passwordInput}
                   error={passwordError}
                   onBlur={() => setTouched((current) => ({ ...current, password: true }))}
-                  testID="sign-in-password"
+                  testID="log-in-password"
                 />
                 {retry !== null ? (
                   <Text
                     accessibilityLiveRegion="polite"
-                    testID="sign-in-retrying"
+                    testID="log-in-retrying"
                     style={{
                       color: theme.colors.textSecondary,
                       fontFamily: theme.typography.family.regular,
@@ -234,7 +234,7 @@ export function SignInScreen() {
                       lineHeight: theme.typography.lineHeight.bodySmall,
                     }}
                   >
-                    {format(messages.signIn.retrying, {
+                    {format(messages.logIn.retrying, {
                       attempt: retry.attempt,
                       maxAttempts: retry.maxAttempts,
                     })}
@@ -243,7 +243,7 @@ export function SignInScreen() {
                 {failure !== null ? (
                   <View
                     accessibilityLiveRegion="polite"
-                    testID="sign-in-message"
+                    testID="log-in-message"
                     style={{
                       padding: theme.spacing.md,
                       borderRadius: theme.radius.medium,
@@ -266,19 +266,19 @@ export function SignInScreen() {
                 ) : null}
               </View>
               <LinkButton
-                label={messages.signIn.forgotLink}
+                label={messages.logIn.forgotLink}
                 onPress={() => setForgot(true)}
                 disabled={submitting}
                 align="flex-end"
-                testID="sign-in-forgot"
+                testID="log-in-forgot"
               />
               <Button
-                label={submitting ? messages.signIn.submitting : messages.signIn.submit}
+                label={submitting ? messages.logIn.submitting : messages.logIn.submit}
                 onPress={() => void submit()}
                 disabled={!canSubmit}
                 faded
                 loading={submitting}
-                testID="sign-in-submit"
+                testID="log-in-submit"
               />
             </>
           )}

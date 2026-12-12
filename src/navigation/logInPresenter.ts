@@ -1,8 +1,8 @@
-// Shows and hides the sign-in modal for the auth controller (src/auth/authController.ts): open() pushes the sign-in route, and
-// close() goes back, but only if the sign-in route is still on screen, and settles when it has left. Closing twice is the same
+// Shows and hides the log-in modal for the auth controller (src/auth/authController.ts): open() pushes the log-in route, and
+// close() goes back, but only if the log-in route is still on screen, and settles when it has left. Closing twice is the same
 // as closing once. Plain TypeScript: the router is passed in, so the rules can be tested without a navigator.
-import type { SignInPresenter } from '../auth/authController'
-import { SIGN_IN_PATH } from './signInRoute'
+import type { LogInPresenter } from '../auth/authController'
+import { LOG_IN_PATH } from './logInRoute'
 
 // How long close() waits for the screen below to show. A write waits for close(), so it must not wait for ever.
 export const SETTLE_TIMEOUT_MS = 1500
@@ -33,23 +33,23 @@ export function createPathStore(initial: string): PathStore {
   }
 }
 
-export type SignInNavigation = {
+export type LogInNavigation = {
   paths: PathStore
   push(path: string): void
   back(): void
   settleTimeoutMs?: number
 }
 
-export function createSignInPresenter(navigation: SignInNavigation): SignInPresenter {
+export function createLogInPresenter(navigation: LogInNavigation): LogInPresenter {
   const timeoutMs = navigation.settleTimeoutMs ?? SETTLE_TIMEOUT_MS
   let closing: Promise<void> | null = null
 
   function open(): void {
-    if (navigation.paths.get() === SIGN_IN_PATH) return
-    navigation.push(SIGN_IN_PATH)
+    if (navigation.paths.get() === LOG_IN_PATH) return
+    navigation.push(LOG_IN_PATH)
   }
 
-  // Goes back, then waits until the path is not the sign-in route any more, or until the timeout.
+  // Goes back, then waits until the path is not the log-in route any more, or until the timeout.
   function goBackAndWait(): Promise<void> {
     return new Promise<void>((resolve) => {
       const watch: { unsubscribe: () => void; timer: ReturnType<typeof setTimeout> | undefined } = {
@@ -62,7 +62,7 @@ export function createSignInPresenter(navigation: SignInNavigation): SignInPrese
         resolve()
       }
       watch.unsubscribe = navigation.paths.subscribe(() => {
-        if (navigation.paths.get() !== SIGN_IN_PATH) done()
+        if (navigation.paths.get() !== LOG_IN_PATH) done()
       })
       watch.timer = setTimeout(done, timeoutMs)
       try {
@@ -75,7 +75,7 @@ export function createSignInPresenter(navigation: SignInNavigation): SignInPrese
 
   function close(): Promise<void> {
     if (closing !== null) return closing
-    if (navigation.paths.get() !== SIGN_IN_PATH) return Promise.resolve()
+    if (navigation.paths.get() !== LOG_IN_PATH) return Promise.resolve()
     const attempt = goBackAndWait().finally(() => {
       closing = null
     })

@@ -6,7 +6,7 @@ rules:
   info-license: off
   # Shared responses are declared before the first operation that uses them.
   no-unused-components: off
-  # Sign-out has no client error: it always answers 204.
+  # Log-out has no client error: it always answers 204.
   operation-4xx-response: off
   # These make the conventions in README.md mechanical.
   operation-operationId: error

@@ -15,9 +15,9 @@ export const enMessages: Messages = {
     on: 'Scanner on',
   },
   home: {
-    signedInLabel: 'Signed in as',
+    signedInLabel: 'Logged in as',
     selectTask: 'Select your task',
-    signOut: 'Sign out',
+    logOut: 'Log out',
     contingencyInactive: 'Contingency is not active. Transactions are blocked.',
     notAvailableTitle: 'Not available yet',
     notAvailableBody: 'This menu is not available yet.',
@@ -59,7 +59,7 @@ export const enMessages: Messages = {
     removeTitle: 'Remove this batch?',
     remove: 'Remove',
   },
-  signIn: {
+  logIn: {
     userNameRequired: 'Username is required',
     passwordRequired: 'Password is required',
     forgotLink: 'Forgot password?',
@@ -70,13 +70,13 @@ export const enMessages: Messages = {
     forgotSubmitting: 'Sending…',
     forgotSent:
       'If this account has an e-mail address, a link to set a new password has been sent to it.',
-    forgotBack: 'Back to sign in',
-    reason: 'Sign in to send data to the server.',
+    forgotBack: 'Back to log in',
+    reason: 'Log in to send data to the server.',
     userName: 'User name',
     password: 'Password',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
-    submit: 'Sign in',
+    submit: 'Log in',
     submitting: 'Signing in…',
     retrying: 'Trying again ({attempt} of {maxAttempts})…',
   },
@@ -86,14 +86,14 @@ export const enMessages: Messages = {
     ACCOUNT_LOCKED: 'Your account is locked. Contact your administrator.',
     ACCOUNT_INACTIVE: 'Your account is no longer active.',
     ACCOUNT_DEACTIVATED:
-      'Your account was deactivated after 30 days without a sign-in. Contact your administrator.',
+      'Your account was deactivated after 30 days without a log-in. Contact your administrator.',
     PASSWORD_SETUP_REQUIRED:
       'Your password has not been set yet. An e-mail to set it was sent. Check your inbox.',
     PASSWORD_NOT_RESETTABLE:
       'The password of this account is managed by the company directory and cannot be reset here.',
     DEVICE_NOT_ALLOWED: 'This account cannot be used in the mobile app.',
-    TOKEN_INVALID: 'Your session is not valid. Please sign in again.',
-    TOKEN_EXPIRED: 'Your session has expired. Please sign in again.',
+    TOKEN_INVALID: 'Your session is not valid. Please log in again.',
+    TOKEN_EXPIRED: 'Your session has expired. Please log in again.',
     FORBIDDEN: 'You are not permitted to do this.',
     CONTINGENCY_INACTIVE: 'Contingency is not active. Transactions are blocked.',
     AUTH_PROVIDER_UNAVAILABLE:

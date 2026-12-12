@@ -14,8 +14,8 @@ import { defaultDraftStore } from '../../pulp/draftStore/defaultDraftStore'
 import type { ScreenSpec, UserProfile } from '../../spec/types'
 import { userProfileOf } from '../../spec/userProfile'
 
-// A sign-in that was closed without signing in: the call was not made, and the operator is told that the session is not valid.
-const SIGN_IN_CLOSED: ApiResult = { ok: false, error: { code: 'TOKEN_INVALID', status: 401 } }
+// A log-in that was closed without logging in: the call was not made, and the operator is told that the session is not valid.
+const LOG_IN_CLOSED: ApiResult = { ok: false, error: { code: 'TOKEN_INVALID', status: 401 } }
 const NOBODY: UserProfile = { whCode: '', whLoc: '', loading: '' }
 
 const draftOf = (user: string | undefined, screen: string): LoadingDeps['draft'] =>
@@ -27,15 +27,15 @@ const draftOf = (user: string | undefined, screen: string): LoadingDeps['draft']
         clear: () => defaultDraftStore.clear(user, screen),
       }
 
-// The state of a loading screen, and the controller that changes it. The controller is made once for a screen, from the user who is signed in. Its calls go
-// through runWrite: it makes them with the token that is stored, opens the sign-in when there is none or the server refuses it, and makes the call again
+// The state of a loading screen, and the controller that changes it. The controller is made once for a screen, from the user who is logged in. Its calls go
+// through runWrite: it makes them with the token that is stored, opens the log-in when there is none or the server refuses it, and makes the call again
 // once. deps can be given to replace the real calls (the tests do).
 export function useLoadingForm(spec: ScreenSpec, deps?: LoadingDeps) {
   const { session, runWrite } = useAuth()
   const [controller] = useState<LoadingController>(() => {
     const through = async (call: (token: string) => Promise<ApiResult>): Promise<ApiResult> => {
       const outcome = await runWrite(call)
-      return outcome.kind === 'done' ? outcome.result : SIGN_IN_CLOSED
+      return outcome.kind === 'done' ? outcome.result : LOG_IN_CLOSED
     }
     return createLoadingController(
       spec,

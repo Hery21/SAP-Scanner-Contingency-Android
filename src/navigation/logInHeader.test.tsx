@@ -7,14 +7,14 @@ import { enMessages } from '../i18n/locales/en'
 import { darkTheme, lightTheme } from '../theme/theme'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { layout } from '../theme/tokens'
-import { createSignInScreenOptions, SignInHeaderRight } from './signInHeader'
+import { createLogInScreenOptions, LogInHeaderRight } from './logInHeader'
 import { APP_TITLE } from './stackOptions'
 
 jest.mock('../auth/useAuth', () => ({ useAuth: () => ({ status: 'signedOut' }) }))
 
-describe('createSignInScreenOptions', () => {
+describe('createLogInScreenOptions', () => {
   it('is a modal, with the title of the app for the system and no title in the header', () => {
-    const options = createSignInScreenOptions(lightTheme)
+    const options = createLogInScreenOptions(lightTheme)
     expect(options.presentation).toBe('modal')
     expect(options.title).toBe(APP_TITLE)
     expect(options.headerTitle).toBe('')
@@ -25,42 +25,42 @@ describe('createSignInScreenOptions', () => {
   ])(
     'has a transparent header over the photo and no line under it, in the %s theme',
     (_name, theme) => {
-      const options = createSignInScreenOptions(theme)
+      const options = createLogInScreenOptions(theme)
       expect(options.headerTransparent).toBe(true)
       expect(options.headerTintColor).toBe(theme.colors.text)
       expect(options.headerShadowVisible).toBe(false)
     },
   )
-  it('has no back button: the sign-in is the only screen of a user who is signed out', () => {
-    const options = createSignInScreenOptions(lightTheme)
+  it('has no back button: the log-in is the only screen of a user who is logged out', () => {
+    const options = createLogInScreenOptions(lightTheme)
     expect(options.headerBackVisible).toBe(false)
     expect('headerLeft' in options).toBe(false)
   })
   it('puts the language toggle on the right of the header', () => {
-    expect(createSignInScreenOptions(lightTheme).headerRight().type).toBe(SignInHeaderRight)
+    expect(createLogInScreenOptions(lightTheme).headerRight().type).toBe(LogInHeaderRight)
   })
 })
 
-describe('SignInHeaderRight: the gap', () => {
+describe('LogInHeaderRight: the gap', () => {
   function renderRight(initialLanguage?: Language) {
     render(
       <ThemeProvider>
         <I18nProvider initialLanguage={initialLanguage}>
-          <SignInHeaderRight />
+          <LogInHeaderRight />
         </I18nProvider>
       </ThemeProvider>,
     )
   }
   it('holds the language toggle', () => {
     renderRight()
-    expect(screen.getByTestId('sign-in-header-right')).toContainElement(
+    expect(screen.getByTestId('log-in-header-right')).toContainElement(
       screen.getByTestId('language-toggle'),
     )
     expect(screen.UNSAFE_getByType(LanguageToggle)).toBeTruthy()
   })
   it('keeps the toggle away from the right edge of the screen by the screen padding, so that it lines up with the card', () => {
     renderRight()
-    expect(styleOf(screen.getByTestId('sign-in-header-right')).marginRight).toBe(
+    expect(styleOf(screen.getByTestId('log-in-header-right')).marginRight).toBe(
       layout.screenPadding,
     )
   })

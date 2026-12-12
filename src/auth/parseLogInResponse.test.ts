@@ -1,12 +1,12 @@
-import signInExamples from '../../api/components/examples/auth.sign-in.json'
+import logInExamples from '../../api/components/examples/auth.log-in.json'
 import errorExamples from '../../api/components/examples/errors.json'
-import { parseSignInResponse } from './parseSignInResponse'
+import { parseLogInResponse } from './parseLogInResponse'
 
 type ContractExample = { summary: string; value: unknown }
 type Body = Record<string, unknown>
 type Problem = { status: number; code: string }
 
-const signIn: Record<string, ContractExample> = signInExamples
+const logIn: Record<string, ContractExample> = logInExamples
 const errors: Record<string, ContractExample> = errorExamples
 
 function exampleValue(all: Record<string, ContractExample>, name: string): unknown {
@@ -28,7 +28,7 @@ function problemCases(all: Record<string, ContractExample>): [string, Problem][]
   )
 }
 
-const validBody = exampleValue(signIn, 'success')
+const validBody = exampleValue(logIn, 'success')
 
 function copyOfValidBody(): Body {
   return JSON.parse(JSON.stringify(validBody)) as Body
@@ -42,24 +42,24 @@ function unexpected(status: number) {
   return { ok: false, error: { code: 'UNEXPECTED_RESPONSE', status } }
 }
 
-describe('parseSignInResponse: a successful sign-in', () => {
+describe('parseLogInResponse: a successful log-in', () => {
   it('turns the contract success example into a session', () => {
     const body = copyOfValidBody()
-    expect(parseSignInResponse(200, body)).toEqual({
+    expect(parseLogInResponse(200, body)).toEqual({
       ok: true,
       session: { accessToken: body.accessToken, expiresAt: body.expiresAt, user: body.user },
     })
   })
 
   it('accepts any 2xx status', () => {
-    expect(parseSignInResponse(201, validBody).ok).toBe(true)
+    expect(parseLogInResponse(201, validBody).ok).toBe(true)
   })
 
   it('keeps only the fields of the session and ignores unknown ones', () => {
     const body = copyOfValidBody()
     body.somethingNew = 'ignored'
     userOf(body).password = 'must-not-be-copied'
-    const result = parseSignInResponse(200, body)
+    const result = parseLogInResponse(200, body)
     if (!result.ok) throw new Error('expected a session')
     expect(Object.keys(result.session).sort()).toEqual(['accessToken', 'expiresAt', 'user'])
     expect(Object.keys(result.session.user).sort()).toEqual([
@@ -78,12 +78,12 @@ describe('parseSignInResponse: a successful sign-in', () => {
   it('accepts a user with no roles', () => {
     const body = copyOfValidBody()
     userOf(body).roles = []
-    const result = parseSignInResponse(200, body)
+    const result = parseLogInResponse(200, body)
     expect(result.ok).toBe(true)
   })
 })
 
-describe('parseSignInResponse: a success body that breaks the contract', () => {
+describe('parseLogInResponse: a success body that breaks the contract', () => {
   const missing: [string, (body: Body) => void][] = [
     ['accessToken', (body) => delete body.accessToken],
     ['tokenType', (body) => delete body.tokenType],
@@ -98,7 +98,7 @@ describe('parseSignInResponse: a success body that breaks the contract', () => {
   it.each(missing)('rejects a body without %s', (_field, change) => {
     const body = copyOfValidBody()
     change(body)
-    expect(parseSignInResponse(200, body)).toEqual(unexpected(200))
+    expect(parseLogInResponse(200, body)).toEqual(unexpected(200))
   })
 
   const wrong: [string, (body: Body) => void][] = [
@@ -117,17 +117,17 @@ describe('parseSignInResponse: a success body that breaks the contract', () => {
   it.each(wrong)('rejects %s', (_what, change) => {
     const body = copyOfValidBody()
     change(body)
-    expect(parseSignInResponse(200, body)).toEqual(unexpected(200))
+    expect(parseLogInResponse(200, body)).toEqual(unexpected(200))
   })
 
   it.each([null, undefined, 'OK', 42, [], '<html>Bad gateway</html>'])(
     'rejects the body %p',
     (body) => {
-      expect(parseSignInResponse(200, body)).toEqual(unexpected(200))
+      expect(parseLogInResponse(200, body)).toEqual(unexpected(200))
     },
   )
 
-  it('rejects the legacy sign-in body', () => {
+  it('rejects the legacy log-in body', () => {
     const legacy = {
       status: true,
       message: 'Login Success',
@@ -135,30 +135,27 @@ describe('parseSignInResponse: a success body that breaks the contract', () => {
       user: { EmployeeID: 'EMP_1', UserName: 'operator', EmployeeName: 'Operator' },
       role: 'Operator',
     }
-    expect(parseSignInResponse(201, legacy)).toEqual(unexpected(201))
+    expect(parseLogInResponse(201, legacy)).toEqual(unexpected(201))
   })
 
   it('rejects an error body that arrives with a 2xx status', () => {
-    const problem = exampleValue(signIn, 'invalidCredentials')
-    expect(parseSignInResponse(200, problem)).toEqual(unexpected(200))
+    const problem = exampleValue(logIn, 'invalidCredentials')
+    expect(parseLogInResponse(200, problem)).toEqual(unexpected(200))
   })
 })
 
-describe('parseSignInResponse: a failed sign-in', () => {
-  it.each(problemCases(signIn))(
-    'returns the contract code for the example %s',
-    (_name, problem) => {
-      expect(parseSignInResponse(problem.status, problem)).toEqual({
-        ok: false,
-        error: { code: problem.code, status: problem.status },
-      })
-    },
-  )
+describe('parseLogInResponse: a failed log-in', () => {
+  it.each(problemCases(logIn))('returns the contract code for the example %s', (_name, problem) => {
+    expect(parseLogInResponse(problem.status, problem)).toEqual({
+      ok: false,
+      error: { code: problem.code, status: problem.status },
+    })
+  })
 
   it.each(problemCases(errors))(
     'returns the contract code for the shared example %s',
     (_name, problem) => {
-      expect(parseSignInResponse(problem.status, problem)).toEqual({
+      expect(parseLogInResponse(problem.status, problem)).toEqual({
         ok: false,
         error: { code: problem.code, status: problem.status },
       })
@@ -166,13 +163,13 @@ describe('parseSignInResponse: a failed sign-in', () => {
   )
 
   it('has error examples to run against', () => {
-    expect(problemCases(signIn).length).toBeGreaterThan(0)
+    expect(problemCases(logIn).length).toBeGreaterThan(0)
     expect(problemCases(errors).length).toBeGreaterThan(0)
   })
 
   it('reports the HTTP status of the response, not the one inside the body', () => {
     const body = { title: 'x', status: 500, code: 'INVALID_CREDENTIALS' }
-    expect(parseSignInResponse(401, body)).toEqual({
+    expect(parseLogInResponse(401, body)).toEqual({
       ok: false,
       error: { code: 'INVALID_CREDENTIALS', status: 401 },
     })
@@ -180,7 +177,7 @@ describe('parseSignInResponse: a failed sign-in', () => {
 
   it('treats a code it does not know as unexpected and keeps the status', () => {
     const body = { title: 'x', status: 400, code: 'SOMETHING_NEW' }
-    expect(parseSignInResponse(400, body)).toEqual(unexpected(400))
+    expect(parseLogInResponse(400, body)).toEqual(unexpected(400))
   })
 
   it.each([
@@ -192,7 +189,7 @@ describe('parseSignInResponse: a failed sign-in', () => {
     { code: 'invalid_credentials' },
     { message: 'Invalid Username / Password', status: false },
   ])('treats the body %p of a failed call as unexpected', (body) => {
-    expect(parseSignInResponse(502, body)).toEqual(unexpected(502))
+    expect(parseLogInResponse(502, body)).toEqual(unexpected(502))
   })
 
   it('never carries text from the server', () => {
@@ -202,7 +199,7 @@ describe('parseSignInResponse: a failed sign-in', () => {
       status: 403,
       code: 'ACCOUNT_LOCKED',
     }
-    const result = parseSignInResponse(403, body)
+    const result = parseLogInResponse(403, body)
     expect(JSON.stringify(result)).not.toContain('Secret')
     if (result.ok) throw new Error('expected a failure')
     expect(Object.keys(result.error).sort()).toEqual(['code', 'status'])

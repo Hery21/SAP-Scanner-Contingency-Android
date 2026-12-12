@@ -1,5 +1,5 @@
 type: object
-description: The session that sign-in starts.
+description: The session that log-in starts.
 required:
   - accessToken
   - tokenType

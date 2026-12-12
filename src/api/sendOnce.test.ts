@@ -2,7 +2,7 @@ import { sendOnce, type FetchInit, type FetchLike } from './sendOnce'
 import { hang } from './testSupport'
 
 const input = {
-  url: 'http://localhost:8003/api/v1/example',
+  url: 'http://localhost:8003/api/mobile/example',
   method: 'POST',
   headers: { Accept: 'application/json' },
   timeoutMs: 30,

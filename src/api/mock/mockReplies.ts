@@ -1,16 +1,16 @@
 // The answers of the mock API. Every body comes from the contract examples (api/components/examples), so the mock cannot drift from the
 // contract. Nothing is checked when this file loads: a contract that lost an example must not stop an app that does not use the mock.
 // mockScenarios.test.ts answers every scenario, so a changed contract fails there.
-import signInExamples from '../../../api/components/examples/auth.sign-in.json'
+import logInExamples from '../../../api/components/examples/auth.log-in.json'
 import errorExamples from '../../../api/components/examples/errors.json'
 import type { MockScenario } from './mockScenarios'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-type Source = 'sign-in' | 'errors'
+type Source = 'log-in' | 'errors'
 
 const EXAMPLES: Record<Source, Record<string, unknown>> = {
-  'sign-in': signInExamples,
+  'log-in': logInExamples,
   errors: errorExamples,
 }
 
@@ -26,7 +26,7 @@ export type ReplyContext = {
   // How long the slow scenario takes.
   slowMs: number
   now: number
-  // The token for a sign-in that works.
+  // The token for a log-in that works.
   token: string
 }
 
@@ -64,7 +64,7 @@ function successReply(
   userName: string,
   context: ReplyContext,
 ): MockReply {
-  const example = exampleValue('sign-in', 'success')
+  const example = exampleValue('log-in', 'success')
   const user =
     typeof example.user === 'object' && example.user !== null
       ? (example.user as Record<string, unknown>)
@@ -91,7 +91,7 @@ function successReply(
   }
 }
 
-// The shape of the old signInMobile. A client that reads the contract must refuse it.
+// The shape of the old logInMobile. A client that reads the contract must refuse it.
 function legacyReply(): MockReply {
   const body = {
     status: true,
@@ -107,20 +107,20 @@ function badGatewayReply(): MockReply {
   return { status: 502, body: '<html><body><h1>502 Bad Gateway</h1></body></html>', delayMs: 0 }
 }
 
-// The answer to a sign-in. A user name that is not a scenario is a wrong password, as on the mock server.
-export function replyForSignIn(
+// The answer to a log-in. A user name that is not a scenario is a wrong password, as on the mock server.
+export function replyForLogIn(
   scenario: MockScenario | undefined,
   userName: string,
   context: ReplyContext,
 ): MockReply {
-  if (scenario === undefined) return problemReply('sign-in', 'invalidCredentials')
+  if (scenario === undefined) return problemReply('log-in', 'invalidCredentials')
   if (scenario.outcome === 'success') return successReply(scenario, userName, context)
   if (scenario.outcome === 'problem') return problemReply(scenario.source, scenario.example)
   if (scenario.outcome === 'badGateway') return badGatewayReply()
   return legacyReply()
 }
 
-// The answer to a request whose body is not a sign-in: no user name or no password, or not JSON.
+// The answer to a request whose body is not a log-in: no user name or no password, or not JSON.
 export function validationReply(): MockReply {
   return problemReply('errors', 'validationError')
 }
@@ -136,7 +136,7 @@ const PASSWORD_NOT_RESETTABLE_BODY = {
 // from a known one. A locked account and a directory account are told so, as the contract says: the user names locked and ldap.
 export function replyForForgotPassword(userName: string): MockReply {
   const name = userName.toLowerCase()
-  if (name === 'locked') return problemReply('sign-in', 'accountLocked')
+  if (name === 'locked') return problemReply('log-in', 'accountLocked')
   if (name === 'ldap') {
     return { status: 409, body: JSON.stringify(PASSWORD_NOT_RESETTABLE_BODY), delayMs: 0 }
   }

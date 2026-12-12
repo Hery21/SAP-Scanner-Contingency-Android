@@ -14,7 +14,7 @@ BroadcastReceiver.setIntentActionConfig([
 const ECHO_MS = 300
 let last = { text: '', at: 0 }
 
-// Only the screen in focus hears a scan: a screen under another one (the sign-in, say) stays mounted and must not take it.
+// Only the screen in focus hears a scan: a screen under another one (the log-in, say) stays mounted and must not take it.
 export function useScanner(onScan: (text: string) => void): void {
   useFocusEffect(
     useCallback(() => {

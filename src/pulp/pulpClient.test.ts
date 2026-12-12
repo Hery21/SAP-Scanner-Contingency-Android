@@ -135,13 +135,13 @@ describe('the paths', () => {
       'materialInIwi',
     ])
     for (const path of Object.values(CHECK_PATHS))
-      expect(path).toMatch(/^\/api\/v1\/pulp\/[a-z-]+$/)
+      expect(path).toMatch(/^\/api\/mobile\/pulp\/[a-z-]+$/)
   })
   it('has a different path for each check', () => {
     expect(new Set(Object.values(CHECK_PATHS)).size).toBe(Object.keys(CHECK_PATHS).length)
   })
   it('has the path of the special grades under the Master tag', () => {
-    expect(SPECIAL_GRADES_PATH).toBe('/api/v1/master/special-grades')
+    expect(SPECIAL_GRADES_PATH).toBe('/api/mobile/master/special-grades')
   })
 })
 
@@ -190,7 +190,7 @@ describe('callCheck', () => {
     const slow = { ...deps, fetchImpl: answerAfter(80, answer) }
     expect((await callCheck(slow, TOKEN, MATERIAL, 'material', VALUES)).ok).toBe(true)
   })
-  it('reports a 401 once, so that the sign-in can open and the check can be asked again', async () => {
+  it('reports a 401 once, so that the log-in can open and the check can be asked again', async () => {
     const { deps, calls } = makeDeps([
       { status: 401, body: { title: 'x', status: 401, code: 'TOKEN_EXPIRED' } },
     ])
@@ -247,11 +247,11 @@ describe('callPostLoading: what is sent', () => {
   it('posts to the path that the screen names, and not to a path of its own', async () => {
     const elsewhere: ScreenSpec = {
       ...iwi,
-      post: { ...iwi.post, path: '/api/v1/pulp/somewhere-else' },
+      post: { ...iwi.post, path: '/api/mobile/pulp/somewhere-else' },
     }
     const world = makeDeps([{ status: 201, body: loadings.posted?.value }])
     await callPostLoading(world.deps, TOKEN, elsewhere, VALUES, BATCHES, KEY)
-    expect(world.calls[0]?.url.endsWith('/api/v1/pulp/somewhere-else')).toBe(true)
+    expect(world.calls[0]?.url.endsWith('/api/mobile/pulp/somewhere-else')).toBe(true)
   })
   it('works for every screen of the registry', async () => {
     for (const spec of SCREENS) {

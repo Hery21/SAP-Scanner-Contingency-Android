@@ -5,7 +5,7 @@ export type Localized = { readonly en: string; readonly id: string }
 
 export type Option = { readonly value: string; readonly label: Localized }
 
-// What the signed-in user brings: the warehouse code, the warehouse location and the Loading flag of MasterUser.
+// What the logged-in user brings: the warehouse code, the warehouse location and the Loading flag of MasterUser.
 export type UserKey = 'whCode' | 'whLoc' | 'loading'
 export type MasterTable = 'specialGrade'
 

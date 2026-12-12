@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import signInExamples from '../../api/components/examples/auth.sign-in.json'
+import logInExamples from '../../api/components/examples/auth.log-in.json'
 import { PULP_PATHS } from '../api/mock/pulpMock'
 import { SCREENS } from '../modules/registry'
 import type { CheckId, FieldDef, Lookup } from '../spec/types'
@@ -175,7 +175,7 @@ describe('the request of a check and the lookup that asks it', () => {
   })
 })
 
-describe('the sign-in answer and the profile of the user', () => {
+describe('the log-in answer and the profile of the user', () => {
   const user = schema('SessionUser')
   it('lists the three members of the profile, and requires them', () => {
     expect(propertyKeys(user)).toEqual(expect.arrayContaining(['whCode', 'whLoc', 'loading']))
@@ -192,7 +192,7 @@ describe('the sign-in answer and the profile of the user', () => {
     expect(user).toMatch(/^ {2}whLoc:\n {4}type: string$/m)
   })
   it('has the profile in the example that the mock and the tests use', () => {
-    const value = signInExamples.success.value.user as unknown as Record<string, unknown>
+    const value = logInExamples.success.value.user as unknown as Record<string, unknown>
     expect(typeof value.whCode).toBe('string')
     expect(typeof value.whLoc).toBe('string')
     expect(typeof value.loading).toBe('boolean')
@@ -201,7 +201,7 @@ describe('the sign-in answer and the profile of the user', () => {
 
 describe('the version of the contract', () => {
   const version = /^ {2}version: (\S+)$/m.exec(openapi)?.[1]
-  it('is 0.2.0 or later, because the sign-in answer and the paths changed', () => {
+  it('is 0.2.0 or later, because the log-in answer and the paths changed', () => {
     expect(version).toBeDefined()
     expect(Number((version ?? '0.0.0').split('.')[1])).toBeGreaterThanOrEqual(2)
   })

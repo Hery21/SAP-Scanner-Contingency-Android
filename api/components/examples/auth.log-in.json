@@ -4,7 +4,7 @@
     "value": { "userName": "operator", "password": "not-a-real-password" }
   },
   "success": {
-    "summary": "Signed in as an operator",
+    "summary": "Logged in as an operator",
     "value": {
       "accessToken": "example-access-token-not-a-real-jwt",
       "tokenType": "Bearer",
@@ -49,11 +49,11 @@
     }
   },
   "accountDeactivated": {
-    "summary": "Deactivated after 30 days without a sign-in",
+    "summary": "Deactivated after 30 days without a log-in",
     "value": {
       "title": "Account deactivated",
       "status": 403,
-      "detail": "The account was deactivated after 30 days without a sign-in.",
+      "detail": "The account was deactivated after 30 days without a log-in.",
       "code": "ACCOUNT_DEACTIVATED"
     }
   },

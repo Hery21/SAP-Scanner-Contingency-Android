@@ -1,16 +1,16 @@
 post:
   tags:
     - Auth
-  operationId: signOut
-  summary: Sign out
+  operationId: logOut
+  summary: Log out
   description: |
     Ends the session on the server: the stored token stops working. The app clears its own session
-    first and then calls this, so a failure here never keeps a user signed in.
+    first and then calls this, so a failure here never keeps a user logged in.
   security:
     - {}
     - bearerAuth: []
   responses:
     '204':
-      description: Signed out. Returned in every case, also when the token is missing, expired or already unknown.
+      description: Logged out. Returned in every case, also when the token is missing, expired or already unknown.
     '500':
       $ref: ../components/responses/InternalError.yaml

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
-import type { Session } from '../../auth/parseSignInResponse'
+import type { Session } from '../../auth/parseLogInResponse'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { NOW, makeWorld, sessionOf } from '../../auth/authTestSupport'
 import { createMemoryAdapter, createSessionStore } from '../../auth/sessionStore'
@@ -73,7 +73,7 @@ describe('MenuScreen: Home', () => {
     await renderMenu([], { session: mayNotLoad() })
     expect(await buttons()).toEqual(CATEGORIES)
   })
-  it('says who is signed in, on a card with the name under the label', async () => {
+  it('says who is logged in, on a card with the name under the label', async () => {
     await renderMenu()
     expect(await screen.findByText('Masuk sebagai')).toBeTruthy()
     expect(screen.getByText('Example Operator')).toBeTruthy()
@@ -103,7 +103,7 @@ describe('MenuScreen: Home', () => {
   })
   it('is in English when the language is English', async () => {
     await renderMenu([], { language: 'en' })
-    expect(screen.getByText('Signed in as')).toBeTruthy()
+    expect(screen.getByText('Logged in as')).toBeTruthy()
     expect(mockHeader.title).toBe('Home')
   })
   it('draws the categories as tiles with an icon each, two to a row', async () => {
@@ -128,10 +128,10 @@ describe('MenuScreen: Home on a short screen', () => {
   })
 })
 
-describe('MenuScreen: Sign out', () => {
+describe('MenuScreen: Log out', () => {
   it('is the last thing on Home, below the six buttons', async () => {
     await renderMenu()
-    expect(await screen.findByRole('button', { name: idMessages.home.signOut })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: idMessages.home.logOut })).toBeTruthy()
   })
   it('signs the user out', async () => {
     const store = createSessionStore(createMemoryAdapter(), () => NOW)
@@ -145,13 +145,13 @@ describe('MenuScreen: Sign out', () => {
         </I18nProvider>
       </ThemeProvider>,
     )
-    fireEvent.press(await screen.findByRole('button', { name: idMessages.home.signOut }))
+    fireEvent.press(await screen.findByRole('button', { name: idMessages.home.logOut }))
     await waitFor(async () => expect(await store.load()).toBeNull())
   })
   it('is not on a submenu', async () => {
     await renderMenu(['pulp'])
     await buttons()
-    expect(screen.queryByRole('button', { name: idMessages.home.signOut })).toBeNull()
+    expect(screen.queryByRole('button', { name: idMessages.home.logOut })).toBeNull()
   })
   it('says which API this build uses, to a system administrator of a development build only', async () => {
     const base = sessionOf('token-1')

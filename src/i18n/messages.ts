@@ -25,7 +25,7 @@ export type Messages = {
     // The Home menu.
     signedInLabel: string
     selectTask: string
-    signOut: string
+    logOut: string
     contingencyInactive: string
     // The page that a category with no screens yet opens, and what a menu says when the user may not see it.
     notAvailableTitle: string
@@ -42,7 +42,7 @@ export type Messages = {
     choose: string
     chooseTitle: string
     close: string
-    // Under a field that is filled from the account of the signed-in user and cannot be changed.
+    // Under a field that is filled from the account of the logged-in user and cannot be changed.
     fromAccount: string
     // When a dropdown has no choice to give.
     noOptions: string
@@ -77,11 +77,11 @@ export type Messages = {
     removeTitle: string
     remove: string
   }
-  signIn: {
+  logIn: {
     // Under a field that was left empty (unit 7.5).
     userNameRequired: string
     passwordRequired: string
-    // The panel that "Forgot password?" opens in the card of the sign-in. forgotSent is shown for a 202, which the server also answers for a user name
+    // The panel that "Forgot password?" opens in the card of the log-in. forgotSent is shown for a 202, which the server also answers for a user name
     // that it does not know, so it does not say that an e-mail was sent. A directory account and a locked account have their texts under errors.
     forgotLink: string
     forgotTitle: string
@@ -90,7 +90,7 @@ export type Messages = {
     forgotSubmitting: string
     forgotSent: string
     forgotBack: string
-    // Why the sign-in appeared: it opens when the app has to send data to the server.
+    // Why the log-in appeared: it opens when the app has to send data to the server.
     reason: string
     userName: string
     password: string

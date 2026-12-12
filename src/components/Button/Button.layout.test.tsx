@@ -47,7 +47,7 @@ describe('Button: a label that wraps', () => {
     renderButton(LONG)
     expect(screen.getByText(LONG).props.numberOfLines).toBeUndefined()
   })
-  it('does the same with the spinner in it, which is what the sign-in button shows while it waits', () => {
+  it('does the same with the spinner in it, which is what the log-in button shows while it waits', () => {
     renderButton(LONG, { loading: true })
     expect(styleOf(screen.getByTestId('button')).height).toBeUndefined()
     expect(styleOf(screen.getByText(LONG)).flexShrink).toBe(1)

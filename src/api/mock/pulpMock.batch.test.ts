@@ -1,4 +1,4 @@
-import { signIn } from '../../auth/authClient'
+import { logIn } from '../../auth/authClient'
 import { callCheck, readCheck } from '../../pulp/pulpClient'
 import { lookup } from '../../spec/fields'
 import type { Lookup, Values } from '../../spec/types'
@@ -8,7 +8,7 @@ const NOW = Date.parse('2026-11-17T09:12:30.000Z')
 
 async function ask(user: string, used: Lookup, values: Values) {
   const deps = createMockApiDeps({ now: () => NOW, sleep: () => Promise.resolve() })
-  const outcome = await signIn(deps, { userName: user, password: 'x' })
+  const outcome = await logIn(deps, { userName: user, password: 'x' })
   if (!outcome.ok) throw new Error(outcome.error.code)
   return readCheck(await callCheck(deps, outcome.session.accessToken, used, 'batch', values))
 }

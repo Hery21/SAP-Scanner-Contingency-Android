@@ -1,5 +1,5 @@
 import errorExamples from '../../../api/components/examples/errors.json'
-import { signIn } from '../../auth/authClient'
+import { logIn } from '../../auth/authClient'
 import { createAuthController } from '../../auth/authController'
 import { createMemoryAdapter, createSessionStore } from '../../auth/sessionStore'
 import { SCREENS } from '../../modules/registry'
@@ -41,7 +41,7 @@ function world() {
   return { deps, count }
 }
 async function login(deps: ApiClientDeps, userName = 'operator') {
-  const outcome = await signIn(deps, { userName, password: 'a-password' })
+  const outcome = await logIn(deps, { userName, password: 'a-password' })
   if (!outcome.ok) throw new Error('expected a session, got ' + outcome.error.code)
   return outcome.session
 }
@@ -137,7 +137,7 @@ describe('the mock: who is asking', () => {
     'signs %s in with warehouse A01 and the right to load',
     async (name) => {
       const { deps } = world()
-      const outcome = await signIn(deps, { userName: name, password: 'x' })
+      const outcome = await logIn(deps, { userName: name, password: 'x' })
       if (!outcome.ok) throw new Error('expected a session')
       expect(outcome.session.user).toMatchObject({ whCode: 'A01', whLoc: 'L01', loading: true })
     },
@@ -191,7 +191,7 @@ describe('the mock: who is asking', () => {
     expect(failure(result)).toEqual({ code: 'FORBIDDEN', status: 403 })
   })
   it.each([['noloading'], ['otherwh']])(
-    'gives the special grades to %s too: any signed-in user may read them',
+    'gives the special grades to %s too: any logged-in user may read them',
     async (name) => {
       const { deps, token } = await loggedIn(name)
       expect((await callSpecialGrades(deps, token)).ok).toBe(true)
@@ -271,7 +271,7 @@ describe('the mock: who is asking', () => {
       failure(
         await callApi(deps, {
           method: 'POST',
-          path: '/api/v1/pulp/nothing',
+          path: '/api/mobile/pulp/nothing',
           body: {},
           accessToken: token,
         }),
@@ -682,7 +682,7 @@ describe('the mock with the auth controller, as the loading screen will use it',
   const values = valuesFor(iwi)
   it('posts with the stored token, and gives the document', async () => {
     const { deps, controller } = app()
-    await controller.signIn({ userName: 'operator', password: 'x' })
+    await controller.logIn({ userName: 'operator', password: 'x' })
     const outcome = await controller.runWrite((token) =>
       callPostLoading(deps, token, iwi, values, batchesFor(3), 'key-1'),
     )
@@ -692,7 +692,7 @@ describe('the mock with the auth controller, as the loading screen will use it',
   })
   it('brings the batches of a conflict to the screen, which is what it needs to take them off the list', async () => {
     const { deps, controller } = app()
-    await controller.signIn({ userName: 'operator', password: 'x' })
+    await controller.logIn({ userName: 'operator', password: 'x' })
     const conflict = { ...values, transId: 'CONFLICT' }
     const outcome = await controller.runWrite((token) =>
       callPostLoading(deps, token, iwi, conflict, batchesFor(3), 'key-1'),
@@ -703,9 +703,9 @@ describe('the mock with the auth controller, as the loading screen will use it',
       batches: ['B001'],
     })
   })
-  it('reports a 403 once, as it is, with no sign-in opened and no replay', async () => {
+  it('reports a 403 once, as it is, with no log-in opened and no replay', async () => {
     const { deps, controller, presenter } = app()
-    await controller.signIn({ userName: 'noloading', password: 'x' })
+    await controller.logIn({ userName: 'noloading', password: 'x' })
     let calls = 0
     const outcome = await controller.runWrite((token) => {
       calls += 1
@@ -718,12 +718,12 @@ describe('the mock with the auth controller, as the loading screen will use it',
     expect(calls).toBe(1)
     expect(presenter.open).not.toHaveBeenCalled()
   })
-  it('opens the sign-in when nobody is signed in, and does not call the mock before the user has signed in', async () => {
+  it('opens the log-in when nobody is logged in, and does not call the mock before the user has logged in', async () => {
     const { deps, controller, presenter } = app()
     const running = controller.runWrite((token) => callSpecialGrades(deps, token))
     await new Promise<void>((resolve) => setTimeout(resolve, 0))
     expect(presenter.open).toHaveBeenCalledTimes(1)
-    await controller.signIn({ userName: 'operator', password: 'x' })
+    await controller.logIn({ userName: 'operator', password: 'x' })
     const outcome = await running
     expect(outcome.kind === 'done' && outcome.result.ok).toBe(true)
   })

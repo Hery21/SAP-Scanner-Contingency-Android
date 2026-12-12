@@ -33,7 +33,7 @@ A new kind (a date, a photo) is one new member of `FieldDef`, one component, and
 
 | # | Rule | Source |
 | --- | --- | --- |
-| B1 | WH Code and WH Location are filled from the signed-in user and are not typed. SLoc starts as 1201. | PRD field tables |
+| B1 | WH Code and WH Location are filled from the logged-in user and are not typed. SLoc starts as 1201. | PRD field tables |
 | B2 | The list under the form cannot be used until every field is valid **and** every server check has passed. A check that passed is only good for the values it was asked about: change the Plant and Material is checked again. | PRD "Batch Validation" uses WHCode, Plant, SLoc, Material, SpecialGrade |
 | B3 | Quantity is a whole number above 0, and the operator scans until the count equals it. | PRD 3.1, 3.2 |
 | B4 | A batch that the server does not know is refused with the message of the spec ("Batch not in inventory") and is not added. | PRD |
@@ -64,7 +64,7 @@ A new kind (a date, a photo) is one new member of `FieldDef`, one component, and
 ## Not here yet
 
 - The field components are in `src/components` (`FormField`, `SelectField`, `ScanField`, unit 7.2) and a development preview of a form is `src/screens/FormPreviewScreen`. The screen that draws a whole spec is `src/screens/SpecScreen` (unit 7.3), and its behaviour, with the server checks and the post, is `src/pulp/loadingController.ts`.
-- The server checks (`material`, `materialInIwi`, `iwi`, `batch`, `batchesByIwi`) and the post (`/api/v1/pulp/loadings`) are in the API contract (`api/openapi.yaml`, 0.2.0), and the client for them is `src/pulp` (unit 7.1). The mock inside the app answers them (`src/api/README.md`). The backend is built from the contract, by the same team, after the mobile app.
+- The server checks (`material`, `materialInIwi`, `iwi`, `batch`, `batchesByIwi`) and the post (`/api/mobile/pulp/loadings`) are in the API contract (`api/openapi.yaml`, 0.2.0), and the client for them is `src/pulp` (unit 7.1). The mock inside the app answers them (`src/api/README.md`). The backend is built from the contract, by the same team, after the mobile app.
 - Login is unit 7.5, and the navigation (a login gate, the menu screen, one dynamic route) is unit 7.4.
 - APR, APR SMG, APY, BIN TO BIN and IHP are not in the PRD extract. Each is one spec file for each screen under it.
 
@@ -82,5 +82,5 @@ These do not block unit 7.0. The defaults are what the code does now.
 | Q6 | Do the operators read English or Indonesian? | both |
 | Q7 | Is a draft wanted: the form and the scanned batches kept on the device against a crash or a flat battery? | yes (unit 7.7) |
 | Q8 | The document number: prefix and plant (IWI5100), or with a running number? | the server decides |
-| Q9 | Is there an offline user? The PRD says "online user". The legacy stock-take works offline. | the stock-take stays usable without signing in |
+| Q9 | Is there an offline user? The PRD says "online user". The legacy stock-take works offline. | the stock-take stays usable without logging in |
 | Q10 | Screenshots of B.1, B.2 and B.3: the PRD file has none. | |

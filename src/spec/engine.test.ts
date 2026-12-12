@@ -470,7 +470,7 @@ describe('buildPostBody', () => {
     fields: [plant, sloc, quantity],
     scanList: SCAN,
     post: {
-      path: '/api/v1/test',
+      path: '/api/mobile/test',
       loadingType: 2,
       docPrefix: 'TST',
       success: { en: 'Done {docId}', id: 'Selesai {docId}' },

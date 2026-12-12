@@ -48,7 +48,7 @@ function renderStack() {
 }
 
 describe('AppStack', () => {
-  it('holds the screens of the app and no sign-in for a signed-in user', () => {
+  it('holds the screens of the app and no log-in for a logged-in user', () => {
     renderStack()
     expect(mockStack.screens.map((screen) => screen.name)).toEqual([
       'index',
@@ -57,12 +57,12 @@ describe('AppStack', () => {
       'not-available',
     ])
   })
-  it('holds only the sign-in for a user who is signed out, so that nothing of the app can be reached', () => {
+  it('holds only the log-in for a user who is logged out, so that nothing of the app can be reached', () => {
     mockStatus = 'signedOut'
     renderStack()
-    expect(mockStack.screens.map((screen) => screen.name)).toEqual(['sign-in'])
+    expect(mockStack.screens.map((screen) => screen.name)).toEqual(['log-in'])
   })
-  it('holds nothing while the stored session is being read, so that the sign-in does not flash', () => {
+  it('holds nothing while the stored session is being read, so that the log-in does not flash', () => {
     mockStatus = 'unknown'
     renderStack()
     expect(mockStack.screenOptions).toBeUndefined()
@@ -78,14 +78,14 @@ describe('AppStack', () => {
     expect(home?.options.headerBackVisible).toBe(false)
     expect((home?.options.headerLeft as () => unknown)()).toBeNull()
   })
-  it('presents the sign-in as a modal, with a transparent header and the language toggle, and no back button', () => {
+  it('presents the log-in as a modal, with a transparent header and the language toggle, and no back button', () => {
     mockStatus = 'signedOut'
     renderStack()
-    const signIn = mockStack.screens.find((screen) => screen.name === 'sign-in')
-    expect(signIn?.options.presentation).toBe('modal')
-    expect(signIn?.options.headerBackVisible).toBe(false)
-    expect(typeof signIn?.options.headerRight).toBe('function')
-    expect(signIn?.options.headerTransparent).toBe(true)
+    const logIn = mockStack.screens.find((screen) => screen.name === 'log-in')
+    expect(logIn?.options.presentation).toBe('modal')
+    expect(logIn?.options.headerBackVisible).toBe(false)
+    expect(typeof logIn?.options.headerRight).toBe('function')
+    expect(logIn?.options.headerTransparent).toBe(true)
   })
   it('gives every screen the colours of the theme, in light and in dark', () => {
     renderStack()

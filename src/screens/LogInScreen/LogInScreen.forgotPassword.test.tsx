@@ -1,5 +1,5 @@
 import { configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import signInExamples from '../../../api/components/examples/auth.sign-in.json'
+import logInExamples from '../../../api/components/examples/auth.log-in.json'
 import type { ApiClientDeps } from '../../api/callApi'
 import { MAX_ATTEMPTS } from '../../api/retryPolicy'
 import { problemOf, type ContractExample } from '../../api/testSupport'
@@ -16,13 +16,13 @@ import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { layout, lightPalette } from '../../theme/tokens'
-import { SignInScreen } from './SignInScreen'
+import { LogInScreen } from './LogInScreen'
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }),
 }))
 
-const signIns: Record<string, ContractExample> = signInExamples
+const logIns: Record<string, ContractExample> = logInExamples
 const PASSWORD = 'S3cret-pass-for-tests'
 const directoryAccount = {
   title: 'Password not resettable',
@@ -31,7 +31,7 @@ const directoryAccount = {
   code: 'PASSWORD_NOT_RESETTABLE',
 }
 
-// The same waits as the other sign-in tests: the whole suite runs next to many others.
+// The same waits as the other log-in tests: the whole suite runs next to many others.
 configure({ asyncUtilTimeout: 10000 })
 jest.setTimeout(30000)
 
@@ -80,7 +80,7 @@ function renderScreen(options: Options = {}) {
       <I18nProvider initialLanguage={options.initialLanguage}>
         <AuthProvider store={store} deps={deps} now={() => NOW}>
           <LanguageToggle />
-          <SignInScreen />
+          <LogInScreen />
         </AuthProvider>
       </I18nProvider>
     </ThemeProvider>,
@@ -88,105 +88,105 @@ function renderScreen(options: Options = {}) {
   return { world }
 }
 
-function fillSignIn(messages: typeof idMessages, userName = 'operator', password = PASSWORD) {
-  fireEvent.changeText(screen.getByLabelText(messages.signIn.userName), userName)
-  fireEvent.changeText(screen.getByLabelText(messages.signIn.password), password)
+function fillLogIn(messages: typeof idMessages, userName = 'operator', password = PASSWORD) {
+  fireEvent.changeText(screen.getByLabelText(messages.logIn.userName), userName)
+  fireEvent.changeText(screen.getByLabelText(messages.logIn.password), password)
 }
 
-const openPanel = () => fireEvent.press(screen.getByTestId('sign-in-forgot'))
+const openPanel = () => fireEvent.press(screen.getByTestId('log-in-forgot'))
 const typeUserName = (value: string) =>
   fireEvent.changeText(screen.getByTestId('forgot-user-name'), value)
 const send = () => fireEvent.press(screen.getByTestId('forgot-submit'))
 
-describe('SignInScreen: the forgot-password link', () => {
+describe('LogInScreen: the forgot-password link', () => {
   it('is under the fields, in Indonesian at first', () => {
     renderScreen()
-    expect(screen.getByTestId('sign-in-forgot')).toBeTruthy()
-    expect(screen.getByText(idMessages.signIn.forgotLink)).toBeTruthy()
+    expect(screen.getByTestId('log-in-forgot')).toBeTruthy()
+    expect(screen.getByText(idMessages.logIn.forgotLink)).toBeTruthy()
   })
 
   it('is a button for a screen reader, with the smallest touch target around its text, in the colour of an action', () => {
     renderScreen()
-    const link = screen.getByTestId('sign-in-forgot')
+    const link = screen.getByTestId('log-in-forgot')
     expect(link.props.accessibilityRole).toBe('button')
     // Not as height on the screen: the target reaches past the text through hitSlop.
     expect(styleOf(link).minHeight).toBeUndefined()
-    const { lineHeight } = styleOf(screen.getByText(idMessages.signIn.forgotLink))
+    const { lineHeight } = styleOf(screen.getByText(idMessages.logIn.forgotLink))
     expect(Number(lineHeight) + 2 * link.props.hitSlop).toBeGreaterThanOrEqual(
       layout.touchTargetMinimum,
     )
-    expect(styleOf(screen.getByText(idMessages.signIn.forgotLink)).color).toBe(lightPalette.primary)
+    expect(styleOf(screen.getByText(idMessages.logIn.forgotLink)).color).toBe(lightPalette.primary)
   })
 
   it('follows the language of the header', () => {
     renderScreen()
     fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
-    expect(screen.getByText(enMessages.signIn.forgotLink)).toBeTruthy()
+    expect(screen.getByText(enMessages.logIn.forgotLink)).toBeTruthy()
   })
 
-  it('is off while a sign-in waits for its answer, and on again after it', async () => {
+  it('is off while a log-in waits for its answer, and on again after it', async () => {
     const { gate, release } = holdAnswer()
     renderScreen({ gate })
-    fillSignIn(idMessages)
-    fireEvent.press(screen.getByTestId('sign-in-submit'))
-    await screen.findByText(idMessages.signIn.submitting)
-    expect(isDisabled(screen.getByTestId('sign-in-forgot'))).toBe(true)
+    fillLogIn(idMessages)
+    fireEvent.press(screen.getByTestId('log-in-submit'))
+    await screen.findByText(idMessages.logIn.submitting)
+    expect(isDisabled(screen.getByTestId('log-in-forgot'))).toBe(true)
     release()
-    await waitFor(() => expect(isDisabled(screen.getByTestId('sign-in-forgot'))).toBe(false))
+    await waitFor(() => expect(isDisabled(screen.getByTestId('log-in-forgot'))).toBe(false))
   })
 
-  it('opens the panel in place of the sign-in form, with a user name of its own that is empty', () => {
+  it('opens the panel in place of the log-in form, with a user name of its own that is empty', () => {
     renderScreen()
-    fireEvent.changeText(screen.getByLabelText(idMessages.signIn.userName), 'operator')
+    fireEvent.changeText(screen.getByLabelText(idMessages.logIn.userName), 'operator')
     openPanel()
     expect(screen.getByTestId('forgot-title')).toBeTruthy()
-    expect(screen.queryByTestId('sign-in-user-name')).toBeNull()
-    expect(screen.queryByTestId('sign-in-submit')).toBeNull()
-    expect(screen.queryByTestId('sign-in-forgot')).toBeNull()
+    expect(screen.queryByTestId('log-in-user-name')).toBeNull()
+    expect(screen.queryByTestId('log-in-submit')).toBeNull()
+    expect(screen.queryByTestId('log-in-forgot')).toBeNull()
     expect(screen.getByTestId('forgot-user-name').props.value).toBe('')
   })
 
   it('keeps the photo, the name of the app and the card while the panel is open', () => {
     renderScreen()
     openPanel()
-    expect(screen.getByTestId('sign-in-photo')).toBeTruthy()
-    expect(screen.getByTestId('sign-in-brand')).toBeTruthy()
-    expect(screen.getByTestId('sign-in-card')).toBeTruthy()
+    expect(screen.getByTestId('log-in-photo')).toBeTruthy()
+    expect(screen.getByTestId('log-in-brand')).toBeTruthy()
+    expect(screen.getByTestId('log-in-card')).toBeTruthy()
   })
 
-  it('goes back to the sign-in form, and what was typed there is still there', () => {
+  it('goes back to the log-in form, and what was typed there is still there', () => {
     renderScreen()
-    fillSignIn(idMessages, 'operator', PASSWORD)
+    fillLogIn(idMessages, 'operator', PASSWORD)
     openPanel()
     fireEvent.press(screen.getByTestId('forgot-back'))
-    expect(screen.getByTestId('sign-in-submit')).toBeTruthy()
+    expect(screen.getByTestId('log-in-submit')).toBeTruthy()
     expect(screen.queryByTestId('forgot-title')).toBeNull()
-    expect(screen.getByLabelText(idMessages.signIn.userName).props.value).toBe('operator')
-    expect(screen.getByLabelText(idMessages.signIn.password).props.value).toBe(PASSWORD)
+    expect(screen.getByLabelText(idMessages.logIn.userName).props.value).toBe('operator')
+    expect(screen.getByLabelText(idMessages.logIn.password).props.value).toBe(PASSWORD)
   })
 
-  it('can still sign in after the panel was opened and closed', async () => {
+  it('can still log in after the panel was opened and closed', async () => {
     const { world } = renderScreen()
     openPanel()
     fireEvent.press(screen.getByTestId('forgot-back'))
-    fillSignIn(idMessages)
-    fireEvent.press(screen.getByTestId('sign-in-submit'))
-    await waitFor(() => expect(world.seen.signIn).toHaveLength(1))
+    fillLogIn(idMessages)
+    fireEvent.press(screen.getByTestId('log-in-submit'))
+    await waitFor(() => expect(world.seen.logIn).toHaveLength(1))
     expect(world.seen.forgotPassword).toHaveLength(0)
   })
 })
 
-describe('SignInScreen: the forgot-password panel, what is on it', () => {
+describe('LogInScreen: the forgot-password panel, what is on it', () => {
   it('shows a heading, the explanation, the user name field and the two buttons, in Indonesian at first', () => {
     renderScreen()
     openPanel()
     const title = screen.getByTestId('forgot-title')
-    expect(title.props.children).toBe(idMessages.signIn.forgotTitle)
+    expect(title.props.children).toBe(idMessages.logIn.forgotTitle)
     expect(title.props.accessibilityRole).toBe('header')
-    expect(screen.getByTestId('forgot-intro').props.children).toBe(idMessages.signIn.forgotIntro)
-    expect(screen.getByLabelText(idMessages.signIn.userName)).toBeTruthy()
-    expect(screen.getByText(idMessages.signIn.forgotSubmit)).toBeTruthy()
-    expect(screen.getByText(idMessages.signIn.forgotBack)).toBeTruthy()
+    expect(screen.getByTestId('forgot-intro').props.children).toBe(idMessages.logIn.forgotIntro)
+    expect(screen.getByLabelText(idMessages.logIn.userName)).toBeTruthy()
+    expect(screen.getByText(idMessages.logIn.forgotSubmit)).toBeTruthy()
+    expect(screen.getByText(idMessages.logIn.forgotBack)).toBeTruthy()
   })
 
   it('shows no message at first, and has no password field', () => {
@@ -194,14 +194,14 @@ describe('SignInScreen: the forgot-password panel, what is on it', () => {
     openPanel()
     expect(screen.queryByTestId('forgot-message')).toBeNull()
     expect(screen.queryByTestId('forgot-retrying')).toBeNull()
-    expect(screen.queryByLabelText(idMessages.signIn.password)).toBeNull()
+    expect(screen.queryByLabelText(idMessages.logIn.password)).toBeNull()
   })
 
   it('starts in English when the language is English', () => {
     renderScreen({ initialLanguage: 'en' })
     openPanel()
-    expect(screen.getByTestId('forgot-title').props.children).toBe(enMessages.signIn.forgotTitle)
-    expect(screen.getByText(enMessages.signIn.forgotSubmit)).toBeTruthy()
+    expect(screen.getByTestId('forgot-title').props.children).toBe(enMessages.logIn.forgotTitle)
+    expect(screen.getByText(enMessages.logIn.forgotSubmit)).toBeTruthy()
   })
 
   it('follows the language of the header while it is open, and keeps what was typed', () => {
@@ -209,9 +209,9 @@ describe('SignInScreen: the forgot-password panel, what is on it', () => {
     openPanel()
     typeUserName('operator')
     fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
-    expect(screen.getByTestId('forgot-title').props.children).toBe(enMessages.signIn.forgotTitle)
-    expect(screen.getByTestId('forgot-intro').props.children).toBe(enMessages.signIn.forgotIntro)
-    expect(screen.getByText(enMessages.signIn.forgotBack)).toBeTruthy()
+    expect(screen.getByTestId('forgot-title').props.children).toBe(enMessages.logIn.forgotTitle)
+    expect(screen.getByTestId('forgot-intro').props.children).toBe(enMessages.logIn.forgotIntro)
+    expect(screen.getByText(enMessages.logIn.forgotBack)).toBeTruthy()
     expect(screen.getByTestId('forgot-user-name').props.value).toBe('operator')
   })
 
@@ -222,7 +222,7 @@ describe('SignInScreen: the forgot-password panel, what is on it', () => {
   })
 })
 
-describe('SignInScreen: the forgot-password panel, when it can be sent', () => {
+describe('LogInScreen: the forgot-password panel, when it can be sent', () => {
   it('is off until the user name has something, and off for a user name that is only spaces', () => {
     renderScreen()
     openPanel()
@@ -249,7 +249,7 @@ describe('SignInScreen: the forgot-password panel, when it can be sent', () => {
     const call = world.seen.forgotPassword[0]
     expect(JSON.parse(call?.body ?? '{}')).toEqual({ userName: 'operator' })
     expect(call?.headers.Authorization).toBeUndefined()
-    expect(world.seen.signIn).toHaveLength(0)
+    expect(world.seen.logIn).toHaveLength(0)
   })
 
   it('is sent by the Return key, and only when it can be', async () => {
@@ -268,7 +268,7 @@ describe('SignInScreen: the forgot-password panel, when it can be sent', () => {
     openPanel()
     typeUserName('operator')
     send()
-    expect(await screen.findByText(idMessages.signIn.forgotSubmitting)).toBeTruthy()
+    expect(await screen.findByText(idMessages.logIn.forgotSubmitting)).toBeTruthy()
     expect(isBusy(screen.getByTestId('forgot-submit'))).toBe(true)
     expect(screen.getByTestId('forgot-submit-spinner')).toBeTruthy()
     expect(screen.getByTestId('forgot-user-name').props.editable).toBe(false)
@@ -280,7 +280,7 @@ describe('SignInScreen: the forgot-password panel, when it can be sent', () => {
   })
 })
 
-describe('SignInScreen: the forgot-password panel, the answers', () => {
+describe('LogInScreen: the forgot-password panel, the answers', () => {
   it('tells that a link was sent, as a notice that a screen reader announces', async () => {
     renderScreen()
     openPanel()
@@ -288,7 +288,7 @@ describe('SignInScreen: the forgot-password panel, the answers', () => {
     send()
     const message = await screen.findByTestId('forgot-message')
     expect(message.props.accessibilityLiveRegion).toBe('polite')
-    expect(screen.getByText(idMessages.signIn.forgotSent)).toBeTruthy()
+    expect(screen.getByText(idMessages.logIn.forgotSent)).toBeTruthy()
     expect(styleOf(message).backgroundColor).toBe(lightPalette.infoContainer)
   })
 
@@ -306,7 +306,7 @@ describe('SignInScreen: the forgot-password panel, the answers', () => {
   })
 
   it('tells a locked account to contact the administrator, as an error, after one call', async () => {
-    const locked = problemOf(signIns, 'accountLocked')
+    const locked = problemOf(logIns, 'accountLocked')
     const { world } = renderScreen({
       routes: { forgotPassword: [{ status: locked.status, body: locked }] },
     })
@@ -320,7 +320,7 @@ describe('SignInScreen: the forgot-password panel, the answers', () => {
   })
 
   it('shows a server that does not answer as an error, after the retries', async () => {
-    const down = problemOf(signIns, 'authProviderUnavailable')
+    const down = problemOf(logIns, 'authProviderUnavailable')
     const { world } = renderScreen({
       routes: { forgotPassword: [{ status: down.status, body: down }] },
     })
@@ -348,9 +348,9 @@ describe('SignInScreen: the forgot-password panel, the answers', () => {
     openPanel()
     typeUserName('operator')
     send()
-    expect(await screen.findByText(idMessages.signIn.forgotSent)).toBeTruthy()
+    expect(await screen.findByText(idMessages.logIn.forgotSent)).toBeTruthy()
     fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
-    expect(await screen.findByText(enMessages.signIn.forgotSent)).toBeTruthy()
+    expect(await screen.findByText(enMessages.logIn.forgotSent)).toBeTruthy()
   })
 
   it('clears the message when the user name is edited', async () => {
@@ -364,7 +364,7 @@ describe('SignInScreen: the forgot-password panel, the answers', () => {
   })
 
   it('can be sent again after a failure', async () => {
-    const locked = problemOf(signIns, 'accountLocked')
+    const locked = problemOf(logIns, 'accountLocked')
     const { world } = renderScreen({
       routes: {
         forgotPassword: [{ status: locked.status, body: locked }, { status: 202 }],
@@ -376,15 +376,15 @@ describe('SignInScreen: the forgot-password panel, the answers', () => {
     await screen.findByText(idMessages.errors.ACCOUNT_LOCKED)
     expect(isDisabled(screen.getByTestId('forgot-submit'))).toBe(false)
     send()
-    await screen.findByText(idMessages.signIn.forgotSent)
+    await screen.findByText(idMessages.logIn.forgotSent)
     expect(world.seen.forgotPassword).toHaveLength(2)
   })
 })
 
-describe('SignInScreen: the forgot-password panel, a call that is tried again', () => {
+describe('LogInScreen: the forgot-password panel, a call that is tried again', () => {
   it('says that it is trying again, with the numbers, and stops saying it when the call is over', async () => {
     const { gate, release } = holdAnswer()
-    const down = problemOf(signIns, 'authProviderUnavailable')
+    const down = problemOf(logIns, 'authProviderUnavailable')
     renderScreen({
       sleep: () => gate,
       routes: { forgotPassword: [{ status: down.status, body: down }, { status: 202 }] },
@@ -392,11 +392,11 @@ describe('SignInScreen: the forgot-password panel, a call that is tried again', 
     openPanel()
     typeUserName('operator')
     send()
-    const retrying = format(idMessages.signIn.retrying, { attempt: 2, maxAttempts: MAX_ATTEMPTS })
+    const retrying = format(idMessages.logIn.retrying, { attempt: 2, maxAttempts: MAX_ATTEMPTS })
     expect(await screen.findByText(retrying)).toBeTruthy()
     expect(screen.getByTestId('forgot-retrying').props.accessibilityLiveRegion).toBe('polite')
     release()
     await waitFor(() => expect(screen.queryByTestId('forgot-retrying')).toBeNull())
-    expect(await screen.findByText(idMessages.signIn.forgotSent)).toBeTruthy()
+    expect(await screen.findByText(idMessages.logIn.forgotSent)).toBeTruthy()
   })
 })

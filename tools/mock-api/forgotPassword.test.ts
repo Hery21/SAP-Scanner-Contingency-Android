@@ -3,7 +3,7 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import { request } from 'node:http'
 import { resolve } from 'node:path'
 
-const FORGOT_PASSWORD_PATH = '/api/v1/auth/forgot-password'
+const FORGOT_PASSWORD_PATH = '/api/mobile/auth/forgot-password'
 const START_WAIT_MS = 20000
 // The user names that forgot password does not answer with a 202: a locked account and a directory account are told so, as the contract says.
 const TOLD_APART = ['locked', 'ldap']

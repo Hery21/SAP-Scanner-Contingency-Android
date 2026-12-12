@@ -1,15 +1,15 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
 import { Pressable, Text } from 'react-native'
-import SignInRoute from '../app/sign-in'
+import LogInRoute from '../app/log-in'
 import type { ApiResult } from '../api/callApi'
 import { AuthProvider } from '../auth/AuthProvider'
-import type { SignInPresenter, WriteOutcome } from '../auth/authController'
+import type { LogInPresenter, WriteOutcome } from '../auth/authController'
 import { NOW, credentials, makeWorld } from '../auth/authTestSupport'
 import { createMemoryAdapter, createSessionStore } from '../auth/sessionStore'
 import { useAuth } from '../auth/useAuth'
 
-// What the navigation of the sign-in screen keeps: the listeners that were added, by event, and whether they were removed.
+// What the navigation of the log-in screen keeps: the listeners that were added, by event, and whether they were removed.
 const listeners = new Map<string, () => void>()
 const removeListener = jest.fn()
 const mockNavigation = {
@@ -21,7 +21,7 @@ const mockNavigation = {
 jest.mock('expo-router', () => ({ useNavigation: () => mockNavigation }))
 
 // The form itself is not the subject: only what the route does around it.
-jest.mock('../screens/SignInScreen/SignInScreen', () => ({ SignInScreen: () => null }))
+jest.mock('../screens/LogInScreen/LogInScreen', () => ({ LogInScreen: () => null }))
 
 beforeEach(() => {
   listeners.clear()
@@ -37,12 +37,12 @@ function removeScreen() {
   })
 }
 
-function renderRoute(presenter?: SignInPresenter, children?: ReactNode) {
+function renderRoute(presenter?: LogInPresenter, children?: ReactNode) {
   const world = makeWorld()
   const store = createSessionStore(createMemoryAdapter(), () => NOW)
   const tree = () => (
     <AuthProvider store={store} deps={world.deps} presenter={presenter} now={() => NOW}>
-      <SignInRoute />
+      <LogInRoute />
       {children}
     </AuthProvider>
   )
@@ -50,7 +50,7 @@ function renderRoute(presenter?: SignInPresenter, children?: ReactNode) {
   return { world, store, view, tree }
 }
 
-// A button that starts a write, as a screen would, so that the sign-in is opened by the controller.
+// A button that starts a write, as a screen would, so that the log-in is opened by the controller.
 function WriteButton({ onOutcome }: { onOutcome: (outcome: WriteOutcome) => void }) {
   const { runWrite } = useAuth()
   return (
@@ -66,17 +66,17 @@ function WriteButton({ onOutcome }: { onOutcome: (outcome: WriteOutcome) => void
   )
 }
 
-// Signs in the way the sign-in screen does.
-function SignInButton() {
-  const { signIn } = useAuth()
+// Signs in the way the log-in screen does.
+function LogInButton() {
+  const { logIn } = useAuth()
   return (
-    <Pressable onPress={() => void signIn(credentials)}>
-      <Text>do sign in</Text>
+    <Pressable onPress={() => void logIn(credentials)}>
+      <Text>do log in</Text>
     </Pressable>
   )
 }
 
-describe('the sign-in route: it listens for the removal of its screen', () => {
+describe('the log-in route: it listens for the removal of its screen', () => {
   it('listens for the removal and for nothing else', () => {
     renderRoute()
     expect(mockNavigation.addListener).toHaveBeenCalledTimes(1)
@@ -97,8 +97,8 @@ describe('the sign-in route: it listens for the removal of its screen', () => {
   })
 })
 
-describe('the sign-in route: the way out cancels the waiting write', () => {
-  it('cancels the write that waits for the sign-in, and sends nothing, when the screen is removed', async () => {
+describe('the log-in route: the way out cancels the waiting write', () => {
+  it('cancels the write that waits for the log-in, and sends nothing, when the screen is removed', async () => {
     const presenter = { open: jest.fn(), close: jest.fn() }
     const outcomes: WriteOutcome[] = []
     const { world } = renderRoute(
@@ -109,19 +109,19 @@ describe('the sign-in route: the way out cancels the waiting write', () => {
     await waitFor(() => expect(presenter.open).toHaveBeenCalledTimes(1))
     removeScreen()
     await waitFor(() => expect(outcomes).toEqual([{ kind: 'cancelled' }]))
-    expect(world.seen.signIn).toHaveLength(0)
+    expect(world.seen.logIn).toHaveLength(0)
     expect(world.seen.write).toHaveLength(0)
   })
   it('does nothing when the screen is removed and nothing is waiting', () => {
     const { world } = renderRoute()
     expect(() => removeScreen()).not.toThrow()
-    expect(world.seen.signIn).toHaveLength(0)
+    expect(world.seen.logIn).toHaveLength(0)
     expect(world.seen.write).toHaveLength(0)
   })
 })
 
-describe('the sign-in route: a sign-in does not lose its write', () => {
-  it('lets the write go ahead when the screen reports its removal while the modal closes after a sign-in', async () => {
+describe('the log-in route: a log-in does not lose its write', () => {
+  it('lets the write go ahead when the screen reports its removal while the modal closes after a log-in', async () => {
     // Closing the modal removes the screen, and the navigation reports it. The presenter here does what the real one does.
     const presenter = {
       open: jest.fn(),
@@ -134,12 +134,12 @@ describe('the sign-in route: a sign-in does not lose its write', () => {
       presenter,
       <>
         <WriteButton onOutcome={(outcome) => outcomes.push(outcome)} />
-        <SignInButton />
+        <LogInButton />
       </>,
     )
     fireEvent.press(screen.getByText('start write'))
     await waitFor(() => expect(presenter.open).toHaveBeenCalledTimes(1))
-    fireEvent.press(screen.getByText('do sign in'))
+    fireEvent.press(screen.getByText('do log in'))
     await waitFor(() =>
       expect(outcomes).toEqual([
         { kind: 'done', result: { ok: true, status: 204, body: undefined } },

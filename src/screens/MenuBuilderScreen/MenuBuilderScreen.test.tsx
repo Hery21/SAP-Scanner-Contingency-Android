@@ -601,7 +601,7 @@ describe('a form: the fields', () => {
     expect(textOf('form-list-count')).toBe(
       'The batches are loaded from the server: the operator does not scan.',
     )
-    expect(textOf('form-facts')).toContain('Everyone who is signed in')
+    expect(textOf('form-facts')).toContain('Everyone who is logged in')
   })
 
   it('draws the names and the text after saving in Indonesian when that is chosen', () => {
@@ -763,7 +763,7 @@ describe('a form: its settings', () => {
     tap('editor-list-retrieve')
     expect(textOf('form-list-count')).toContain('loaded from the server')
     tap('editor-access-everyone')
-    expect(textOf('form-facts')).toContain('Everyone who is signed in')
+    expect(textOf('form-facts')).toContain('Everyone who is logged in')
     type('editor-success-en', 'Done {docId}')
     expect(textOf('form-success')).toBe('After saving the operator sees: "Done 4900123"')
   })

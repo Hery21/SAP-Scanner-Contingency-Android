@@ -12,9 +12,9 @@ function Probe() {
   return (
     <>
       <Text>{'language:' + language}</Text>
-      <Text>{messages.signIn.submit}</Text>
+      <Text>{messages.logIn.submit}</Text>
       <Text>{messages.errors.NETWORK_ERROR}</Text>
-      <Text>{format(messages.signIn.retrying, { attempt: 2, maxAttempts: 3 })}</Text>
+      <Text>{format(messages.logIn.retrying, { attempt: 2, maxAttempts: 3 })}</Text>
       <Pressable onPress={() => setLanguage('en')}>
         <Text>choose english</Text>
       </Pressable>
@@ -56,7 +56,7 @@ describe('I18nProvider and useI18n', () => {
   it('starts in the language it is told to', () => {
     renderProbe('en')
     expect(screen.getByText('language:en')).toBeTruthy()
-    expect(screen.getByText('Sign in')).toBeTruthy()
+    expect(screen.getByText('Log in')).toBeTruthy()
   })
 
   it('starts in Indonesian when it is told a language that does not exist', () => {
@@ -68,7 +68,7 @@ describe('I18nProvider and useI18n', () => {
     renderProbe()
     fireEvent.press(screen.getByText('choose english'))
     expect(screen.getByText('language:en')).toBeTruthy()
-    expect(screen.getByText('Sign in')).toBeTruthy()
+    expect(screen.getByText('Log in')).toBeTruthy()
     expect(screen.getByText(enMessages.errors.NETWORK_ERROR)).toBeTruthy()
     fireEvent.press(screen.getByText('choose indonesian'))
     expect(screen.getByText('language:id')).toBeTruthy()

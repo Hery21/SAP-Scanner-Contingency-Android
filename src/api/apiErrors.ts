@@ -21,10 +21,10 @@ export type ApiFailure = {
   batches?: readonly string[]
 }
 
-// For a call that sends a token: a 401 means no token, a bad token or an expired one, so the user has to sign in.
-// At sign-in itself a 401 means wrong credentials, so do not use this there.
-export function isSignInRequired(failure: ApiFailure): boolean {
+// For a call that sends a token: a 401 means no token, a bad token or an expired one, so the user has to log in.
+// At log-in itself a 401 means wrong credentials, so do not use this there.
+export function isLogInRequired(failure: ApiFailure): boolean {
   return failure.status === 401
 }
 
-// The user is signed in but may not do this. Show a "not permitted" message; do not retry.
+// The user is logged in but may not do this. Show a "not permitted" message; do not retry.

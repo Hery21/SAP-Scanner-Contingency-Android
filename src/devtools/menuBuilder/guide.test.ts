@@ -104,7 +104,7 @@ describe('describeField', () => {
   })
 
   it('says where the choices of a dropdown come from', () => {
-    expect(words(F.whCode)).toBe('Dropdown, filled from the signed-in user (whCode)')
+    expect(words(F.whCode)).toBe('Dropdown, filled from the logged-in user (whCode)')
     expect(words(F.specialGrade)).toBe('Dropdown, list from the server (specialGrade)')
     expect(words(F.plant)).toBe('Dropdown with 3 choices')
     expect(

@@ -175,7 +175,7 @@ export function ScreenSettings({ spec, draft, handwrittenTypes, dispatch }: Scre
           ) : null}
         </ChipRow>
         <Hint testID="editor-access-help">
-          Everyone: any user who is signed in. Pulp users: only users whose warehouse is A01 and
+          Everyone: any user who is logged in. Pulp users: only users whose warehouse is A01 and
           whose Loading flag is X, as for the Pulp screens.
         </Hint>
       </View>

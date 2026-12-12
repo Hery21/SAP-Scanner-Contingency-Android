@@ -31,7 +31,7 @@ const OPEN: ScreenSpec = {
     input: { id: 'batch', label: { en: 'Batch', id: 'Batch' }, lookup: lookup.batchByPlant },
   },
   post: {
-    path: '/api/v1/pulp/loadings',
+    path: '/api/mobile/pulp/loadings',
     loadingType: 8,
     docPrefix: 'SR',
     success: { en: 'Done {docId}', id: 'Selesai {docId}' },

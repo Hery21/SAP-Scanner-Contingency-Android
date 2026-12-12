@@ -20,7 +20,7 @@ export function optionsOf(
   return value === '' ? [] : [{ value, label: { en: value, id: value } }]
 }
 
-// A field that is filled from the signed-in user is shown but not chosen: the PRD says that WH Code and WH Location are auto-populated from the user.
+// A field that is filled from the logged-in user is shown but not chosen: the PRD says that WH Code and WH Location are auto-populated from the user.
 export function isLocked(field: FieldDef): boolean {
   return field.kind === 'select' && field.options.from === 'user'
 }

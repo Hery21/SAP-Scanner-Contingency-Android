@@ -3,7 +3,7 @@ import { Pressable, Text } from 'react-native'
 import type { ApiResult } from '../../api/callApi'
 import { useAuth } from '../../auth/useAuth'
 import { useI18n } from '../../i18n/useI18n'
-import { SIGN_IN_PATH } from '../../navigation/signInRoute'
+import { LOG_IN_PATH } from '../../navigation/logInRoute'
 import { AppProviders } from './AppProviders'
 
 const mockRouter = { push: jest.fn(), back: jest.fn() }
@@ -52,7 +52,7 @@ describe('AppProviders', () => {
     expect(screen.getByText('language:id')).toBeTruthy()
     expect(await screen.findByText('status:signedOut')).toBeTruthy()
   })
-  it('opens the sign-in route through the router when a write needs a sign-in', async () => {
+  it('opens the log-in route through the router when a write needs a log-in', async () => {
     render(
       <AppProviders>
         <Probe />
@@ -60,7 +60,7 @@ describe('AppProviders', () => {
     )
     await screen.findByText('status:signedOut')
     fireEvent.press(screen.getByText('write'))
-    await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith(SIGN_IN_PATH))
+    await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith(LOG_IN_PATH))
     expect(mockRouter.push).toHaveBeenCalledTimes(1)
   })
 })

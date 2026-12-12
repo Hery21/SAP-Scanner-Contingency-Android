@@ -10,7 +10,7 @@ type LinkButtonProps = {
   testID?: string
 }
 
-// A text that is pressed, for the actions that are not the main one of the screen: "Forgot password?" and "Back to sign in". It takes only the height of its
+// A text that is pressed, for the actions that are not the main one of the screen: "Forgot password?" and "Back to log in". It takes only the height of its
 // text, and hitSlop widens the press area to the smallest touch target. A screen reader says it is a button.
 export function LinkButton({
   label,

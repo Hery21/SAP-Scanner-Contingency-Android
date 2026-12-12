@@ -1,5 +1,5 @@
 type: object
-description: The signed-in employee, as much as the app needs to show and to stamp on records.
+description: The logged-in employee, as much as the app needs to show and to stamp on records.
 required:
   - employeeId
   - userName

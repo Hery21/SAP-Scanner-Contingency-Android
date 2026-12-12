@@ -19,14 +19,14 @@
 - No new dependency except `expo-file-system` (Task 6, `npx expo install expo-file-system`).
 - Every user-facing text exists in English and Indonesian.
 - No raw colour, size or font in a component.
-- Mock backend only. No change to sign-in beyond `contingencyActive`.
+- Mock backend only. No change to log-in beyond `contingencyActive`.
 
 ## Review Focus
 
 1. The scanner fires while the Save prompt is open or a post is running: the batch must not be added (Task 3).
 2. A saved draft no longer fits its screen (a field renamed, an option removed, a broken file): the screen opens with defaults, no crash (Task 7).
 3. IHP Stock Transfer with the same source and destination: refused before posting (Task 8).
-4. Contingency goes off while a user is signed in: the post is refused and the scans stay (Tasks 5 and 7).
+4. Contingency goes off while a user is logged in: the post is refused and the scans stay (Tasks 5 and 7).
 5. The app is killed after a post is sent but before the answer: saving again gives the same document, not a second one (Task 7).
 
 ---
@@ -45,7 +45,7 @@
 - [ ] **Step 1:** Write failing tests: `buildPostBody(loadingIwi, …).screen === 'pulp.loadingIwi'`; the mock refuses (400) a body with an unknown `screen` or with a `loadingType` that is not that screen's; the mock takes the prefix from `post.docPrefix` (`IWI`, `LCR`, `LCRC`); posting is allowed when `holds(spec.visibleWhen, user)` and 403 otherwise; a check is allowed for any user with `loading` and their own `whCode`.
 - [ ] **Step 2:** Run `npx jest src/api/mock src/pulp` and see them fail.
 - [ ] **Step 3:** Implement. The contract becomes one request object: `screen` string, `loadingType` integer 1–9, `header` object with `additionalProperties: {type: string, minLength: 1}`, `batches` as now. Replace the per-header tests of `pulpContract.test.ts` with one that checks those four properties. In the menu builder allow 1–9, remove the "used by another screen" warning, and have it write `docPrefix`.
-- [ ] **Step 4:** Make the `describe.each(SCREENS…)` blocks in `pulpMock.test.ts` and `SpecScreen.test.tsx` key by `screen.id`, and take plant, SLoc, prefix and signed-in user from the spec instead of assuming Pulp.
+- [ ] **Step 4:** Make the `describe.each(SCREENS…)` blocks in `pulpMock.test.ts` and `SpecScreen.test.tsx` key by `screen.id`, and take plant, SLoc, prefix and logged-in user from the spec instead of assuming Pulp.
 - [ ] **Step 5:** `npm run validate` passes, then commit `feat(engine): a posting says which screen it is`.
 
 ### Task 2: APR SMG Loading LCR, and one PRD check for all screens
@@ -97,12 +97,12 @@
 ### Task 5: Contingency block
 
 **Files:**
-- Modify: `src/auth/{parseSignInResponse,errorCodes}.ts`, `api/components/schemas/{SessionUser,ErrorCode}.yaml`, `api/components/examples/{auth.sign-in,errors}.json`, both mock scenario tables, `src/api/mock/{mockFetch,pulpMock}.ts`, `src/i18n/locales/`, `src/screens/MenuScreen/MenuScreen.tsx`, `src/screens/SpecScreen/SpecScreen.tsx`
+- Modify: `src/auth/{parseLogInResponse,errorCodes}.ts`, `api/components/schemas/{SessionUser,ErrorCode}.yaml`, `api/components/examples/{auth.log-in,errors}.json`, both mock scenario tables, `src/api/mock/{mockFetch,pulpMock}.ts`, `src/i18n/locales/`, `src/screens/MenuScreen/MenuScreen.tsx`, `src/screens/SpecScreen/SpecScreen.tsx`
 
 **Interfaces:**
 - Produces: `SessionUser.contingencyActive: boolean` (required by the parser, so an older stored session signs in again); error code `CONTINGENCY_INACTIVE` (403); mock user `nocontingency`.
 
-- [ ] **Step 1:** Failing tests: a sign-in answer without `contingencyActive` is rejected; for `nocontingency` Home shows no tiles, the text `Contingency is not active. Transactions are blocked.` / `Kontingensi tidak aktif. Transaksi diblokir.`, and still Sign out; a screen opened by its route shows the same text and no form; the mock answers a post from that user with `CONTINGENCY_INACTIVE` and the controller keeps the batches.
+- [ ] **Step 1:** Failing tests: a log-in answer without `contingencyActive` is rejected; for `nocontingency` Home shows no tiles, the text `Contingency is not active. Transactions are blocked.` / `Kontingensi tidak aktif. Transaksi diblokir.`, and still Log out; a screen opened by its route shows the same text and no form; the mock answers a post from that user with `CONTINGENCY_INACTIVE` and the controller keeps the batches.
 - [ ] **Step 2:** Run `npx jest src/auth src/screens src/api/mock` and see them fail.
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** `npm run validate` passes, then commit `feat(engine): block transactions when contingency is not active`.
@@ -137,9 +137,9 @@
   - the draft, with its key, is saved before `post` is called, and a second controller sends the same key;
   - success clears the draft; if no listener is left, it saves `posted` instead, and the next controller shows that document number once;
   - a refused post (`CONTINGENCY_INACTIVE`, `TOKEN_INVALID`) keeps the draft.
-- [ ] **Step 2:** Add a failing test for the note in `docs/PROGRESS.md` about a session that expires during a post: with the real `AuthProvider`, sign in again and save again, and exactly one document exists.
+- [ ] **Step 2:** Add a failing test for the note in `docs/PROGRESS.md` about a session that expires during a post: with the real `AuthProvider`, log in again and save again, and exactly one document exists.
 - [ ] **Step 3:** Run `npx jest src/pulp src/screens/SpecScreen` and see them fail.
-- [ ] **Step 4:** Implement. Sign out calls `defaultDraftStore.clearAll()` before `signOut()`; an expired session does not.
+- [ ] **Step 4:** Implement. Log out calls `defaultDraftStore.clearAll()` before `logOut()`; an expired session does not.
 - [ ] **Step 5:** `npm run validate` passes, then commit `feat(engine): scans survive leaving the screen and restarting the app`.
 
 ### Task 8: IHP, three screens

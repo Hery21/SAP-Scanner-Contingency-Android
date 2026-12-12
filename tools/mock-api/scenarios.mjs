@@ -11,7 +11,7 @@ const PROBLEM_TYPE = 'application/problem+json; charset=utf-8'
 const EXAMPLES_DIR = fileURLToPath(new URL('../../api/components/examples/', import.meta.url))
 
 const EXAMPLE_FILES = {
-  'sign-in': JSON.parse(readFileSync(join(EXAMPLES_DIR, 'auth.sign-in.json'), 'utf8')),
+  'log-in': JSON.parse(readFileSync(join(EXAMPLES_DIR, 'auth.log-in.json'), 'utf8')),
   errors: JSON.parse(readFileSync(join(EXAMPLES_DIR, 'errors.json'), 'utf8')),
 }
 
@@ -48,16 +48,16 @@ export const SCENARIOS = [
   { userName: 'nocontingency', outcome: 'success', roles: ['Operator'], contingencyActive: false },
   { userName: 'noloading', outcome: 'success', roles: ['Operator'], loading: false },
   { userName: 'slow', outcome: 'success', roles: ['Operator'], slow: true },
-  { userName: 'invalid', outcome: 'problem', source: 'sign-in', example: 'invalidCredentials' },
-  { userName: 'locked', outcome: 'problem', source: 'sign-in', example: 'accountLocked' },
-  { userName: 'inactive', outcome: 'problem', source: 'sign-in', example: 'accountInactive' },
-  { userName: 'deactivated', outcome: 'problem', source: 'sign-in', example: 'accountDeactivated' },
-  { userName: 'newuser', outcome: 'problem', source: 'sign-in', example: 'passwordSetupRequired' },
-  { userName: 'webonly', outcome: 'problem', source: 'sign-in', example: 'deviceNotAllowed' },
+  { userName: 'invalid', outcome: 'problem', source: 'log-in', example: 'invalidCredentials' },
+  { userName: 'locked', outcome: 'problem', source: 'log-in', example: 'accountLocked' },
+  { userName: 'inactive', outcome: 'problem', source: 'log-in', example: 'accountInactive' },
+  { userName: 'deactivated', outcome: 'problem', source: 'log-in', example: 'accountDeactivated' },
+  { userName: 'newuser', outcome: 'problem', source: 'log-in', example: 'passwordSetupRequired' },
+  { userName: 'webonly', outcome: 'problem', source: 'log-in', example: 'deviceNotAllowed' },
   {
     userName: 'directory',
     outcome: 'problem',
-    source: 'sign-in',
+    source: 'log-in',
     example: 'authProviderUnavailable',
   },
   { userName: 'broken', outcome: 'problem', source: 'errors', example: 'internalError' },
@@ -66,7 +66,7 @@ export const SCENARIOS = [
 ]
 
 // Fail at start-up, not in the middle of a request, if the contract no longer has an example that a scenario uses.
-exampleValue('sign-in', 'success')
+exampleValue('log-in', 'success')
 for (const scenario of SCENARIOS) {
   if (scenario.outcome === 'problem') exampleValue(scenario.source, scenario.example)
 }
@@ -104,11 +104,11 @@ export function validationReply(detail) {
 }
 
 export function unknownUserReply() {
-  return problemReply('sign-in', 'invalidCredentials')
+  return problemReply('log-in', 'invalidCredentials')
 }
 
 function successReply(scenario, userName, slowMs, now) {
-  const example = exampleValue('sign-in', 'success')
+  const example = exampleValue('log-in', 'success')
   const body = {
     ...example,
     accessToken: 'mock-access-token-' + randomUUID(),
@@ -132,7 +132,7 @@ function successReply(scenario, userName, slowMs, now) {
   }
 }
 
-// The shape of the old signInMobile. A client that reads the contract must refuse it.
+// The shape of the old logInMobile. A client that reads the contract must refuse it.
 function legacyReply() {
   const body = {
     status: true,
@@ -153,7 +153,7 @@ function badGatewayReply() {
   }
 }
 
-export function buildSignInReply(scenario, userName, slowMs, now = new Date()) {
+export function buildLogInReply(scenario, userName, slowMs, now = new Date()) {
   if (scenario.outcome === 'success') return successReply(scenario, userName, slowMs, now)
   if (scenario.outcome === 'problem') return problemReply(scenario.source, scenario.example)
   if (scenario.outcome === 'badGateway') return badGatewayReply()
@@ -171,7 +171,7 @@ const PASSWORD_NOT_RESETTABLE_BODY = {
 // from a known one. A locked account and a directory account are told so, as the contract says: the user names locked and ldap.
 export function forgotPasswordReply(name) {
   const lower = name.toLowerCase()
-  if (lower === 'locked') return problemReply('sign-in', 'accountLocked')
+  if (lower === 'locked') return problemReply('log-in', 'accountLocked')
   if (lower === 'ldap') {
     return {
       status: 409,

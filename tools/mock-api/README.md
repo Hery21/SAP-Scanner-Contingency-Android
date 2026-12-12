@@ -29,16 +29,16 @@ listed is answered like a wrong password.
 
 | User name | Answer |
 | --- | --- |
-| `operator` | 200, signed in with the role Operator |
-| `admin` | 200, signed in with two roles |
-| `noroles` | 200, signed in with no roles |
-| `ldap` | 200, signed in with the role Operator. Forgot password answers it 409 PASSWORD_NOT_RESETTABLE |
-| `otherwh` | 200, signed in with warehouse B02 |
-| `apr` | 200, signed in with warehouse A04 |
-| `ihp` | 200, signed in with warehouse A05 |
-| `apy` | 200, signed in with warehouse A06 |
-| `nocontingency` | 200, signed in while contingency is not active |
-| `noloading` | 200, signed in with the Loading flag false |
+| `operator` | 200, logged in with the role Operator |
+| `admin` | 200, logged in with two roles |
+| `noroles` | 200, logged in with no roles |
+| `ldap` | 200, logged in with the role Operator. Forgot password answers it 409 PASSWORD_NOT_RESETTABLE |
+| `otherwh` | 200, logged in with warehouse B02 |
+| `apr` | 200, logged in with warehouse A04 |
+| `ihp` | 200, logged in with warehouse A05 |
+| `apy` | 200, logged in with warehouse A06 |
+| `nocontingency` | 200, logged in while contingency is not active |
+| `noloading` | 200, logged in with the Loading flag false |
 | `slow` | 200 after the `--slow-ms` delay, to test the timeout |
 | `invalid` | 401 INVALID_CREDENTIALS |
 | `locked` | 403 ACCOUNT_LOCKED |
@@ -49,11 +49,11 @@ listed is answered like a wrong password.
 | `directory` | 503 AUTH_PROVIDER_UNAVAILABLE |
 | `broken` | 500 INTERNAL_ERROR |
 | `badgateway` | 502 with an HTML page, as a proxy would send |
-| `legacy` | 201 in the shape of the old signInMobile, which the app must refuse |
+| `legacy` | 201 in the shape of the old logInMobile, which the app must refuse |
 
-A request without a user name or a password is answered 400 VALIDATION_ERROR. Sign-out always answers 204. Forgot password (`POST /api/v1/auth/forgot-password`) answers 202 with no body for a user name that is well formed, except `locked` (403 ACCOUNT_LOCKED) and `ldap` (409 PASSWORD_NOT_RESETTABLE), and 400 VALIDATION_ERROR for any other body.
+A request without a user name or a password is answered 400 VALIDATION_ERROR. Log-out always answers 204. Forgot password (`POST /api/mobile/auth/forgot-password`) answers 202 with no body for a user name that is well formed, except `locked` (403 ACCOUNT_LOCKED) and `ldap` (409 PASSWORD_NOT_RESETTABLE), and 400 VALIDATION_ERROR for any other body.
 
-The sign-in answer carries the profile of the user (`whCode`, `whLoc`, `loading`). This server answers sign-in, sign-out and forgot password only: the calls of the Pulp loading screens
+The log-in answer carries the profile of the user (`whCode`, `whLoc`, `loading`). This server answers log-in, log-out and forgot password only: the calls of the Pulp loading screens
 are answered by the mock inside the app (`src/api/README.md`).
 
 ## Also
@@ -69,7 +69,7 @@ A new error example in api/components/examples must be reachable from a scenario
 `scenarios.mjs` and a row to the table above. A test also fails if a scenario is missing from this table.
 ## The mock API inside the app
 
-The app can also answer sign-in and sign-out **by itself**, with no server. It is the default in development, because the backend is not
+The app can also answer log-in and log-out **by itself**, with no server. It is the default in development, because the backend is not
 ready: `EXPO_PUBLIC_API_MODE=mock` in `.env.development`. It has the same user names as this server. Use it first, and use this server when
 you want real HTTP (the web and the emulator). On a real device, such as a scanner, the mock in the app is the easy way. See
 `src/api/README.md` for how to switch, what the user names do, and how to add a scenario.

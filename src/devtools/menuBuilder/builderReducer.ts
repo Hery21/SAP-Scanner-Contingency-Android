@@ -310,7 +310,7 @@ export function createReducer(env: BuilderEnv) {
       case 'setListMode':
         return screenAction(state, (spec) => setListMode(spec, action.mode))
       case 'setAccess':
-        // "everyone" takes the condition away: a screen that has none is seen by every user that is signed in.
+        // "everyone" takes the condition away: a screen that has none is seen by every user that is logged in.
         return screenAction(state, (spec) => ({
           ...spec,
           visibleWhen: action.mode === 'pulp' ? PULP_ACCESS : undefined,

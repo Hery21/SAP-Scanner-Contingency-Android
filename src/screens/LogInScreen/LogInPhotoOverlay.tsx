@@ -14,14 +14,14 @@ const FADE = [
   [0.46, 0],
 ] as const
 
-// What lies over the warehouse photo of the sign-in, as in the mockup: a blue tint, and a fade from the colour of the page at the top, so that the photo comes out of
+// What lies over the warehouse photo of the log-in, as in the mockup: a blue tint, and a fade from the colour of the page at the top, so that the photo comes out of
 // the page. It is drawn in a box of 100 by 100 that is stretched to the box of the photo, so that it follows any screen. It is decoration only:
 // a screen reader skips it, and a finger goes through it. The colours are the ones of the theme.
-export function SignInPhotoOverlay() {
+export function LogInPhotoOverlay() {
   const { theme } = useAppTheme()
   return (
     <View
-      testID="sign-in-photo-overlay"
+      testID="log-in-photo-overlay"
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -29,7 +29,7 @@ export function SignInPhotoOverlay() {
     >
       <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
         <Defs>
-          <LinearGradient id="signInPhotoFade" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id="logInPhotoFade" x1="0" y1="0" x2="0" y2="1">
             {FADE.map(([offset, opacity]) => (
               <Stop
                 key={offset}
@@ -49,7 +49,7 @@ export function SignInPhotoOverlay() {
           fill={theme.colors.primary}
           fillOpacity={theme.dark ? TINT_OPACITY.dark : TINT_OPACITY.light}
         />
-        <Rect x="0" y="0" width="100" height="100" fill="url(#signInPhotoFade)" />
+        <Rect x="0" y="0" width="100" height="100" fill="url(#logInPhotoFade)" />
       </Svg>
     </View>
   )

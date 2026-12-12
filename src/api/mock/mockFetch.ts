@@ -1,8 +1,8 @@
-import { FORGOT_PASSWORD_PATH, SIGN_IN_PATH, SIGN_OUT_PATH } from '../../auth/authClient'
+import { FORGOT_PASSWORD_PATH, LOG_IN_PATH, LOG_OUT_PATH } from '../../auth/authClient'
 import type { FetchLike } from '../sendOnce'
 import {
   replyForForgotPassword,
-  replyForSignIn,
+  replyForLogIn,
   validationReply,
   type MockReply,
 } from './mockReplies'
@@ -18,7 +18,7 @@ export type MockFetchOptions = {
   slowMs?: number
 }
 
-// A sign-in has a user name and a password that are there. What they are is for the scenario to say.
+// A log-in has a user name and a password that are there. What they are is for the scenario to say.
 function readUserName(body: string | undefined): string | null {
   if (body === undefined) return null
   let parsed: unknown
@@ -81,8 +81,8 @@ function pathOf(url: string): string {
   return url.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/?#]*/i, '').replace(/[?#].*$/, '')
 }
 
-// The user that a sign-in made a token for, from the body that the client got: the profile is what the Pulp calls are checked against.
-function userOfSignIn(body: string): { token: string; user: MockUser } | null {
+// The user that a log-in made a token for, from the body that the client got: the profile is what the Pulp calls are checked against.
+function userOfLogIn(body: string): { token: string; user: MockUser } | null {
   try {
     const parsed: unknown = JSON.parse(body)
     if (typeof parsed !== 'object' || parsed === null) return null
@@ -112,7 +112,7 @@ function tokenOf(headers: Readonly<Record<string, string>>): string | null {
   return found.startsWith('Bearer ') ? found.slice('Bearer '.length) : null
 }
 
-// A fetch that answers by itself, for the API client of the app. It knows sign-in, sign-out, forgot password, and the Pulp calls of the contract (pulpMock.ts). A path that it
+// A fetch that answers by itself, for the API client of the app. It knows log-in, log-out, forgot password, and the Pulp calls of the contract (pulpMock.ts). A path that it
 // does not know is a 404.
 export function createMockFetch(options: MockFetchOptions = {}): FetchLike {
   const now = options.now ?? Date.now
@@ -127,29 +127,29 @@ export function createMockFetch(options: MockFetchOptions = {}): FetchLike {
     if (known !== undefined) return known
     const name = TOKEN_FORMAT.exec(token)?.[1]
     if (name === undefined) return null
-    const reply = replyForSignIn(findScenario(name), name, { slowMs: 0, now: now(), token })
-    return reply.status === 200 ? (userOfSignIn(reply.body)?.user ?? null) : null
+    const reply = replyForLogIn(findScenario(name), name, { slowMs: 0, now: now(), token })
+    return reply.status === 200 ? (userOfLogIn(reply.body)?.user ?? null) : null
   }
   return async (url, init) => {
-    if (url.endsWith(SIGN_OUT_PATH)) return respond({ status: 204, body: '', delayMs: 0 })
+    if (url.endsWith(LOG_OUT_PATH)) return respond({ status: 204, body: '', delayMs: 0 })
     if (url.endsWith(FORGOT_PASSWORD_PATH)) {
       // The answer depends on the user name (replyForForgotPassword): 202 for a Keycloak account and an unknown name, 403 for a locked account, 409 for a directory account.
       const forgotUserName = readForgotUserName(init.body)
       if (forgotUserName === null) return respond(validationReply())
       return respond(replyForForgotPassword(forgotUserName))
     }
-    if (url.endsWith(SIGN_IN_PATH)) {
+    if (url.endsWith(LOG_IN_PATH)) {
       const userName = readUserName(init.body)
       issued += 1
       const reply =
         userName === null
           ? validationReply()
-          : replyForSignIn(findScenario(userName), userName, {
+          : replyForLogIn(findScenario(userName), userName, {
               slowMs,
               now: now(),
               token: TOKEN_PREFIX + issued + '.' + userName.toLowerCase(),
             })
-      const signedIn = reply.status === 200 ? userOfSignIn(reply.body) : null
+      const signedIn = reply.status === 200 ? userOfLogIn(reply.body) : null
       if (signedIn !== null) users.set(signedIn.token, signedIn.user)
       await wait(reply.delayMs, init.signal)
       return respond(reply)

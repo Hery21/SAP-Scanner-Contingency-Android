@@ -1,11 +1,11 @@
 import errorExamples from '../../api/components/examples/errors.json'
 import { ERROR_CODES } from '../auth/errorCodes'
-import { CLIENT_ERROR_CODES, isSignInRequired } from './apiErrors'
+import { CLIENT_ERROR_CODES, isLogInRequired } from './apiErrors'
 import { callApi } from './callApi'
 import { BASE_URL, makeDeps, problemOf, type ContractExample, type Step } from './testSupport'
 
 const errors: Record<string, ContractExample> = errorExamples
-const PATH = '/api/v1/example'
+const PATH = '/api/mobile/example'
 const WAITS = [500, 1000]
 
 function problemStep(status: number, code: string): Step {
@@ -23,8 +23,8 @@ describe('callApi: what is sent', () => {
 
   it('adds the slash that a path forgot', async () => {
     const { deps, calls } = makeDeps([{ status: 200 }])
-    await callApi(deps, { method: 'GET', path: 'api/v1/example' })
-    expect(calls[0]?.url).toBe(BASE_URL + '/api/v1/example')
+    await callApi(deps, { method: 'GET', path: 'api/mobile/example' })
+    expect(calls[0]?.url).toBe(BASE_URL + '/api/mobile/example')
   })
 
   it('sends a JSON body with its content type', async () => {
@@ -217,9 +217,9 @@ describe('callApi: 401 and 403 are called once', () => {
   })
 
   it('tells a 401 from a 403', () => {
-    expect(isSignInRequired({ code: 'TOKEN_EXPIRED', status: 401 })).toBe(true)
-    expect(isSignInRequired({ code: 'FORBIDDEN', status: 403 })).toBe(false)
-    expect(isSignInRequired({ code: 'NETWORK_ERROR', status: null })).toBe(false)
+    expect(isLogInRequired({ code: 'TOKEN_EXPIRED', status: 401 })).toBe(true)
+    expect(isLogInRequired({ code: 'FORBIDDEN', status: 403 })).toBe(false)
+    expect(isLogInRequired({ code: 'NETWORK_ERROR', status: null })).toBe(false)
   })
 })
 

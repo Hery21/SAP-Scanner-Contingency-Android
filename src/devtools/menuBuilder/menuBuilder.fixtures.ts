@@ -41,7 +41,7 @@ export const aprLoadingExample: ScreenSpec = {
     target: 'quantity',
   },
   post: {
-    path: '/api/v1/pulp/loadings',
+    path: '/api/mobile/pulp/loadings',
     loadingType: 4,
     docPrefix: 'EXA',
     success: {
@@ -82,7 +82,7 @@ export const aprLoadingTwo: ScreenSpec = {
     },
   },
   post: {
-    path: '/api/v1/pulp/loadings',
+    path: '/api/mobile/pulp/loadings',
     loadingType: 5,
     docPrefix: 'EXB',
     success: { en: 'Two posted. Two# {docId}', id: 'Dua diposting. Dua# {docId}' },

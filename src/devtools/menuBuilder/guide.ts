@@ -68,7 +68,7 @@ export function describeField(field: FieldDef): string {
   if (field.kind === 'text') {
     parts.push(field.keyboard === 'numeric' ? 'Text box, numbers only' : 'Text box')
   } else if (field.options.from === 'user') {
-    parts.push('Dropdown, filled from the signed-in user (' + field.options.key + ')')
+    parts.push('Dropdown, filled from the logged-in user (' + field.options.key + ')')
   } else if (field.options.from === 'master') {
     parts.push('Dropdown, list from the server (' + field.options.table + ')')
   } else {

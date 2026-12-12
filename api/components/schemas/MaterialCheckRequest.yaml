@@ -9,7 +9,7 @@ properties:
   whCode:
     type: string
     minLength: 1
-    description: The warehouse code. It must be the warehouse code of the signed-in user.
+    description: The warehouse code. It must be the warehouse code of the logged-in user.
   plant:
     type: string
     minLength: 1

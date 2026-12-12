@@ -9,7 +9,7 @@ export function keyboardEvents(os: string) {
     : ({ show: 'keyboardDidShow', hide: 'keyboardDidHide' } as const)
 }
 
-// True while the software keyboard is open. The sign-in screen hides its illustration with it, so that the fields stay in view.
+// True while the software keyboard is open. The log-in screen hides its illustration with it, so that the fields stay in view.
 export function useKeyboardVisible(): boolean {
   const [visible, setVisible] = useState(false)
   useEffect(() => {

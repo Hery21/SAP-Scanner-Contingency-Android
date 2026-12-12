@@ -30,7 +30,7 @@ export function newScreen(
       target: 'quantity',
     },
     post: {
-      path: '/api/v1/pulp/loadings',
+      path: '/api/mobile/pulp/loadings',
       loadingType,
       docPrefix: 'DOC',
       success: {

@@ -39,7 +39,7 @@ Decision: keep Expo Router. This app needs a login gate and bottom tabs from the
 | #   | Question                                                                                                                                                                                                                        | Blocks                                                                                |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Q1 | Answered: a dedicated hardware scanner on a recent Android. It types each code into the focused field and ends it with Enter (the keyboard wedge), and the app reads it from a text field (unit 3.0). The camera and Android intents are not used. The exact device models are still open: the settings are checked on the device when it arrives. | - |
-| Q2 | Answered in 1.0: the API is contract-first (api/openapi.yaml). Sign-in is a bearer token and is needed only to write; reading and scanning need no session. The remaining backend decisions are in api/README.md, Open items. | - |
+| Q2 | Answered in 1.0: the API is contract-first (api/openapi.yaml). Log-in is a bearer token and is needed only to write; reading and scanning need no session. The remaining backend decisions are in api/README.md, Open items. | - |
 | Q3 | Answered in 0.4: display name HANA Contigency, slug css-hana_contigency-mobile, URL scheme hana-contigency, Android package com.rapp.hana_contigency. The iOS bundle id is deferred. | - |
 | Q4 | Partly answered: the same barcode can be scanned twice, with a pop-up warning (unit 3.2). Still open: what one scan record holds (its fields), who wins when the server and the device disagree, and when it syncs (a Sync button was mentioned earlier). | Phases 4 and 5. |
 | Q5 | Answered: English and Indonesian, starting in Indonesian (unit 1.7). | - |
@@ -84,38 +84,38 @@ Not built in 0.2 (YAGNI): remembering the choice after the app closes, a per-scr
 - Kept Expo SDK 57 and Expo Router 57 aligned.
 - Documented transitive findings that require incompatible SDK changes.
 
-#### Phase 1 — Sign-in on demand (units 1.0 to 1.8)
+#### Phase 1 — Log-in on demand (units 1.0 to 1.8)
 
-The app needs a session to open anything: the screens of the app exist only for a signed-in user (unit 7.4a, AppStack). A cold start, a sign-out and an expired session all land on the sign-in. The sign-in modal of Phase 1 still serves a write that needs one. The API is contract-first: api/openapi.yaml is the source of truth (api/README.md).
+The app needs a session to open anything: the screens of the app exist only for a logged-in user (unit 7.4a, AppStack). A cold start, a log-out and an expired session all land on the log-in. The log-in modal of Phase 1 still serves a write that needs one. The API is contract-first: api/openapi.yaml is the source of truth (api/README.md).
 
 | Unit | What | Status |
 | --- | --- | --- |
-| 1.0 | API contract for sign-in and sign-out, with a lint gate (npm run api:lint). | done |
-| 1.1 | Sign-in response parser; its test fixtures are the contract examples. | done |
+| 1.0 | API contract for log-in and log-out, with a lint gate (npm run api:lint). | done |
+| 1.1 | Log-in response parser; its test fixtures are the contract examples. | done |
 | 1.2 | Mock server that serves the contract examples; the scenario comes from the user name. | done |
 | 1.3 | API config from EXPO_PUBLIC_API_URL, validated. | done |
-| 1.4 | Sign-in and sign-out client over a small transport: 15 second timeout per attempt; a failed call (no answer, timeout, 5xx) is tried again twice (3 attempts in all); any 4xx, including 401 and 403, is called once and reported; typed errors. | done |
+| 1.4 | Log-in and log-out client over a small transport: 15 second timeout per attempt; a failed call (no answer, timeout, 5xx) is tried again twice (3 attempts in all); any 4xx, including 401 and 403, is called once and reported; typed errors. | done |
 | 1.5 | Session store: expo-secure-store on a device, localStorage on the web (development only), so a restart or a reload keeps the session. Expired, corrupt and failing storage are handled without throwing. | done |
-| 1.6 | Auth state and the write flow: on a 401, or with nobody signed in, the sign-in modal opens over the current screen; after a sign-in it closes first and the write is then replayed once as a new call; closing the modal cancels the write; a 403 is reported and not replayed. The state is restored in the background. | done |
+| 1.6 | Auth state and the write flow: on a 401, or with nobody logged in, the log-in modal opens over the current screen; after a log-in it closes first and the write is then replayed once as a new call; closing the modal cancels the write; a 403 is reported and not replayed. The state is restored in the background. | done |
 | 1.7 | Languages: a typed dictionary (no library) in Indonesian, the default, and English, with a text for every error code the client can report; format for placeholders; a provider and hook with setLanguage and toggleLanguage. The language is kept in memory. | done |
-| 1.8 | Button, TextField, PasswordField, a language switch and the sign-in screen (with the language switch on it); every text from the dictionary, every colour from the theme. | done |
-| 1.9a | Wiring: the root layout moves from Slot to Stack with a native header; AppProviders puts I18nProvider and AuthProvider (real session store, real API client, and a presenter that pushes and leaves the sign-in modal route) inside AppBootstrap; the empty home page shows who is signed in, with two development-only buttons: a write that sends nothing, and sign out. | done |
-| 1.9c | The fields of the sign-in look: a floating label, the legacy field look (pale fill, border, 8 point corner) and an eye icon inside the password field. | done |
+| 1.8 | Button, TextField, PasswordField, a language switch and the log-in screen (with the language switch on it); every text from the dictionary, every colour from the theme. | done |
+| 1.9a | Wiring: the root layout moves from Slot to Stack with a native header; AppProviders puts I18nProvider and AuthProvider (real session store, real API client, and a presenter that pushes and leaves the log-in modal route) inside AppBootstrap; the empty home page shows who is logged in, with two development-only buttons: a write that sends nothing, and log out. | done |
+| 1.9c | The fields of the log-in look: a floating label, the legacy field look (pale fill, border, 8 point corner) and an eye icon inside the password field. | done |
 | 1.9d | Field polish: the label moves up with an animation instead of jumping, and the browser focus rectangle is gone on the web. | done |
-| 1.9e | The language switch and a theme switch (system, light, dark) as segmented controls. They are kept for Settings (Phase 2); the small menu button that held them on the sign-in page was replaced in 1.9e2. | done |
-| 1.9e2 | Header controls: a back arrow instead of the Close button, and a small language toggle (ID, EN) at the right of the sign-in header. The theme follows the phone until Settings (Phase 2). | done |
-| 1.9f | The sign-in look: the brand name HANA Contigency and the illustration in a card over the navy wave background (react-native-svg), a navy header with white controls, one column for a phone, as in the new resource page. The illustration is hidden while the keyboard is open. | done |
-| 1.9f2 | A gap at the right end of the sign-in header, so that the language toggle does not touch the edge of the screen. | done |
-| 1.9b | Dismissal: a swipe or the Android back button calls cancelSignIn(); runSignIn takes the waiting request before it closes the modal; checked by hand on web and on the emulator. | done |
+| 1.9e | The language switch and a theme switch (system, light, dark) as segmented controls. They are kept for Settings (Phase 2); the small menu button that held them on the log-in page was replaced in 1.9e2. | done |
+| 1.9e2 | Header controls: a back arrow instead of the Close button, and a small language toggle (ID, EN) at the right of the log-in header. The theme follows the phone until Settings (Phase 2). | done |
+| 1.9f | The log-in look: the brand name HANA Contigency and the illustration in a card over the navy wave background (react-native-svg), a navy header with white controls, one column for a phone, as in the new resource page. The illustration is hidden while the keyboard is open. | done |
+| 1.9f2 | A gap at the right end of the log-in header, so that the language toggle does not touch the edge of the screen. | done |
+| 1.9b | Dismissal: a swipe or the Android back button calls cancelLogIn(); runLogIn takes the waiting request before it closes the modal; checked by hand on web and on the emulator. | done |
 
-The signed-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
+The logged-in area: bottom tabs (Data, Scan in the middle with a larger icon, Settings), placeholder screens, the theme
 switch in Settings, Android back-button behaviour, safe areas.
 
 | Unit | What | Status |
 | --- | --- | --- |
 | 2.0 | The app shell: bottom tabs drawn by our own tab bar (the first tab, Scan raised in the middle as a round button, Settings) with icons drawn from paths; the old home page as the first tab; a Scan placeholder; the Settings screen with the language and theme switches; the Android back button goes to the first tab; the bottom safe area. | done |
 | 2.0a | The first tab says Data in both languages. The dictionary test has a short allow list of texts that are the same in both languages on purpose. | done |
-| 2.0b | The API mode: EXPO_PUBLIC_API_MODE is mock or live. In development it is mock by default, and the app answers sign-in and sign-out by itself from the contract examples, so it runs without a backend. A release build is always live. The README files say how. | done |
+| 2.0b | The API mode: EXPO_PUBLIC_API_MODE is mock or live. In development it is mock by default, and the app answers log-in and log-out by itself from the contract examples, so it runs without a backend. A release build is always live. The README files say how. | done |
 
 ### Phase 3 — Scanner (outline; Q1)
 
@@ -160,16 +160,16 @@ Login, Home, a menu for each category and the screens under it, all drawn from o
 | Unit | What | Status |
 | --- | --- | --- |
 | 7.0 | The spec core: the vocabulary, the field library, the rules, the three Pulp screens and the registry. Pure code, checked against the PRD. | done |
-| 7.1 | The API contract 0.2.0 and the mock: the profile of the user in the sign-in answer, the special grades, four checks, the batches of an IWI and the posting (idempotent), the client for them (src/pulp), and the mock in the app. | done |
+| 7.1 | The API contract 0.2.0 and the mock: the profile of the user in the log-in answer, the special grades, four checks, the batches of an IWI and the posting (idempotent), the client for them (src/pulp), and the mock in the app. | done |
 | 7.2 | The field components (FormField, SelectField, ScanField), the rules of a field (formModel), and a development preview of a form on the Data tab. | done |
 | 7.3 | The loading screens: SpecScreen draws a spec with the real fields, the server checks, the scan, the table of batches, the prompt to save and the posting; the behaviour is src/pulp/loadingController.ts. Opened from the development card on the Data tab until 7.4. | done |
-| 7.4a | The login gate: the screens of the app exist only for a signed-in user (Stack.Protected in AppStack); signed out, only the sign-in exists. | done |
+| 7.4a | The login gate: the screens of the app exist only for a logged-in user (Stack.Protected in AppStack); logged out, only the log-in exists. | done |
 | 7.4 | Navigation, the rest: the menu screen, one dynamic route, menu access, Settings on Home. Replaces the bottom tabs (Q1). | done |
 | 7.5 | Login to the PRD: a field that is left empty says that it is required (the lengths have no error, by decision of the owner; the show / hide eye was there already), and the reason under the title is switched off. | done |
 | 7.6 | The other categories (APR, APR SMG, APY, BIN TO BIN, IHP): one spec file for each screen. Needs their PRD sections. | not started |
 | 7.7 | A draft: the form and the scanned batches kept on the device. Needs Q7. | not started |
 
-#### Phase 10 — The real sign-in (outline)
+#### Phase 10 — The real log-in (outline)
 
 The app signs in against the HANA backend, and the backend checks the user in the company directory (LDAP) or in Keycloak. The app never talks to Keycloak and never draws a Keycloak page.
 A session is the one access token of 24 hours: there is no refresh token. A locked account is unlocked by an administrator in the web app.
@@ -181,7 +181,7 @@ A session is the one access token of 24 hours: there is no refresh token. A lock
 | 10.1b | The same answer on the mock server (tools/mock-api). | done |
 | 10.1c | Forgot password tells a directory account (409) and a locked account (403): the contract, the code and its texts. | done |
 | 10.1d | The two mocks answer the same: `ldap` gets 409, `locked` gets 403, every other user name gets 202. | done |
-| 10.2 | The "Forgot password?" link on the sign-in screen, its texts in both languages, and what it tells a directory user and a Keycloak user. | done |
+| 10.2 | The "Forgot password?" link on the log-in screen, its texts in both languages, and what it tells a directory user and a Keycloak user. | done |
 
 ### Rules for every unit (the checklist a plan must satisfy)
 

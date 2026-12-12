@@ -3,7 +3,7 @@ import { attemptsFor, callApi } from './callApi'
 import type { FetchLike, FetchResponse } from './sendOnce'
 import { BASE_URL, makeDeps } from './testSupport'
 
-const PATH = '/api/v1/example'
+const PATH = '/api/mobile/example'
 
 // A fetch that answers after a while, and gives up when the client aborts the attempt, as a real fetch does.
 function answerAfter(ms: number, answer: () => Promise<FetchResponse>): FetchLike {

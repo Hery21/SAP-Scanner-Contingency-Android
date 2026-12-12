@@ -54,7 +54,7 @@ export const loadingExample: ScreenSpec = {
     target: 'quantity',
   },
   post: {
-    path: '/api/v1/pulp/loadings', // see section 4 before another category uses this path
+    path: '/api/mobile/pulp/loadings', // see section 4 before another category uses this path
     loadingType: 1, // the type allows 1 to 5. The backend decides which number is yours
     success: { en: '...', id: '...' }, // copy the end of the text of a neighbour: the document number is put there
   },
@@ -66,7 +66,7 @@ Rules of the file:
 - **Two languages everywhere.** Every title, label and message has `en` and `id`. A code (`5100`, `MKW`) is the same in both. A test fails on an empty text.
 - **A field is defined once.** If the PRD has it on more than one screen, it goes to `src/spec/fields.ts` as `F.<name>` and is used everywhere. Move a field there when a second screen needs it.
 - **A number that is typed is text with `keyboard: 'numeric'`**, so that `00123` keeps its zeros.
-- **WH Code and WH Location** come from the signed-in user (`options: { from: 'user', ... }`) and are not typed.
+- **WH Code and WH Location** come from the logged-in user (`options: { from: 'user', ... }`) and are not typed.
 - **The functional design lists the screens of each area** (Pulp, APR, APY SMG, APY, Sodium, print forms). It is the list to check the menu against, but the field tables are in the PRD, and the PRD extract has no table for the other categories yet.
 
 ### Step 2: the registry
@@ -118,7 +118,7 @@ If the PRD changes, change `prdExpectations.ts` first.
 
 ### Step 5: try it
 
-- In development the app runs on the mock inside the app (`EXPO_PUBLIC_API_MODE=mock`). Sign in as `operator`. The table of users is in `src/api/README.md`.
+- In development the app runs on the mock inside the app (`EXPO_PUBLIC_API_MODE=mock`). Log in as `operator`. The table of users is in `src/api/README.md`.
 - The mock inside the app answers the **Pulp** calls only (`src/api/mock/pulpMock.ts`, which reads `SCREENS`). A screen that uses the Pulp checks and the Pulp post works with it. Anything else gets no answer until section 4 is done.
 - Run `npm run validate`, then follow the "do by hand" list on an emulator or the scanner. Nothing in the menus has been tried on a device yet.
 
@@ -132,7 +132,7 @@ Do these as **separate units**, one at a time, and test first.
 | A new kind of field (a date, a photo) | one member of `FieldDef` in `src/spec/types.ts`, one component, one test | then every screen can use it |
 | A new server check | `api/` first: the path, its examples and the changelog. Then `CheckId` in `src/spec/types.ts`, `CHECK_PATHS` in `src/pulp/pulpClient.ts`, and the answer in `src/api/mock/pulpMock.ts` | `pulpContract.test.ts` keeps `api/` and the app equal, so it tells you what is missing |
 | Another post path or another loading type | `api/` first, then the same files | the backend is built from the contract, so it needs it too |
-| Another condition for who sees a menu (not `whCode`, `whLoc` or `loading`) | `UserKey` in `src/spec/types.ts`, `src/spec/userProfile.ts`, the `user` of the sign-in answer in `api/`, the parser and the mock | ask first: the sign-in contract carries these three only |
+| Another condition for who sees a menu (not `whCode`, `whLoc` or `loading`) | `UserKey` in `src/spec/types.ts`, `src/spec/userProfile.ts`, the `user` of the log-in answer in `api/`, the parser and the mock | ask first: the log-in contract carries these three only |
 
 The contract comes first. `api/README.md` says how a change to it is made and when its version changes.
 

@@ -3,7 +3,7 @@
 This folder is the contract between the mobile app and the backend. It is written first: the backend and the app are
 built to match it, and every change to the API starts here.
 
-Status: draft 0.4.0. It covers sign-in, sign-out and forgot password, and the Pulp loading screens: the checks, the lists and the posting (Phase 7). Scan records and
+Status: draft 0.4.0. It covers log-in, log-out and forgot password, and the Pulp loading screens: the checks, the lists and the posting (Phase 7). Scan records and
 sync are added when question Q4 in docs/PLAN.md is answered.
 
 ## Layout
@@ -28,11 +28,11 @@ the backend repository, unchanged.
 
 | Thing | Rule | Example |
 | --- | --- | --- |
-| Path files | Tag, a dot, the operation. Lower case, kebab-case. One file per URL path. | `paths/auth.sign-in.yaml` |
-| Schema and response files | PascalCase. One per file. The file name is the component name. | `components/schemas/SignInRequest.yaml` |
-| Example files | Tag, a dot, the operation, or `errors` for shared errors. One JSON object whose entries are OpenAPI Example Objects with camelCase keys. | `components/examples/auth.sign-in.json` |
-| URLs | `/api/v1/`, the tag, then a lower case kebab-case name. A noun for data, a verb phrase for an action. No trailing slash. | `/api/v1/auth/sign-in` |
-| operationId | camelCase, verb first, unique. | `signIn` |
+| Path files | Tag, a dot, the operation. Lower case, kebab-case. One file per URL path. | `paths/auth.log-in.yaml` |
+| Schema and response files | PascalCase. One per file. The file name is the component name. | `components/schemas/LogInRequest.yaml` |
+| Example files | Tag, a dot, the operation, or `errors` for shared errors. One JSON object whose entries are OpenAPI Example Objects with camelCase keys. | `components/examples/auth.log-in.json` |
+| URLs | `/api/mobile/`, the tag, then a lower case kebab-case name. A noun for data, a verb phrase for an action. No trailing slash. | `/api/mobile/auth/login` |
+| operationId | camelCase, verb first, unique. | `logIn` |
 | JSON fields | camelCase. | `expiresAt` |
 | Values | Times are ISO 8601 in UTC. Ids are strings. Flags are `true` or `false`, never `"Y"` or `"N"`. | `2026-10-30T09:00:00.000Z` |
 | Error code | UPPER_SNAKE_CASE. It names the condition, not the HTTP status. Listed once, in `ErrorCode.yaml`. Never renamed or reused. | `ACCOUNT_LOCKED` |
@@ -49,7 +49,7 @@ endpoints do not copy that.
 - A client ignores fields it does not know and treats a code it does not know as an unexpected error. That is why adding
   a code is not a breaking change.
 - Success is a 2xx status. There is no `status` boolean in a success body.
-- 401 means no token, a bad token, an expired token, or wrong credentials at sign-in. 403 means the user is known but
+- 401 means no token, a bad token, an expired token, or wrong credentials at log-in. 403 means the user is known but
   may not do this.
 
 ## Sessions
@@ -57,16 +57,16 @@ endpoints do not copy that.
 - Reading data that does not depend on who the user is needs no token. Writing data, and reading data that depends on the user's warehouse (the Pulp
   checks and lists), needs `Authorization: Bearer <accessToken>`.
 - The access token is valid for 24 hours. The app does not read it; it uses `expiresAt`.
-- A user has one active session. A new sign-in replaces the older token. Mobile accounts are separate from web
-  accounts, so this does not sign anyone out of the web app.
-- A write answered with 401 makes the app open sign-in and retry the write once. A write answered with 403 shows a "not
+- A user has one active session. A new log-in replaces the older token. Mobile accounts are separate from web
+  accounts, so this does not log anyone out of the web app.
+- A write answered with 401 makes the app open log-in and retry the write once. A write answered with 403 shows a "not
   permitted" message and is not retried. The server decides who may write; the app does not hide actions by role.
-- The Pulp reads are treated like a write by the app: a 401 opens the sign-in, and the read is asked again once. The sign-in answer carries the profile of
+- The Pulp reads are treated like a write by the app: a 401 opens the log-in, and the read is asked again once. The log-in answer carries the profile of
   the user (`whCode`, `whLoc`, `loading`), and the app uses it only to decide which menus to show. **The server decides** who may do what, from the token.
 
 ## Versioning
 
-`info.version` is the version of this contract. The URL carries only the major version (`/api/v1/`).
+`info.version` is the version of this contract. The URL has no version: `/api/mobile/`.
 
 - 0.x is a draft. Anything may change; bump the minor version.
 - 1.0.0 is set when the backend implements the contract.
@@ -99,23 +99,23 @@ every change to it starts with a plan here.
 - If a third consumer appears, or copying becomes a burden, move the folder to its own repository. It refers to nothing
   outside itself, so it moves unchanged.
 
-## Notes for the backend: sign-in
+## Notes for the backend: log-in
 
 These map the contract onto the existing `AuthenticationController`.
 
-- Add a handler next to `signInMobile`. Reuse the user lookup, the role lookup, the LDAP and bcrypt checks and
+- Add a handler next to `logInMobile`. Reuse the user lookup, the role lookup, the LDAP and bcrypt checks and
   `createToken`. Map the result to the contract shapes (`employeeId`, `roles`, `accessToken`, `tokenType`, `expiresAt`).
 - Order of checks: verify the credentials first, then the account state. Return `INVALID_CREDENTIALS` for an unknown
   user and for a wrong password alike.
-- Count failed attempts and lock the account like the web `signIn` does. `signInMobile` does not today.
+- Count failed attempts and lock the account like the web `logIn` does. `logInMobile` does not today.
 - `expiresAt` is the `exp` of the token that was just issued. The token stays valid for 1440 minutes.
 - `ldapAuth` does not call back if the directory returns neither an error nor a success, and its `catch` block uses
   `req` and `res`, which do not exist inside that function. Fix both, and add a timeout that answers
   `AUTH_PROVIDER_UNAVAILABLE`.
 - Send every error through one helper that writes `application/problem+json`. The authenticate middleware uses the same
   helper for `TOKEN_INVALID`, `TOKEN_EXPIRED` and `FORBIDDEN`.
-- The new sign-out handler always answers 204.
-- Remove the old `signInMobile` when the app no longer calls it.
+- The new log-out handler always answers 204.
+- Remove the old `logInMobile` when the app no longer calls it.
 
 ## Notes for the backend: the Pulp loadings
 
@@ -138,7 +138,7 @@ The details are in the path files under `paths/pulp.*.yaml`. The rules that matt
 
 ## Notes for the backend: forgot password
 
-- `POST /api/v1/auth/forgot-password` needs no token. It answers `202` with no body for a Keycloak account and for a user name that is not known, `409 PASSWORD_NOT_RESETTABLE` for a directory (LDAP) account, `403 ACCOUNT_LOCKED` for a locked account, and `400 VALIDATION_ERROR` for a missing user name. It says nothing
+- `POST /api/mobile/auth/forgot-password` needs no token. It answers `202` with no body for a Keycloak account and for a user name that is not known, `409 PASSWORD_NOT_RESETTABLE` for a directory (LDAP) account, `403 ACCOUNT_LOCKED` for a locked account, and `400 VALIDATION_ERROR` for a missing user name. It says nothing
   else about the account.
 - There are two kinds of account. A **Keycloak** account has its password in Keycloak: send the e-mail that lets the user set a new password. A **directory (LDAP)** account (send nothing, answer 409) or a locked account (send nothing, answer 403) is not reset here. A user name that does
   not exist: send nothing, and answer 202 as for a Keycloak account, so that an unknown user name cannot be told from a known one. The 409 and the 403 do show the kind of account to whoever asks (decided with the owner, so that the app can say it), so limit how often a user name can be asked about.
@@ -148,11 +148,11 @@ The details are in the path files under `paths/pulp.*.yaml`. The rules that matt
 
 ## Open items
 
-1. `operatorGroup`: the old mobile sign-in returned it for operators and its shape is not known here. It is left out of
+1. `operatorGroup`: the old mobile log-in returned it for operators and its shape is not known here. It is left out of
    0.1.0 and is added as an optional field when the scanner phases need it.
-2. Decided in 10.0: there are two kinds of account. A directory (LDAP) account has its password in the company directory and cannot be reset through the app or the API. A Keycloak account can (`POST /api/v1/auth/forgot-password`). `PASSWORD_SETUP_REQUIRED` stays, for a Keycloak account that has no password yet.
-3. Decided in 10.0: no token refresh. A session is the one access token of 24 hours, and an expired token means signing in again; a write that was waiting is replayed after the sign-in (Sessions, above). Revisit only if Phase 5 (offline sync) needs a longer session.
-4. Lockout: the contract says "the same rule as the web sign-in". Write the numbers here when they are confirmed.
+2. Decided in 10.0: there are two kinds of account. A directory (LDAP) account has its password in the company directory and cannot be reset through the app or the API. A Keycloak account can (`POST /api/mobile/auth/forgot-password`). `PASSWORD_SETUP_REQUIRED` stays, for a Keycloak account that has no password yet.
+3. Decided in 10.0: no token refresh. A session is the one access token of 24 hours, and an expired token means logging in again; a write that was waiting is replayed after the log-in (Sessions, above). Revisit only if Phase 5 (offline sync) needs a longer session.
+4. Lockout: the contract says "the same rule as the web log-in". Write the numbers here when they are confirmed.
 5. Cross-origin calls from the web development origin must be allowed by the backend (development only).
 6. Decided in 1.1: the contract lives in the mobile repository and the backend copies it from a tag (see Using the contract from the backend repository).
 7. Decided in 7.1: every check runs on the server, at the moment of the scan, and the backend is built by the same team after the mobile app. The mock in the app

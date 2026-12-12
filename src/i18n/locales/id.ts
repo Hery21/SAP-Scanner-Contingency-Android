@@ -17,7 +17,7 @@ export const idMessages: Messages = {
   home: {
     signedInLabel: 'Masuk sebagai',
     selectTask: 'Pilih tugas',
-    signOut: 'Keluar',
+    logOut: 'Keluar',
     contingencyInactive: 'Kontingensi tidak aktif. Transaksi diblokir.',
     notAvailableTitle: 'Belum tersedia',
     notAvailableBody: 'Menu ini belum tersedia.',
@@ -60,7 +60,7 @@ export const idMessages: Messages = {
     removeTitle: 'Hapus batch ini?',
     remove: 'Hapus',
   },
-  signIn: {
+  logIn: {
     userNameRequired: 'Nama pengguna wajib diisi',
     passwordRequired: 'Kata sandi wajib diisi',
     forgotLink: 'Lupa kata sandi?',

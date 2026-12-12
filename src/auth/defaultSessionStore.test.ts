@@ -1,6 +1,6 @@
-import signInExamples from '../../api/components/examples/auth.sign-in.json'
+import logInExamples from '../../api/components/examples/auth.log-in.json'
 import { createDefaultSessionStore, sessionStore } from './defaultSessionStore'
-import { parseSignInResponse, type Session } from './parseSignInResponse'
+import { parseLogInResponse, type Session } from './parseLogInResponse'
 import type { SecureStoreLike } from './secureStoreAdapter'
 import { SESSION_KEY } from './sessionStore'
 import type { WebStorageLike } from './webStorageAdapter'
@@ -13,11 +13,11 @@ jest.mock('expo-secure-store', () => ({
 }))
 
 type ContractExample = { summary: string; value: unknown }
-const examples: Record<string, ContractExample> = signInExamples
+const examples: Record<string, ContractExample> = logInExamples
 const NOW = Date.parse('2026-10-30T00:00:00.000Z')
 
 function exampleSession(): Session {
-  const result = parseSignInResponse(200, examples.success?.value)
+  const result = parseLogInResponse(200, examples.success?.value)
   if (!result.ok) throw new Error('The contract success example must parse')
   return { ...result.session, expiresAt: new Date(NOW + 24 * 60 * 60 * 1000).toISOString() }
 }

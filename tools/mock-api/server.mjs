@@ -1,5 +1,5 @@
 // The mock API server, for development. Start it with: npm run mock:api
-// It answers sign-in, sign-out and forgot password as api/openapi.yaml says. See tools/mock-api/README.md.
+// It answers log-in, log-out and forgot password as api/openapi.yaml says. See tools/mock-api/README.md.
 import { Buffer } from 'node:buffer'
 import { createServer } from 'node:http'
 import process from 'node:process'
@@ -7,7 +7,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { URL } from 'node:url'
 import {
   SCENARIOS,
-  buildSignInReply,
+  buildLogInReply,
   describeScenario,
   findScenario,
   forgotPasswordReply,
@@ -15,9 +15,9 @@ import {
   validationReply,
 } from './scenarios.mjs'
 
-const SIGN_IN_PATH = '/api/v1/auth/sign-in'
-const SIGN_OUT_PATH = '/api/v1/auth/sign-out'
-const FORGOT_PASSWORD_PATH = '/api/v1/auth/forgot-password'
+const LOG_IN_PATH = '/api/mobile/auth/login'
+const LOG_OUT_PATH = '/api/mobile/auth/logout'
+const FORGOT_PASSWORD_PATH = '/api/mobile/auth/forgot-password'
 const SCENARIOS_PATH = '/__mock/scenarios'
 const MAX_BODY_CHARS = 64 * 1024
 
@@ -101,20 +101,20 @@ function readCredentials(text, tooLarge) {
   return { userName }
 }
 
-async function handleSignIn(request, response, options) {
+async function handleLogIn(request, response, options) {
   if (request.method !== 'POST') return sendMethodNotAllowed(response, 'POST')
   const { text, tooLarge } = await readBody(request)
   const credentials = readCredentials(text, tooLarge)
   if (credentials.detail) return sendReply(response, validationReply(credentials.detail))
   const scenario = findScenario(credentials.userName)
   const reply = scenario
-    ? buildSignInReply(scenario, credentials.userName, options.slowMs)
+    ? buildLogInReply(scenario, credentials.userName, options.slowMs)
     : unknownUserReply()
   if (reply.delayMs > 0) await sleep(reply.delayMs)
   return sendReply(response, reply)
 }
 
-async function handleSignOut(request, response) {
+async function handleLogOut(request, response) {
   if (request.method !== 'POST') return sendMethodNotAllowed(response, 'POST')
   await readBody(request)
   return send(response, 204)
@@ -165,8 +165,8 @@ async function route(request, response, options) {
   })
   try {
     if (request.method === 'OPTIONS') return send(response, 204)
-    if (pathname === SIGN_IN_PATH) return await handleSignIn(request, response, options)
-    if (pathname === SIGN_OUT_PATH) return await handleSignOut(request, response)
+    if (pathname === LOG_IN_PATH) return await handleLogIn(request, response, options)
+    if (pathname === LOG_OUT_PATH) return await handleLogOut(request, response)
     if (pathname === FORGOT_PASSWORD_PATH) return await handleForgotPassword(request, response)
     if (pathname === SCENARIOS_PATH) return handleScenarios(request, response, options)
     const body = JSON.stringify({ title: 'Not found', status: 404 })
@@ -204,7 +204,7 @@ server.listen(options.port, options.host, () => {
   const { port } = server.address()
   process.stdout.write('Mock API listening on http://' + options.host + ':' + port + '\n')
   process.stdout.write(
-    'Sign in as: ' + SCENARIOS.map((scenario) => scenario.userName).join(', ') + '\n',
+    'Log in as: ' + SCENARIOS.map((scenario) => scenario.userName).join(', ') + '\n',
   )
 })
 

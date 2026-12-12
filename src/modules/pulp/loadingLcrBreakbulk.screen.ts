@@ -30,7 +30,7 @@ export const loadingLcrBreakbulk: ScreenSpec = {
     target: 'quantity',
   },
   post: {
-    path: '/api/v1/pulp/loadings',
+    path: '/api/mobile/pulp/loadings',
     loadingType: 2,
     docPrefix: 'LCR',
     success: {

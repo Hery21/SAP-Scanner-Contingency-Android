@@ -301,14 +301,16 @@ describe('validateState: the list, the posting and who sees it', () => {
     expect(says(errorsOf(state), 'nothing is not a check that exists')).toBe(true)
   })
 
-  it('does not take a path outside /api/v1/, and warns about a path that the contract does not have', () => {
+  it('does not take a path outside /api/mobile/, and warns about a path that the contract does not have', () => {
     expect(
       says(
         errorsOf(withExample({ post: { ...aprLoadingExample.post, path: '/other' } })),
-        'must start with /api/v1/',
+        'must start with /api/mobile/',
       ),
     ).toBe(true)
-    const state = withExample({ post: { ...aprLoadingExample.post, path: '/api/v1/apr/loadings' } })
+    const state = withExample({
+      post: { ...aprLoadingExample.post, path: '/api/mobile/apr/loadings' },
+    })
     expect(errorsOf(state)).toEqual([])
     expect(says(warningsOf(state), 'is not in the contract yet')).toBe(true)
   })

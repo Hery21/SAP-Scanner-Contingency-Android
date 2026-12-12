@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type PropsWithChildren } from 'react'
 import type { ApiClientDeps } from '../api/callApi'
 import { AuthContext, type AuthContextValue } from './authContext'
-import { createAuthController, type SignInPresenter } from './authController'
+import { createAuthController, type LogInPresenter } from './authController'
 import type { SessionStore } from './sessionStore'
 
 type AuthProviderProps = PropsWithChildren<{
   store: SessionStore
   deps: ApiClientDeps
-  // Shows and hides the sign-in screen. The root layout passes the real one (unit 1.8). It may change between renders.
-  presenter?: SignInPresenter
+  // Shows and hides the log-in screen. The root layout passes the real one (unit 1.8). It may change between renders.
+  presenter?: LogInPresenter
   now?: () => number
 }>
 
@@ -31,11 +31,11 @@ export function AuthProvider({ children, store, deps, presenter, now }: AuthProv
     () => ({
       status: state.status,
       session: state.session,
-      signIn: controller.signIn,
-      signOut: controller.signOut,
+      logIn: controller.logIn,
+      logOut: controller.logOut,
       forgotPassword: controller.forgotPassword,
       runWrite: controller.runWrite,
-      cancelSignIn: controller.cancelSignIn,
+      cancelLogIn: controller.cancelLogIn,
     }),
     [controller, state],
   )

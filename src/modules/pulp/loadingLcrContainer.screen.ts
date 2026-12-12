@@ -54,7 +54,7 @@ export const loadingLcrContainer: ScreenSpec = {
     },
   },
   post: {
-    path: '/api/v1/pulp/loadings',
+    path: '/api/mobile/pulp/loadings',
     loadingType: 3,
     docPrefix: 'LCRC',
     success: {

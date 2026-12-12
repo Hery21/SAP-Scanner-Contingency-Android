@@ -3,21 +3,21 @@ import { Pressable, Text } from 'react-native'
 import type { ApiResult } from '../api/callApi'
 import { AuthProvider } from './AuthProvider'
 import { credentials, makeWorld, sessionOf, NOW } from './authTestSupport'
-import type { SignInPresenter } from './authController'
-import type { Session } from './parseSignInResponse'
+import type { LogInPresenter } from './authController'
+import type { Session } from './parseLogInResponse'
 import { createMemoryAdapter, createSessionStore, type SessionStore } from './sessionStore'
 import { useAuth } from './useAuth'
 
 const saved = (): Promise<ApiResult> => Promise.resolve({ ok: true, status: 204, body: undefined })
 
 function Probe() {
-  const { status, session, signIn, runWrite } = useAuth()
+  const { status, session, logIn, runWrite } = useAuth()
   return (
     <>
       <Text>{'status:' + status}</Text>
       <Text>{'user:' + (session?.user.userName ?? 'none')}</Text>
-      <Pressable onPress={() => void signIn(credentials)}>
-        <Text>sign in</Text>
+      <Pressable onPress={() => void logIn(credentials)}>
+        <Text>log in</Text>
       </Pressable>
       <Pressable onPress={() => void runWrite(saved)}>
         <Text>write</Text>
@@ -83,7 +83,7 @@ describe('AuthProvider and useAuth', () => {
       </AuthProvider>,
     )
     await screen.findByText('status:signedOut')
-    fireEvent.press(screen.getByText('sign in'))
+    fireEvent.press(screen.getByText('log in'))
     expect(await screen.findByText('status:signedIn')).toBeTruthy()
     expect(await store.load()).toEqual(sessionOf('token-new'))
   })
@@ -91,9 +91,9 @@ describe('AuthProvider and useAuth', () => {
   it('uses the latest presenter, not the one it was first given', async () => {
     const store = await storeWith()
     const deps = makeWorld().deps
-    const first: SignInPresenter = { open: jest.fn(), close: jest.fn() }
-    const second: SignInPresenter = { open: jest.fn(), close: jest.fn() }
-    const tree = (presenter: SignInPresenter) => (
+    const first: LogInPresenter = { open: jest.fn(), close: jest.fn() }
+    const second: LogInPresenter = { open: jest.fn(), close: jest.fn() }
+    const tree = (presenter: LogInPresenter) => (
       <AuthProvider store={store} deps={deps} presenter={presenter}>
         <Probe />
       </AuthProvider>
