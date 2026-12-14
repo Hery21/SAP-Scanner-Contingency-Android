@@ -260,6 +260,18 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
           </>
         </View>
       ) : null}
+      {scan === null || onScanStep ? null : (
+        // outside the scroll view, so that it stays at the top while the form scrolls
+        <View
+          style={{ paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.md }}
+        >
+          <StepIndicator
+            step={1}
+            total={2}
+            caption={format(messages.form.stepOf, { step: 1, total: 2 })}
+          />
+        </View>
+      )}
       <ScrollView
         ref={scrollRef}
         testID="spec-scroll"
@@ -270,13 +282,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
           gap: onScanStep ? theme.spacing.md : theme.layout.sectionGap,
         }}
       >
-        {scan === null || onScanStep ? null : (
-          <StepIndicator
-            step={1}
-            total={2}
-            caption={format(messages.form.stepOf, { step: 1, total: 2 })}
-          />
-        )}
         {state.notice === null ? null : (
           <NoticeBanner notice={state.notice} spec={spec} onRetry={() => void controller.save()} />
         )}
@@ -405,6 +410,8 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
         <SafeAreaView edges={['bottom']} testID="spec-actions" style={barStyle}>
           <Button
             label={messages.form.next}
+            icon="scan"
+            variant="navy"
             onPress={() => setWantsScan(true)}
             disabled={!view.canScan}
             testID="spec-next"

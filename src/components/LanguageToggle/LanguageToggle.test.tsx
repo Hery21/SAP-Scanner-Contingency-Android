@@ -96,7 +96,7 @@ describe('LanguageToggle shape', () => {
     const pill = styleOf(screen.getByTestId('language-toggle'))
     expect(pill.flexDirection).toBe('row')
     expect(pill.height).toBe(layout.compactButtonHeight)
-    expect(pill.borderRadius).toBe(radius.pill)
+    expect(pill.borderRadius).toBe(radius.button)
     expect(pill.borderWidth).toBe(layout.borderWidth)
     expect(pill.backgroundColor).toBe('transparent')
     expect(styleOf(screen.getByTestId('language-toggle-en')).backgroundColor).toBe('transparent')
@@ -104,7 +104,7 @@ describe('LanguageToggle shape', () => {
   it('rounds each language like the outline, and keeps them inside its border', () => {
     renderToggle()
     const part = styleOf(screen.getByTestId('language-toggle-id'))
-    expect(part.borderRadius).toBe(radius.pill)
+    expect(part.borderRadius).toBe(radius.input)
     expect(part.height).toBe(layout.compactButtonHeight - 2 * layout.borderWidth)
   })
   it('writes the chosen language in a heavier font than the other', () => {

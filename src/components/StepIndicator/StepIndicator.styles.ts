@@ -2,7 +2,7 @@ import type { AppTheme } from '../../theme/theme'
 
 export const createStyles = (theme: AppTheme) =>
   ({
-    root: { alignItems: 'center', gap: theme.spacing.xs },
+    root: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
     row: { flexDirection: 'row', alignItems: 'center' },
     circle: {
       width: theme.layout.stepCircle,

@@ -3,7 +3,7 @@ import { LANGUAGES, LANGUAGE_NAMES } from '../../i18n/languages'
 import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
 
-// A small pill for the header that shows both languages as two short codes (ID, EN), with the chosen one filled.
+// A small box for the header that shows both languages as two short codes (ID, EN), with the chosen one filled.
 // Both are shown, so that nobody has to guess whether a press selects the one on the pill or the other one. For a screen reader each
 // is named in itself ("Bahasa Indonesia", "English"), as in the language switch.
 // It is primary on the header.
@@ -23,7 +23,7 @@ export function LanguageToggle({ onNavy = false }: { onNavy?: boolean }) {
         height: theme.layout.compactButtonHeight,
         flexDirection: 'row',
         alignItems: 'center',
-        borderRadius: theme.radius.pill,
+        borderRadius: theme.radius.button,
         borderWidth: theme.layout.borderWidth,
         borderColor: accent,
         backgroundColor: 'transparent',
@@ -48,7 +48,7 @@ export function LanguageToggle({ onNavy = false }: { onNavy?: boolean }) {
               alignItems: 'center',
               justifyContent: 'center',
               paddingHorizontal: theme.spacing.md,
-              borderRadius: theme.radius.pill,
+              borderRadius: theme.radius.input,
               backgroundColor: chosen ? accent : 'transparent',
             }}
           >
