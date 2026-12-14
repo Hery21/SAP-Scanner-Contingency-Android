@@ -19,6 +19,7 @@ import { FormSection } from '../../components/FormSection/FormSection'
 import { Icon } from '../../components/Icon/Icon'
 import { HeaderButton } from '../../components/HeaderButton/HeaderButton'
 import { LoadingFloor, MAX_FLOOR_BATCHES } from '../../components/LoadingFloor/LoadingFloor'
+import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { ProgressSegments } from '../../components/ProgressSegments/ProgressSegments'
 import { ReadyBanner } from '../../components/ReadyBanner/ReadyBanner'
@@ -170,50 +171,22 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
   return (
     <View testID="spec-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <UserHeader />
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: theme.spacing.md,
-          padding: theme.layout.screenPadding,
-          paddingBottom: 0,
-        }}
-      >
-        {onScanStep ? (
-          <HeaderButton
-            icon="back"
-            label={messages.form.backToForm}
-            onPress={() => setWantsScan(false)}
-            testID="spec-back"
-          />
-        ) : (
-          back
-        )}
-        <View style={{ flex: 1 }}>
-          <Text
-            accessibilityRole="header"
-            numberOfLines={1}
-            style={{
-              color: theme.colors.text,
-              fontFamily: family.bold,
-              fontSize: theme.typography.screenTitleSize - 3,
-              letterSpacing: tracking,
-            }}
-          >
-            {localize(spec.title, language)}
-          </Text>
-          <Text
-            numberOfLines={1}
-            style={{
-              color: theme.colors.textSecondary,
-              fontFamily: family.medium,
-              fontSize: theme.typography.size.bodySmall,
-            }}
-          >
-            {subtitle}
-          </Text>
-        </View>
-      </View>
+      <PageTitle
+        back={
+          onScanStep ? (
+            <HeaderButton
+              icon="back"
+              label={messages.form.backToForm}
+              onPress={() => setWantsScan(false)}
+              testID="spec-back"
+            />
+          ) : (
+            back
+          )
+        }
+        title={localize(spec.title, language)}
+        subtitle={subtitle}
+      />
       {onScanStep && scan !== null ? (
         <View
           style={{

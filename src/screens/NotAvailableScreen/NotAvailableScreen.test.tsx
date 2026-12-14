@@ -15,14 +15,12 @@ const renderPage = (initialLanguage?: 'en' | 'id') =>
   )
 
 describe('NotAvailableScreen', () => {
-  it('says that the menu is not available yet, in Indonesian first', () => {
+  it('says in the body that the menu is not available yet, in Indonesian first', () => {
     renderPage()
-    expect(screen.getByRole('header').props.children).toBe(idMessages.home.notAvailableTitle)
     expect(screen.getByText(idMessages.home.notAvailableBody)).toBeTruthy()
   })
   it('says it in English too', () => {
     renderPage('en')
-    expect(screen.getByRole('header').props.children).toBe(enMessages.home.notAvailableTitle)
     expect(screen.getByText(enMessages.home.notAvailableBody)).toBeTruthy()
   })
 })

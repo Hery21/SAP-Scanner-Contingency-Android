@@ -4,6 +4,7 @@ import { ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import { useAuth } from '../../auth/useAuth'
 import { CategoryTile } from '../../components/CategoryTile/CategoryTile'
 import { isIllustrationName } from '../../components/Illustration/Illustration'
+import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { TaskCard } from '../../components/TaskCard/TaskCard'
 import { readApiMode } from '../../config/apiMode/apiMode'
@@ -87,36 +88,16 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
       <Stack.Screen options={{ title, headerShown: false }} />
       <UserHeader />
       {isHome ? null : (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: theme.spacing.md,
-            padding: theme.layout.screenPadding,
-            paddingBottom: 0,
-          }}
-        >
-          {back}
-          <View testID="menu-hero" style={{ flex: 1 }}>
-            <Text
-              accessibilityRole="header"
-              style={{ ...sectionTitle, fontSize: theme.typography.screenTitleSize }}
-            >
-              {title}
-            </Text>
-            {message === null && children.length > 0 ? (
-              <Text
-                style={{
-                  color: theme.colors.textSecondary,
-                  fontFamily: family.medium,
-                  fontSize: size.bodySmall,
-                }}
-              >
-                {format(messages.home.taskCount, { count: children.length })}
-              </Text>
-            ) : null}
-          </View>
-        </View>
+        <PageTitle
+          testID="menu-hero"
+          back={back}
+          title={title}
+          subtitle={
+            message === null && children.length > 0
+              ? format(messages.home.taskCount, { count: children.length })
+              : undefined
+          }
+        />
       )}
       {message !== null && !isHome ? (
         <Text

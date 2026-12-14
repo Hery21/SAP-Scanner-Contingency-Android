@@ -90,9 +90,7 @@ describe('AppStack', () => {
   it('gives every screen the colours of the theme, in light and in dark', () => {
     renderStack()
     expect(mockStack.screenOptions).toMatchObject(createStackOptions(lightTheme))
-    expect(typeof (mockStack.screenOptions as { headerRight: unknown }).headerRight).toBe(
-      'function',
-    )
+    expect(mockStack.screenOptions).toMatchObject({ headerShown: false })
     fireEvent.press(screen.getByText(TOGGLE_THEME))
     expect(mockStack.screenOptions).toMatchObject(createStackOptions(darkTheme))
   })

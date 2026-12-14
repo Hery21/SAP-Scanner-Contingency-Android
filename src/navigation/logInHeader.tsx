@@ -20,6 +20,7 @@ export function LogInHeaderRight() {
 }
 export function createLogInScreenOptions(theme: AppTheme) {
   return {
+    headerShown: true,
     presentation: 'modal' as const,
     title: APP_TITLE,
     headerTitle: '',
