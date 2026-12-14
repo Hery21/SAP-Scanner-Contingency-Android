@@ -156,12 +156,6 @@ describe('LogInScreen: what is on it', () => {
     expect(screen.getByTestId('ill-loginScanner', hidden)).toBeTruthy()
     expect(screen.getByText(idMessages.logIn.subtitle)).toBeTruthy()
   })
-  it('says at the bottom of the card that the app is offline', () => {
-    renderScreen()
-    expect(screen.getByTestId('log-in-offline')).toContainElement(
-      screen.getByText(idMessages.home.offlineMode),
-    )
-  })
   it('shows the two fields, the show-password toggle and the log-in button', () => {
     renderScreen()
     expect(screen.getByLabelText(idMessages.logIn.userName)).toBeTruthy()

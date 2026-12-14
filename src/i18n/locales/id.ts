@@ -16,8 +16,6 @@ export const idMessages: Messages = {
   },
   home: {
     signedInLabel: 'Masuk sebagai',
-    offlineDown: 'Sistem utama tidak aktif',
-    offlineMode: 'Mode offline',
     chooseCategory: 'Pilih kategori',
     chooseTask: 'Pilih tugas',
     taskCount: '{count} tugas muat',

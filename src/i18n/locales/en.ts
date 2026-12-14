@@ -16,8 +16,6 @@ export const enMessages: Messages = {
   },
   home: {
     signedInLabel: 'Logged in as',
-    offlineDown: 'Main system is down',
-    offlineMode: 'Offline mode',
     chooseCategory: 'Choose a category',
     chooseTask: 'Choose a task',
     taskCount: '{count} loading tasks',

@@ -25,8 +25,6 @@ export type Messages = {
     // The Home menu.
     signedInLabel: string
     // Konsep C: the bar under the header, the titles above the tiles and the task count. Placeholder: count.
-    offlineDown: string
-    offlineMode: string
     chooseCategory: string
     chooseTask: string
     taskCount: string

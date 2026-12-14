@@ -120,11 +120,6 @@ describe('MenuScreen: Home', () => {
         within(screen.getByTestId('menu-button-' + id)).getByTestId('ill-' + id, { hidden: true }),
       ).toBeTruthy()
   })
-  it('says in the header that the main system is down, while the contingency is active', async () => {
-    await renderMenu()
-    expect(await screen.findByText(idMessages.home.offlineDown)).toBeTruthy()
-    expect(screen.getByText(idMessages.home.offlineMode)).toBeTruthy()
-  })
   it('gives Pulp the same size as the other tiles', async () => {
     await renderMenu()
     const pulp = await screen.findByTestId('menu-button-pulp')
@@ -213,7 +208,6 @@ describe('MenuScreen: a submenu', () => {
     expect(within(hero).getByText('Pulp')).toBeTruthy()
     expect(within(hero).getByText('3 tugas muat')).toBeTruthy()
     expect(screen.getByText('Pilih tugas')).toBeTruthy()
-    expect(screen.getByText(idMessages.home.offlineDown)).toBeTruthy()
   })
   it('has no photo any more, on Home or on a submenu', async () => {
     await renderMenu()

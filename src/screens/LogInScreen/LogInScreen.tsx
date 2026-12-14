@@ -286,28 +286,6 @@ export function LogInScreen() {
               />
             </>
           )}
-          <View
-            testID="log-in-offline"
-            style={{
-              marginTop: 'auto',
-              paddingTop: theme.spacing.xl,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: theme.spacing.sm,
-            }}
-          >
-            <Icon name="offline" size={theme.layout.iconMedium - 2} color={theme.colors.warning} />
-            <Text
-              style={{
-                color: theme.colors.textSecondary,
-                fontFamily: theme.typography.family.semibold,
-                fontSize: theme.typography.size.body,
-              }}
-            >
-              {messages.home.offlineMode}
-            </Text>
-          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

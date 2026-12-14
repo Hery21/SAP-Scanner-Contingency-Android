@@ -7,7 +7,6 @@ import { HeaderActions } from '../../components/HeaderActions/HeaderActions'
 import { Icon } from '../../components/Icon/Icon'
 import { isIllustrationName } from '../../components/Illustration/Illustration'
 import { NavyHeader } from '../../components/NavyHeader/NavyHeader'
-import { OfflineBar } from '../../components/OfflineBar/OfflineBar'
 import { TaskCard } from '../../components/TaskCard/TaskCard'
 import { readApiMode } from '../../config/apiMode/apiMode'
 import { format } from '../../i18n/format'
@@ -163,7 +162,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
           )}
           <HeaderActions onNavy />
         </View>
-        {session !== null && !blocked ? <OfflineBar compact={short} /> : null}
         {isHome ? null : (
           <Text style={{ ...sectionTitle, color: theme.colors.onNavy }}>
             {messages.home.chooseTask}

@@ -165,7 +165,6 @@ export const layout = {
   // Konsep C: big header buttons, tiles, bands and the save button.
   headerButton: 56,
   bigTouchTarget: 56,
-  offlineBarHeight: 36,
   saveButtonHeight: 72,
   readyBannerHeight: 92,
   homeTileGap: 10,

@@ -152,11 +152,9 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
     backgroundColor: theme.colors.background,
   }
   const { family, tracking } = theme.typography
-  // "Pulp, mode offline": the category that this screen sits in, and the mode that the app is in.
   const category = resolvePath(MENU, (pathOfScreen(MENU, spec.id, []) ?? []).slice(0, 1))
   const subtitle = [
     category === null || category.node === MENU ? null : localize(category.node.title, language),
-    messages.home.offlineMode.toLowerCase(),
   ]
     .filter((part) => part !== null)
     .join(', ')
