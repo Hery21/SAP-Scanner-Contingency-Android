@@ -589,10 +589,11 @@ describe('LogInScreen: the look', () => {
     renderScreen()
     expect(screen.getByTestId('log-in-brand').props.children).not.toContain('\n')
   })
-  it('makes the card a white sheet with round top corners that fills the rest of the screen', () => {
+  it('makes the card a white sheet with round top corners, at the bottom under a hero that takes the free room', () => {
     renderScreen()
     const card = styleOf(screen.getByTestId('log-in-card'))
-    expect(card.flexGrow).toBe(1)
+    expect(card.flexGrow).toBeUndefined()
+    expect(styleOf(screen.getByTestId('log-in-hero')).flexGrow).toBe(1)
     expect(card.borderTopLeftRadius).toBe(layout.sheetRadius)
     expect(card.borderTopRightRadius).toBe(layout.sheetRadius)
     expect(card.borderWidth).toBeUndefined()

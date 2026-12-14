@@ -145,7 +145,7 @@ Positions are inside the 412dp-wide reference. Implement with flexible layouts, 
 navy area (behind status bar)
                          [ ID | EN ] [sun]
             ill_login_scanner
-            HANA Contigency
+            SAP HANA Contingency
             Masuk untuk mulai memindai
 white sheet (top radius 24)
   (error banner)
@@ -272,7 +272,7 @@ Fit the drawing's bounds into the card with 4dp padding. If `total > 40`, omit t
 
 | Key | Text |
 |---|---|
-| `app_name` | HANA Contigency |
+| `app_name` | SAP HANA Contingency |
 | `login_subtitle` | Masuk untuk mulai memindai |
 | `username` | Nama pengguna |
 | `password` | Kata sandi |

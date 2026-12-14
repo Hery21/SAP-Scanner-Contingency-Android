@@ -42,8 +42,10 @@ export function LogInScreen() {
   const { theme } = useAppTheme()
   const insets = useSafeAreaInsets()
   const { messages } = useI18n()
-  const { height } = useWindowDimensions()
+  const { height, width } = useWindowDimensions()
   const short = height < SHORT_SCREEN
+  // the picture fills the width of the phone, a little narrower on a short screen
+  const pictureWidth = Math.min(width - 2 * theme.layout.screenPadding, short ? 260 : 440)
   const { logIn } = useAuth()
   const keyboardVisible = useKeyboardVisible()
   const [userName, setUserName] = useState('')
@@ -95,7 +97,9 @@ export function LogInScreen() {
         <View
           testID="log-in-hero"
           style={{
+            flexGrow: 1,
             alignItems: 'center',
+            justifyContent: 'center',
             paddingHorizontal: theme.layout.screenPadding,
             // the header sits under the status bar, so the picture starts below both
             paddingTop: insets.top + theme.layout.headerButton + theme.spacing.xl,
@@ -105,8 +109,8 @@ export function LogInScreen() {
           {keyboardVisible ? null : (
             <Illustration
               name="loginScanner"
-              width={short ? 218 : 320}
-              height={short ? 120 : 176}
+              width={pictureWidth}
+              height={Math.round((pictureWidth * 176) / 320)}
             />
           )}
           <Text
@@ -140,7 +144,6 @@ export function LogInScreen() {
         <View
           testID="log-in-card"
           style={{
-            flexGrow: 1,
             width: '100%',
             maxWidth: LOG_IN_CARD_MAX_WIDTH,
             alignSelf: 'center',

@@ -28,7 +28,7 @@ describe('app identity', () => {
   })
 
   it('shows the display name under the app icon', () => {
-    expect(app.name).toBe('HANA Contigency')
+    expect(app.name).toBe('SAP HANA Contingency')
   })
 
   it('uses a valid URL scheme for deep links', () => {
