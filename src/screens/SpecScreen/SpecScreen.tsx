@@ -356,14 +356,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
               pressHint={messages.form.removeHint}
               testID="spec-batches"
             />
-            {scan === null ? (
-              <Button
-                label={messages.form.saveButton}
-                onPress={() => void controller.save()}
-                loading={posting}
-                testID="spec-save"
-              />
-            ) : null}
           </>
         )}
       </ScrollView>
@@ -404,6 +396,19 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
               {saveLabel}
             </Text>
           </Pressable>
+        </SafeAreaView>
+      ) : null}
+      {scan === null ? (
+        // a screen with no scan step: the form is the only step, and its Save is pinned like the other steps' buttons
+        <SafeAreaView edges={['bottom']} testID="spec-actions" style={barStyle}>
+          <Button
+            label={messages.form.saveButton}
+            icon="save"
+            variant="navy"
+            onPress={() => void controller.save()}
+            loading={posting}
+            testID="spec-save"
+          />
         </SafeAreaView>
       ) : null}
       {onFormStep ? (

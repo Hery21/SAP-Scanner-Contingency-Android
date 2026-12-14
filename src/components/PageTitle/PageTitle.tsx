@@ -23,7 +23,7 @@ export function PageTitle({
         alignItems: 'center',
         gap: theme.spacing.md,
         padding: theme.layout.screenPadding,
-        paddingBottom: 0,
+        paddingBottom: theme.spacing.sm,
       }}
     >
       {back}
