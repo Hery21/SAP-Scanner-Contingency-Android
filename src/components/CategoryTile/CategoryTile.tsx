@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
-import { Icon } from '../Icon/Icon'
 import { Illustration } from '../Illustration/Illustration'
 import type { IllustrationName } from '../Illustration/illustrations'
 
@@ -10,7 +9,7 @@ const MIN_ART_HEIGHT = 40
 // A bold Inter letter is about this wide, in em. The name is set at the largest size at which it fits on one line (and wraps, rather than
 // being cut, if even the smallest size does not fit, as with a large system font).
 const LETTER_WIDTH_EM = 0.6
-const SMALLEST_NAME_SIZE = 12
+const SMALLEST_NAME_SIZE = 16
 
 export type CategoryTileProps = {
   label: string
@@ -22,18 +21,14 @@ export type CategoryTileProps = {
   testID?: string
 }
 
-// A category of Home: the art on the tint above a band of the identity colour with the name. The whole tile is the button.
-// Names never wrap, so a long one shrinks to fit.
+// A category of Home, or a task of a submenu: the art on the tint above a band of the identity colour with the name, centred. The whole tile is the button.
 export function CategoryTile({ label, art, color, tint, onPress, testID }: CategoryTileProps) {
   const { theme } = useAppTheme()
   const [artHeight, setArtHeight] = useState<number | null>(null)
   const [bandWidth, setBandWidth] = useState<number | null>(null)
   const largest = theme.typography.size.title
-  // The room for the name: the band without its padding, the arrow and the gap before it.
-  const room =
-    bandWidth === null
-      ? null
-      : bandWidth - theme.spacing.lg - theme.spacing.md - theme.layout.iconLarge - theme.spacing.xs
+  // The room for the name: the band without its padding.
+  const room = bandWidth === null ? null : bandWidth - 2 * theme.spacing.md
   const nameSize =
     room === null
       ? largest
@@ -73,11 +68,10 @@ export function CategoryTile({ label, art, color, tint, onPress, testID }: Categ
       <View
         onLayout={(event) => setBandWidth(event.nativeEvent.layout.width)}
         style={{
-          minHeight: theme.layout.tileBand - theme.spacing.sm,
+          minHeight: theme.layout.tileBand + theme.spacing.sm,
           flexDirection: 'row',
           alignItems: 'center',
-          paddingLeft: theme.spacing.lg,
-          paddingRight: theme.spacing.md,
+          paddingHorizontal: theme.spacing.md,
           backgroundColor: color,
         }}
       >
@@ -88,12 +82,12 @@ export function CategoryTile({ label, art, color, tint, onPress, testID }: Categ
             color: theme.colors.onNavy,
             fontFamily: theme.typography.family.bold,
             fontSize: nameSize,
+            textAlign: 'center',
             letterSpacing: theme.typography.tracking,
           }}
         >
           {label}
         </Text>
-        <Icon name="chevronRight" size={theme.layout.iconLarge} color={theme.colors.onNavy} />
       </View>
     </Pressable>
   )

@@ -1,12 +1,11 @@
 import { Stack } from 'expo-router'
 import type { ReactNode } from 'react'
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { useAuth } from '../../auth/useAuth'
 import { CategoryTile } from '../../components/CategoryTile/CategoryTile'
 import { isIllustrationName } from '../../components/Illustration/Illustration'
 import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { UserHeader } from '../../components/UserHeader/UserHeader'
-import { TaskCard } from '../../components/TaskCard/TaskCard'
 import { readApiMode } from '../../config/apiMode/apiMode'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
@@ -28,9 +27,6 @@ export type MenuScreenProps = {
   showDevTools?: boolean
 }
 
-// Under this height (dp) the header, the tiles and the art are drawn smaller so that Home still fits.
-const SHORT_SCREEN = 760
-
 // The colours of a category. A category that the menu builder made has no identity colours of its own and takes the theme's.
 const categoryColors = (theme: AppTheme, id: string) =>
   id in theme.categories
@@ -42,8 +38,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
   const { theme } = useAppTheme()
   const { language, messages } = useI18n()
   const { session } = useAuth()
-  const { height } = useWindowDimensions()
-  const short = height < SHORT_SCREEN
   const root = session === null ? null : visibleMenu(MENU, userProfileOf(session.user))
   const found = root === null ? null : resolvePath(root, path)
   // The same place in the whole menu: it is there although the user may not use it.
@@ -109,7 +103,7 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
         >
           {message}
         </Text>
-      ) : session === null ? null : isHome ? (
+      ) : session === null ? null : (
         <ScrollView
           testID="menu-scroll"
           // Home fills the screen and scrolls only when even the smallest tiles do not fit (large fonts).
@@ -120,17 +114,11 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
             gap: theme.layout.homeTileGap,
           }}
         >
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
+          {isHome ? (
             <Text accessibilityRole="header" style={sectionTitle}>
               {messages.home.chooseCategory}
             </Text>
-          </View>
+          ) : null}
           {message !== null ? (
             <Text
               style={{
@@ -148,6 +136,8 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
                   style={{
                     flex: 1,
                     minHeight: 110,
+                    // a submenu has few tiles: they stay the size of a Home tile, not the height of the screen
+                    maxHeight: isHome ? undefined : 240,
                     flexDirection: 'row',
                     gap: theme.layout.homeTileGap,
                   }}
@@ -158,7 +148,7 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
                       testID={`menu-button-${node.id}`}
                       label={localize(node.title, language)}
                       art={artOf(node)}
-                      {...categoryColors(theme, node.id)}
+                      {...(isHome ? categoryColors(theme, node.id) : { color, tint })}
                       onPress={() => open(node)}
                     />
                   ))}
@@ -175,24 +165,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
               {readApiMode() === 'mock' ? messages.home.devApiMock : messages.home.devApiLive}
             </Text>
           ) : null}
-        </ScrollView>
-      ) : (
-        <ScrollView
-          testID="menu-grid"
-          contentContainerStyle={{ padding: theme.layout.screenPadding, gap: theme.spacing.md }}
-        >
-          {children.map((node) => (
-            <TaskCard
-              key={node.id}
-              testID={`menu-button-${node.id}`}
-              label={localize(node.title, language)}
-              art={artOf(node)}
-              color={color}
-              tint={tint}
-              artHeight={short ? 84 : 118}
-              onPress={() => open(node)}
-            />
-          ))}
         </ScrollView>
       )}
     </View>

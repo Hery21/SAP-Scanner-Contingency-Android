@@ -202,12 +202,12 @@ describe('MenuScreen: a submenu', () => {
     fireEvent.press(screen.getByTestId('menu-button-loadingLcrBreakbulk'))
     expect(onNavigate).toHaveBeenLastCalledWith('/loading/pulp.loadingLcrBreakbulk')
   })
-  it('draws each screen as a card with its art on the tint of its category', async () => {
+  it('draws each screen as a tile with its art on the tint of its category', async () => {
     await renderMenu(['pulp'])
     const card = await screen.findByTestId('menu-button-loadingIwi')
     expect(within(card).getByTestId('ill-loadingIwi', { hidden: true })).toBeTruthy()
     expect(styleOf(card).borderRadius).toBe(radius.card)
-    expect(within(card).getByTestId('icon-chevronRight')).toBeTruthy()
+    expect(within(card).queryByTestId('icon-chevronRight')).toBeNull()
   })
   it('titles the page, under the header, with the category and its task count', async () => {
     await renderMenu(['pulp'])
