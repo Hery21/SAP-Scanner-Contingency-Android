@@ -68,7 +68,7 @@ export function CategoryTile({ label, art, color, tint, onPress, testID }: Categ
       <View
         onLayout={(event) => setBandWidth(event.nativeEvent.layout.width)}
         style={{
-          minHeight: theme.layout.tileBand + theme.spacing.sm,
+          minHeight: theme.layout.tileBand - theme.spacing.md,
           flexDirection: 'row',
           alignItems: 'center',
           paddingHorizontal: theme.spacing.md,
