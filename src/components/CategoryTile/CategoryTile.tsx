@@ -7,6 +7,10 @@ import type { IllustrationName } from '../Illustration/illustrations'
 
 // Below this much height the art is left out and the band and the tint stay.
 const MIN_ART_HEIGHT = 40
+// A bold Inter letter is about this wide, in em. The name is set at the largest size at which it fits on one line (and wraps, rather than
+// being cut, if even the smallest size does not fit, as with a large system font).
+const LETTER_WIDTH_EM = 0.6
+const SMALLEST_NAME_SIZE = 12
 
 export type CategoryTileProps = {
   label: string
@@ -23,6 +27,20 @@ export type CategoryTileProps = {
 export function CategoryTile({ label, art, color, tint, onPress, testID }: CategoryTileProps) {
   const { theme } = useAppTheme()
   const [artHeight, setArtHeight] = useState<number | null>(null)
+  const [bandWidth, setBandWidth] = useState<number | null>(null)
+  const largest = theme.typography.size.title
+  // The room for the name: the band without its padding, the arrow and the gap before it.
+  const room =
+    bandWidth === null
+      ? null
+      : bandWidth - theme.spacing.lg - theme.spacing.md - theme.layout.iconLarge - theme.spacing.xs
+  const nameSize =
+    room === null
+      ? largest
+      : Math.max(
+          SMALLEST_NAME_SIZE,
+          Math.min(largest, Math.floor(room / (label.length * LETTER_WIDTH_EM))),
+        )
   const showArt = art !== undefined && (artHeight === null || artHeight >= MIN_ART_HEIGHT)
   return (
     <Pressable
@@ -53,6 +71,7 @@ export function CategoryTile({ label, art, color, tint, onPress, testID }: Categ
         ) : null}
       </View>
       <View
+        onLayout={(event) => setBandWidth(event.nativeEvent.layout.width)}
         style={{
           minHeight: theme.layout.tileBand - theme.spacing.sm,
           flexDirection: 'row',
@@ -63,13 +82,12 @@ export function CategoryTile({ label, art, color, tint, onPress, testID }: Categ
         }}
       >
         <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
           style={{
             flex: 1,
+            paddingVertical: theme.spacing.xs,
             color: theme.colors.onNavy,
             fontFamily: theme.typography.family.bold,
-            fontSize: theme.typography.size.title,
+            fontSize: nameSize,
             letterSpacing: theme.typography.tracking,
           }}
         >

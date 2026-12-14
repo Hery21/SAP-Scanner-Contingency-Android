@@ -125,11 +125,12 @@ describe('MenuScreen: Home', () => {
     expect(await screen.findByText(idMessages.home.offlineDown)).toBeTruthy()
     expect(screen.getByText(idMessages.home.offlineMode)).toBeTruthy()
   })
-  it('gives Pulp the same width as the other tiles, two to a row', async () => {
+  it('gives Pulp the same size as the other tiles', async () => {
     await renderMenu()
     const pulp = await screen.findByTestId('menu-button-pulp')
     const apr = screen.getByTestId('menu-button-apr')
-    expect(pulp.parent).toBe(apr.parent)
+    expect(styleOf(pulp).flex).toBe(1)
+    expect(styleOf(pulp).flex).toBe(styleOf(apr).flex)
   })
   it('titles the tiles in the words of the design', async () => {
     await renderMenu()

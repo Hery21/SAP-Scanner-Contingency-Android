@@ -14,7 +14,7 @@ export function LogInHeaderRight() {
   const { theme } = useAppTheme()
   return (
     <View testID="log-in-header-right" style={{ marginRight: theme.layout.screenPadding }}>
-      <HeaderActions onNavy big />
+      <HeaderActions onNavy />
     </View>
   )
 }

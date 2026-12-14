@@ -8,14 +8,8 @@ import { useAppTheme } from '../../theme/useAppTheme'
 // is named in itself ("Bahasa Indonesia", "English"), as in the language switch.
 // It is primary on the header.
 // The pill is as high as the compact button of the theme, and each part has a small hit slop.
-// onNavy: drawn in white, for the navy header of Konsep C. big: the 56 dp box of the log-in header instead of the small pill.
-export function LanguageToggle({
-  onNavy = false,
-  big = false,
-}: {
-  onNavy?: boolean
-  big?: boolean
-}) {
+// onNavy: drawn in white, for the navy header of Konsep C.
+export function LanguageToggle({ onNavy = false }: { onNavy?: boolean }) {
   const { theme } = useAppTheme()
   const accent = onNavy ? theme.colors.onNavy : theme.colors.primary
   const onAccent = onNavy ? theme.colors.navy : theme.colors.onPrimary
@@ -26,13 +20,11 @@ export function LanguageToggle({
       accessibilityLabel={messages.language.label}
       testID="language-toggle"
       style={{
-        height: big ? theme.layout.headerButton : theme.layout.compactButtonHeight,
+        height: theme.layout.compactButtonHeight,
         flexDirection: 'row',
         alignItems: 'center',
-        // On navy: a 56 dp box with round corners and a white outline, the chosen language a white block inside it.
-        borderRadius: big ? theme.radius.button : theme.radius.pill,
-        padding: big ? theme.spacing.xs : 0,
-        borderWidth: big ? theme.layout.inputBorderWidth : theme.layout.borderWidth,
+        borderRadius: theme.radius.pill,
+        borderWidth: theme.layout.borderWidth,
         borderColor: accent,
         backgroundColor: 'transparent',
       }}
@@ -51,18 +43,12 @@ export function LanguageToggle({
             }}
             testID={'language-toggle-' + option}
             style={{
-              height: big
-                ? theme.layout.headerButton -
-                  2 * theme.spacing.xs -
-                  2 * theme.layout.inputBorderWidth
-                : theme.layout.compactButtonHeight - 2 * theme.layout.borderWidth,
-              minWidth: big
-                ? theme.layout.headerButton - theme.spacing.sm
-                : theme.layout.touchTargetMinimum,
+              height: theme.layout.compactButtonHeight - 2 * theme.layout.borderWidth,
+              minWidth: theme.layout.touchTargetMinimum,
               alignItems: 'center',
               justifyContent: 'center',
               paddingHorizontal: theme.spacing.md,
-              borderRadius: big ? theme.radius.large - 1 : theme.radius.pill,
+              borderRadius: theme.radius.pill,
               backgroundColor: chosen ? accent : 'transparent',
             }}
           >
@@ -70,11 +56,9 @@ export function LanguageToggle({
               numberOfLines={1}
               style={{
                 color: chosen ? onAccent : accent,
-                fontFamily: big
-                  ? theme.typography.family.bold
-                  : chosen
-                    ? theme.typography.family.semibold
-                    : theme.typography.family.medium,
+                fontFamily: chosen
+                  ? theme.typography.family.semibold
+                  : theme.typography.family.medium,
                 fontSize: theme.typography.size.bodySmall,
                 lineHeight: theme.typography.lineHeight.bodySmall,
               }}

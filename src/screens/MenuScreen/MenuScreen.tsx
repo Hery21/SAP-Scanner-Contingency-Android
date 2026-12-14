@@ -121,7 +121,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
                   {messages.home.signedInLabel}
                 </Text>
                 <Text
-                  numberOfLines={1}
                   style={{
                     color: theme.colors.onNavy,
                     fontFamily: family.bold,
@@ -139,7 +138,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
               <View testID="menu-hero" style={{ flex: 1 }}>
                 <Text
                   accessibilityRole="header"
-                  numberOfLines={1}
                   style={{
                     color: theme.colors.onNavy,
                     fontFamily: family.bold,
