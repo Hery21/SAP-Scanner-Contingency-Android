@@ -1,7 +1,8 @@
 import { ActivityIndicator, Pressable, Text } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
+import { Icon, type IconName } from '../Icon/Icon'
 
-export type ButtonVariant = 'primary' | 'secondary'
+export type ButtonVariant = 'primary' | 'secondary' | 'navy'
 
 export type ButtonProps = {
   label: string
@@ -13,6 +14,8 @@ export type ButtonProps = {
   faded?: boolean
   // Shows a spinner and ignores presses, for a call that is under way.
   loading?: boolean
+  // A symbol before the label (the navy button of the log-in has the scan corners).
+  icon?: IconName
   testID?: string
 }
 
@@ -23,17 +26,21 @@ export function Button({
   disabled = false,
   faded = false,
   loading = false,
+  icon,
   testID,
 }: ButtonProps) {
   const { theme } = useAppTheme()
   const inactive = disabled || loading
-  const filled = variant === 'primary'
+  const navy = variant === 'navy'
+  const filled = variant !== 'secondary'
   // The grey look of a button that is off.
   const grey = disabled && !faded
   const textColor = grey
     ? theme.colors.textDisabled
     : filled
-      ? theme.colors.onPrimary
+      ? navy
+        ? theme.colors.onNavy
+        : theme.colors.onPrimary
       : theme.colors.primary
 
   return (
@@ -46,7 +53,7 @@ export function Button({
       testID={testID}
       style={({ pressed }) => ({
         // A minimum, not a fixed height: a label that wraps to two lines grows the button. A label of one line is as tall as before.
-        minHeight: theme.layout.buttonHeight,
+        minHeight: navy ? theme.layout.primaryButtonHeight : theme.layout.buttonHeight,
         paddingVertical: theme.spacing.sm,
         flexDirection: 'row',
         alignItems: 'center',
@@ -62,9 +69,11 @@ export function Button({
             ? theme.colors.disabled
             : 'transparent'
           : filled
-            ? pressed && !inactive
-              ? theme.colors.primaryPressed
-              : theme.colors.primary
+            ? navy
+              ? theme.colors.navy
+              : pressed && !inactive
+                ? theme.colors.primaryPressed
+                : theme.colors.primary
             : pressed
               ? theme.colors.primaryContainer
               : 'transparent',
@@ -78,14 +87,19 @@ export function Button({
           testID={testID === undefined ? undefined : testID + '-spinner'}
         />
       ) : null}
+      {icon === undefined || loading ? null : (
+        <Icon name={icon} size={theme.layout.iconXLarge - 2} color={textColor} />
+      )}
       <Text
         style={{
           color: textColor,
           flexShrink: 1,
           textAlign: 'center',
-          fontFamily: theme.typography.family.semibold,
-          fontSize: theme.typography.size.bodyLarge,
-          lineHeight: theme.typography.lineHeight.bodyLarge,
+          fontFamily: navy ? theme.typography.family.bold : theme.typography.family.semibold,
+          fontSize: navy ? theme.typography.size.title : theme.typography.size.bodyLarge,
+          lineHeight: navy
+            ? theme.typography.lineHeight.title
+            : theme.typography.lineHeight.bodyLarge,
         }}
       >
         {label}

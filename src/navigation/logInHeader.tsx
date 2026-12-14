@@ -14,7 +14,7 @@ export function LogInHeaderRight() {
   const { theme } = useAppTheme()
   return (
     <View testID="log-in-header-right" style={{ marginRight: theme.layout.screenPadding }}>
-      <HeaderActions />
+      <HeaderActions onNavy big />
     </View>
   )
 }
@@ -26,7 +26,7 @@ export function createLogInScreenOptions(theme: AppTheme) {
     headerShadowVisible: false,
     headerTransparent: true,
     headerStyle: { backgroundColor: 'transparent' },
-    headerTintColor: theme.colors.text,
+    headerTintColor: theme.colors.onNavy,
     headerBackVisible: false,
     headerRight: () => <LogInHeaderRight />,
   }

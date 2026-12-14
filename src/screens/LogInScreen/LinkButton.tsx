@@ -37,8 +37,8 @@ export function LinkButton({
     >
       <Text
         style={{
-          color: theme.colors.primary,
-          fontFamily: theme.typography.family.medium,
+          color: theme.colors.link,
+          fontFamily: theme.typography.family.semibold,
           fontSize: theme.typography.size.body,
           lineHeight: theme.typography.lineHeight.body,
         }}

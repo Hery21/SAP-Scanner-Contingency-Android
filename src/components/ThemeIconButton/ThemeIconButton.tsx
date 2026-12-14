@@ -5,10 +5,16 @@ import { useAppTheme } from '../../theme/useAppTheme'
 
 // One tap switches between light and dark. The icon shows the theme that is on: a sun in the light theme, a moon in the dark one.
 // It is drawn for the header: in the text colour. The choice is kept in memory only, as the language is.
-export function ThemeIconButton({ onNavy = false }: { onNavy?: boolean }) {
+export function ThemeIconButton({
+  onNavy = false,
+  big = false,
+}: {
+  onNavy?: boolean
+  big?: boolean
+}) {
   const { theme, toggleTheme } = useAppTheme()
   const { messages } = useI18n()
-  const size = theme.layout.iconLarge
+  const size = big ? theme.layout.iconXLarge : theme.layout.iconLarge
   return (
     <Pressable
       accessibilityRole="button"
@@ -16,10 +22,15 @@ export function ThemeIconButton({ onNavy = false }: { onNavy?: boolean }) {
       onPress={toggleTheme}
       testID="theme-icon-button"
       style={{
-        minWidth: theme.layout.touchTargetMinimum,
-        minHeight: theme.layout.touchTargetMinimum,
+        minWidth: big ? theme.layout.headerButton : theme.layout.touchTargetMinimum,
+        minHeight: big ? theme.layout.headerButton : theme.layout.touchTargetMinimum,
         alignItems: 'center',
         justifyContent: 'center',
+        // On navy: the same square, faint white button as the back button.
+        ...(big && {
+          borderRadius: theme.radius.button,
+          backgroundColor: theme.colors.onNavyButton,
+        }),
       }}
     >
       <Svg

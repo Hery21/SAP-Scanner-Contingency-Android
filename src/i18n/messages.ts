@@ -104,6 +104,8 @@ export type Messages = {
     forgotSubmitting: string
     forgotSent: string
     forgotBack: string
+    // The line under the name of the app, on the navy part of the log-in.
+    subtitle: string
     // Why the log-in appeared: it opens when the app has to send data to the server.
     reason: string
     userName: string

@@ -10,6 +10,10 @@ export type TextFieldProps = {
   onChangeText: (text: string) => void
   // The text under the field, announced to a screen reader. The border and the label turn to the error colour.
   error?: string
+  // The border, the label and the icon turn to the error colour, with no text under the field (a banner says what is wrong).
+  invalid?: boolean
+  // The log-in look: a thicker border and round corners.
+  prominent?: boolean
   disabled?: boolean
   // The label at the left and a plain box at the right, in one row of the height of a touch target, as in the form of the mockup.
   inline?: boolean
@@ -41,6 +45,8 @@ export function TextField({
   value,
   onChangeText,
   error,
+  invalid = false,
+  prominent = false,
   disabled = false,
   inline = false,
   secureTextEntry,
@@ -59,7 +65,8 @@ export function TextField({
 }: TextFieldProps) {
   const { theme } = useAppTheme()
   const [focused, setFocused] = useState(false)
-  const hasError = error !== undefined && error !== ''
+  const hasText = error !== undefined && error !== ''
+  const hasError = hasText || invalid
   const hasAdornment = endAdornment !== undefined && endAdornment !== null
   const floated = focused || value !== ''
   const progress = useFloatingProgress(floated)
@@ -114,8 +121,8 @@ export function TextField({
             alignItems: 'center',
             paddingLeft: theme.spacing.md,
             paddingRight: hasAdornment ? 0 : theme.spacing.md,
-            borderRadius: theme.radius.medium,
-            borderWidth: theme.layout.borderWidth,
+            borderRadius: prominent ? theme.radius.button : theme.radius.medium,
+            borderWidth: prominent ? theme.layout.inputBorderWidth : theme.layout.borderWidth,
             borderColor,
             backgroundColor: theme.colors.fieldFill,
             opacity: disabled ? theme.opacity.disabled : 1,
@@ -188,7 +195,7 @@ export function TextField({
           )}
           {endAdornment}
         </View>
-        {hasError ? (
+        {hasText ? (
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"

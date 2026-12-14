@@ -115,7 +115,7 @@ describe('LogInScreen: the forgot-password link', () => {
     expect(Number(lineHeight) + 2 * link.props.hitSlop).toBeGreaterThanOrEqual(
       layout.touchTargetMinimum,
     )
-    expect(styleOf(screen.getByText(idMessages.logIn.forgotLink)).color).toBe(lightPalette.primary)
+    expect(styleOf(screen.getByText(idMessages.logIn.forgotLink)).color).toBe(lightPalette.link)
   })
 
   it('follows the language of the header', () => {
@@ -146,10 +146,10 @@ describe('LogInScreen: the forgot-password link', () => {
     expect(screen.getByTestId('forgot-user-name').props.value).toBe('')
   })
 
-  it('keeps the photo, the name of the app and the card while the panel is open', () => {
+  it('keeps the picture, the name of the app and the card while the panel is open', () => {
     renderScreen()
     openPanel()
-    expect(screen.getByTestId('log-in-photo')).toBeTruthy()
+    expect(screen.getByTestId('ill-loginScanner', { includeHiddenElements: true })).toBeTruthy()
     expect(screen.getByTestId('log-in-brand')).toBeTruthy()
     expect(screen.getByTestId('log-in-card')).toBeTruthy()
   })

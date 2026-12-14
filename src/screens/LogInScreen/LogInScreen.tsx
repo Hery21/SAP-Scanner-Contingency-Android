@@ -1,12 +1,11 @@
 import { StatusBar } from 'expo-status-bar'
 import { useRef, useState } from 'react'
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   Text,
+  useWindowDimensions,
   View,
   type TextInput,
 } from 'react-native'
@@ -16,6 +15,7 @@ import type { RetryInfo } from '../../api/callApi'
 import { useAuth } from '../../auth/useAuth'
 import { Button } from '../../components/Button/Button'
 import { Icon } from '../../components/Icon/Icon'
+import { Illustration } from '../../components/Illustration/Illustration'
 import { PasswordField } from '../../components/PasswordField/PasswordField'
 import { TextField } from '../../components/TextField/TextField'
 import { useKeyboardVisible } from '../../components/useKeyboardVisible/useKeyboardVisible'
@@ -25,9 +25,9 @@ import { APP_TITLE } from '../../navigation/stackOptions'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { ForgotPasswordPanel } from './ForgotPasswordPanel'
 import { LinkButton } from './LinkButton'
-import { LogInPhotoOverlay } from './LogInPhotoOverlay'
 
-const logInPhoto = require('../../../assets/images/1.webp') as number
+// Under this height (dp) the scanner picture is drawn smaller, so that the form stays in view.
+const SHORT_SCREEN = 760
 
 // A password setup is not a failure: the server sent an e-mail, so the message is a notice and not an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
@@ -35,17 +35,15 @@ const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
 // The card is as wide as the screen, up to this, so that it does not stretch over a tablet.
 export const LOG_IN_CARD_MAX_WIDTH = 420
 
-// The name of the app on two lines, as in the mockup. The text is the name of the app; only the break is new.
-const BRAND = APP_TITLE.replace(' ', '\n')
-
-// The form of the log-in modal, in a card over the navy background: the name of the app, the illustration, the title, the reason,
-// the two fields and the button. The choice of the language is in the header of its route, which
-// the stack sets: see navigation/logInHeader.tsx. The illustration is hidden while the keyboard is open, so that the fields stay in
-// view. The status bar is light, because the header above is navy in both colour schemes.
+// The log-in of Konsep C: a tall navy area (the scanner picture, the name of the app, one line about it) and a white sheet with the form.
+// The language and theme controls are in the header of its route (navigation/logInHeader.tsx). While the keyboard is open the picture and the line
+// are left out, so that the fields stay in view. The status bar is light: the area above the sheet is navy in both colour schemes.
 export function LogInScreen() {
   const { theme } = useAppTheme()
   const insets = useSafeAreaInsets()
   const { messages } = useI18n()
+  const { height } = useWindowDimensions()
+  const short = height < SHORT_SCREEN
   const { logIn } = useAuth()
   const keyboardVisible = useKeyboardVisible()
   const [userName, setUserName] = useState('')
@@ -64,6 +62,8 @@ export function LogInScreen() {
   const passwordError =
     touched.password && password === '' ? messages.logIn.passwordRequired : undefined
   const notice = failure === NOTICE_CODE
+  // A wrong password is marked on the password field too; a notice is not an error.
+  const rejected = failure !== null && !notice
 
   async function submit() {
     if (!canSubmit) {
@@ -87,104 +87,121 @@ export function LogInScreen() {
   return (
     <KeyboardAvoidingView
       testID="log-in-screen"
-      style={{ flex: 1, backgroundColor: theme.colors.background }}
+      style={{ flex: 1, backgroundColor: theme.colors.navy }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar style="auto" />
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          flexGrow: 1,
-        }}
-      >
+      <StatusBar style="light" />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
         <View
+          testID="log-in-hero"
           style={{
-            flexGrow: 1,
-
-            overflow: 'hidden',
+            alignItems: 'center',
+            paddingHorizontal: theme.layout.screenPadding,
+            // the header sits under the status bar, so the picture starts below both
+            paddingTop: insets.top + theme.layout.headerButton + theme.spacing.xl,
+            paddingBottom: theme.spacing.xl,
           }}
         >
-          <View
+          {keyboardVisible ? null : (
+            <Illustration
+              name="loginScanner"
+              width={short ? 218 : 320}
+              height={short ? 120 : 176}
+            />
+          )}
+          <Text
+            testID="log-in-brand"
+            accessibilityRole="header"
             style={{
-              alignItems: 'center',
-              padding: theme.layout.screenPadding,
-              // the header sits under the status bar, so the title starts below both
-              paddingTop: insets.top + theme.layout.touchTargetMinimum + theme.spacing.lg,
-              paddingBottom: theme.spacing.sm,
+              marginTop: keyboardVisible ? 0 : theme.spacing.md,
+              color: theme.colors.onNavy,
+              fontFamily: theme.typography.family.bold,
+              fontSize: theme.typography.appNameSize,
+              letterSpacing: theme.typography.tracking,
+              textAlign: 'center',
             }}
           >
+            {APP_TITLE}
+          </Text>
+          {keyboardVisible ? null : (
             <Text
-              testID="log-in-brand"
-              accessibilityRole="header"
+              testID="log-in-subtitle"
               style={{
-                color: theme.colors.onPrimaryContainer,
-                fontFamily: theme.typography.family.bold,
-                fontSize: theme.typography.size.heading,
-                lineHeight: theme.typography.lineHeight.heading,
-                textAlign: 'center',
+                marginTop: theme.spacing.xs + 2,
+                color: theme.colors.onNavyMuted,
+                fontFamily: theme.typography.family.medium,
+                fontSize: theme.typography.size.body,
               }}
             >
-              {BRAND}
+              {messages.logIn.subtitle}
             </Text>
-          </View>
-          {keyboardVisible ? null : (
-            <View
-              testID="log-in-photo-box"
-              style={{ flex: 1, minHeight: theme.layout.menuButtonHeight, overflow: 'hidden' }}
-            >
-              <Image
-                testID="log-in-photo"
-                source={logInPhoto}
-                accessibilityIgnoresInvertColors
-                resizeMode="cover"
-                // Width and height too: without them a picture keeps the size of its file, and only its corner is seen.
-                // A little under the top of the box, where the fade is solid: edge to edge, a row of the photo shows as a line.
-                style={[
-                  StyleSheet.absoluteFill,
-                  { top: theme.spacing.xs, width: '100%', height: '100%' },
-                ]}
-              />
-              <LogInPhotoOverlay />
-            </View>
           )}
         </View>
         <View
           testID="log-in-card"
           style={{
+            flexGrow: 1,
             width: '100%',
             maxWidth: LOG_IN_CARD_MAX_WIDTH,
             alignSelf: 'center',
-            // The card rises over the bottom of the photo and has no border: its top corners are round, as in the mockup.
-            marginTop: -theme.spacing.xl,
-            padding: theme.spacing.xl,
+            padding: theme.layout.screenPadding,
+            paddingTop: theme.spacing.xl,
             gap: theme.spacing.md,
-            borderTopLeftRadius: theme.radius.panel,
-            borderTopRightRadius: theme.radius.panel,
+            borderTopLeftRadius: theme.layout.sheetRadius,
+            borderTopRightRadius: theme.layout.sheetRadius,
             backgroundColor: theme.colors.surface,
-            ...theme.shadow.card,
           }}
         >
           {forgot ? (
             <ForgotPasswordPanel onBack={() => setForgot(false)} />
           ) : (
             <>
-              {/* The title "Masuk" is gone (unit 9.22): the name of the app above the photo is the heading. The reason under it stays switched off (unit 7.5). */}
-              {/* <Text
-                testID="log-in-reason"
-                style={{
-                  color: theme.colors.textSecondary,
-                  fontFamily: theme.typography.family.regular,
-                  fontSize: theme.typography.size.body,
-                  lineHeight: theme.typography.lineHeight.body,
-                  textAlign: 'center',
-                }}
-              >
-                {messages.logIn.reason}
-              </Text> */}
-              <View style={{ gap: theme.spacing.lg }}>
+              {failure === null ? null : (
+                <View
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                  testID="log-in-message"
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: theme.spacing.md,
+                    minHeight: theme.layout.bigTouchTarget,
+                    paddingHorizontal: theme.spacing.lg,
+                    paddingVertical: theme.spacing.sm,
+                    borderRadius: theme.radius.large,
+                    backgroundColor: notice
+                      ? theme.colors.infoContainer
+                      : theme.colors.errorContainer,
+                  }}
+                >
+                  <Icon
+                    name={notice ? 'success' : 'warning'}
+                    size={theme.layout.iconLarge}
+                    color={notice ? theme.colors.info : theme.colors.error}
+                  />
+                  <Text
+                    style={{
+                      flex: 1,
+                      color: notice ? theme.colors.text : theme.colors.error,
+                      fontFamily: theme.typography.family.semibold,
+                      fontSize: theme.typography.size.body,
+                      lineHeight: theme.typography.lineHeight.body,
+                    }}
+                  >
+                    {messages.errors[failure]}
+                  </Text>
+                </View>
+              )}
+              <View style={{ gap: theme.spacing.md + 2 }}>
                 <TextField
                   label={messages.logIn.userName}
-                  startAdornment={<Icon name="user" size={theme.layout.iconMedium} />}
+                  startAdornment={
+                    <Icon
+                      name="user"
+                      size={theme.layout.iconMedium}
+                      color={theme.colors.textSecondary}
+                    />
+                  }
                   value={userName}
                   onChangeText={(text) => {
                     setUserName(text)
@@ -198,12 +215,19 @@ export function LogInScreen() {
                   returnKeyType="next"
                   onSubmitEditing={() => passwordInput.current?.focus()}
                   error={userNameError}
+                  prominent
                   onBlur={() => setTouched((current) => ({ ...current, userName: true }))}
                   testID="log-in-user-name"
                 />
                 <PasswordField
                   label={messages.logIn.password}
-                  startAdornment={<Icon name="lock" size={theme.layout.iconMedium} />}
+                  startAdornment={
+                    <Icon
+                      name="lock"
+                      size={theme.layout.iconMedium}
+                      color={theme.colors.textSecondary}
+                    />
+                  }
                   value={password}
                   onChangeText={(text) => {
                     setPassword(text)
@@ -220,6 +244,8 @@ export function LogInScreen() {
                   onSubmitEditing={() => void submit()}
                   inputRef={passwordInput}
                   error={passwordError}
+                  invalid={rejected}
+                  prominent
                   onBlur={() => setTouched((current) => ({ ...current, password: true }))}
                   testID="log-in-password"
                 />
@@ -240,30 +266,6 @@ export function LogInScreen() {
                     })}
                   </Text>
                 ) : null}
-                {failure !== null ? (
-                  <View
-                    accessibilityLiveRegion="polite"
-                    testID="log-in-message"
-                    style={{
-                      padding: theme.spacing.md,
-                      borderRadius: theme.radius.medium,
-                      backgroundColor: notice
-                        ? theme.colors.infoContainer
-                        : theme.colors.errorContainer,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: theme.colors.text,
-                        fontFamily: theme.typography.family.medium,
-                        fontSize: theme.typography.size.body,
-                        lineHeight: theme.typography.lineHeight.body,
-                      }}
-                    >
-                      {messages.errors[failure]}
-                    </Text>
-                  </View>
-                ) : null}
               </View>
               <LinkButton
                 label={messages.logIn.forgotLink}
@@ -277,11 +279,35 @@ export function LogInScreen() {
                 onPress={() => void submit()}
                 disabled={!canSubmit}
                 faded
+                variant="navy"
+                icon="scan"
                 loading={submitting}
                 testID="log-in-submit"
               />
             </>
           )}
+          <View
+            testID="log-in-offline"
+            style={{
+              marginTop: 'auto',
+              paddingTop: theme.spacing.xl,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: theme.spacing.sm,
+            }}
+          >
+            <Icon name="offline" size={theme.layout.iconMedium - 2} color={theme.colors.warning} />
+            <Text
+              style={{
+                color: theme.colors.textSecondary,
+                fontFamily: theme.typography.family.semibold,
+                fontSize: theme.typography.size.body,
+              }}
+            >
+              {messages.home.offlineMode}
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

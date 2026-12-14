@@ -123,3 +123,20 @@ describe('Button: colours come from the theme, in both colour schemes', () => {
     expect(styleOf(screen.getByText('Save')).fontFamily).toBe('Inter_600SemiBold')
   })
 })
+
+describe('Button: the navy variant of the log-in', () => {
+  it('is navy, 64 high, with a bold white label and an icon before it', () => {
+    renderButton({ variant: 'navy', icon: 'scan' })
+    const button = styleOf(screen.getByTestId('save'))
+    expect(button.backgroundColor).toBe(lightPalette.navy)
+    expect(button.minHeight).toBe(layout.primaryButtonHeight)
+    expect(styleOf(screen.getByText('Save')).color).toBe(lightPalette.onNavy)
+    expect(styleOf(screen.getByText('Save')).fontFamily).toBe('Inter_700Bold')
+    expect(screen.getByTestId('icon-scan', { includeHiddenElements: true })).toBeTruthy()
+  })
+  it('is faded and not grey while it is off, when it is asked to be faded', () => {
+    renderButton({ variant: 'navy', disabled: true, faded: true })
+    expect(styleOf(screen.getByTestId('save')).backgroundColor).toBe(lightPalette.navy)
+    expect(styleOf(screen.getByTestId('save')).opacity).toBe(opacity.disabled)
+  })
+})

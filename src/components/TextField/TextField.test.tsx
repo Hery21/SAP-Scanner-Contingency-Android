@@ -278,3 +278,17 @@ describe('TextField: inline', () => {
     expect(box().height).toBe(layout.touchTargetMinimum)
   })
 })
+
+describe('TextField: the log-in look', () => {
+  it('has a thicker border and rounder corners when it is prominent', () => {
+    renderField({ prominent: true })
+    const box = styleOf(screen.getByTestId('field-box'))
+    expect(box.borderWidth).toBe(layout.inputBorderWidth)
+    expect(box.borderRadius).toBe(radius.button)
+  })
+  it('turns the border red without any text under it when it is invalid', () => {
+    renderField({ invalid: true })
+    expect(styleOf(screen.getByTestId('field-box')).borderColor).toBe(lightPalette.error)
+    expect(screen.queryByTestId('field-error')).toBeNull()
+  })
+})

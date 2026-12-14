@@ -49,14 +49,14 @@ describe('PasswordField', () => {
     expect(screen.getByRole('button', { name: 'Show password' })).toBeTruthy()
     expect(screen.queryByText('Show password')).toBeNull()
   })
-  it('shows a crossed eye while the password is hidden, and an open eye while it is shown', () => {
+  it('shows an open eye while the password is hidden, and a crossed eye while it is shown', () => {
     renderPassword()
+    expect(eye('eye')).not.toBeNull()
+    fireEvent.press(toggle())
     expect(eye('eyeOff')).not.toBeNull()
+    expect(eye('eye')).toBeNull()
     fireEvent.press(toggle())
     expect(eye('eye')).not.toBeNull()
-    expect(eye('eyeOff')).toBeNull()
-    fireEvent.press(toggle())
-    expect(eye('eyeOff')).not.toBeNull()
   })
   it('has a toggle that is at least as big as a touch target', () => {
     renderPassword()

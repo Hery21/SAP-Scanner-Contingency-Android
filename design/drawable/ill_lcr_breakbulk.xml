@@ -2,7 +2,7 @@
     android:width="212dp" android:height="112dp"
     android:viewportWidth="299.5" android:viewportHeight="225.0">
   <group android:translateX="104.7" android:translateY="75.0">
-    <path android:pathData="M-6.9,-22.0 L188.8,91.0 L97.0,144.0 L-98.7,31.0z" android:fillColor="#86BEE4" android:strokeColor="#86BEE4" android:strokeWidth="10.0" android:strokeLineJoin="round" android:strokeLineCap="round" android:fillAlpha="0.55" android:strokeAlpha="0.55" />
+    <path android:pathData="M-6.9,-22.0 L188.8,91.0 L97.0,144.0 L-98.7,31.0z" android:fillColor="#86BEE4" android:fillAlpha="0.55" />
     <path android:pathData="M71.0,89.0 L-38.1,26.0 L-50.2,-1.0 L71.0,69.0z" android:fillColor="#272E43" android:strokeColor="#272E43" android:strokeWidth="1.2" android:strokeLineJoin="round" android:strokeLineCap="round" />
     <path android:pathData="M110.9,66.0 L116.9,92.5 L129.0,73.5 L121.2,40.0z" android:fillColor="#202739" android:strokeColor="#202739" android:strokeWidth="1.2" android:strokeLineJoin="round" android:strokeLineCap="round" />
     <path android:pathData="M116.9,92.5 L71.0,89.0 L71.0,69.0 L129.0,73.5z" android:fillColor="#B14833" android:strokeColor="#B14833" android:strokeWidth="1.2" android:strokeLineJoin="round" android:strokeLineCap="round" />

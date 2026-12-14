@@ -1,4 +1,12 @@
-import { configure, fireEvent, render, screen, waitFor, act } from '@testing-library/react-native'
+import {
+  configure,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  act,
+  within,
+} from '@testing-library/react-native'
 import type { ReactNode } from 'react'
 import { Pressable, Text, Keyboard, Platform } from 'react-native'
 import logInExamples from '../../../api/components/examples/auth.log-in.json'
@@ -31,6 +39,8 @@ import { StatusBar } from 'expo-status-bar'
 import { keyboardEvents } from '../../components/useKeyboardVisible/useKeyboardVisible'
 import { APP_TITLE } from '../../navigation/stackOptions'
 
+const hidden = { includeHiddenElements: true }
+
 // The height of the status bar of a phone. The web has none.
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }),
@@ -39,7 +49,7 @@ jest.mock('react-native-safe-area-context', () => ({
 const logIns: Record<string, ContractExample> = logInExamples
 const PASSWORD = 'S3cret-pass-for-tests'
 // The name of the app is drawn on two lines: the text is the same, with a line break in place of the space.
-const BRAND = APP_TITLE.replace(' ', '\n')
+const BRAND = APP_TITLE
 
 // The whole suite runs next to 40 others, and these tests render a full screen and wait for it to settle. On a loaded machine the
 // default wait of one second was not always enough, and neither was five seconds (the same tests passed alone). A wait that is
@@ -141,9 +151,16 @@ describe('LogInScreen: what is on it', () => {
     expect(screen.queryByTestId('log-in-reason')).toBeNull()
     expect(screen.queryByTestId('log-in-title')).toBeNull()
   })
-  it('shows the warehouse photo above the card', () => {
+  it('shows the scanner picture and the line about the app, above the card', () => {
     renderScreen()
-    expect(screen.getByTestId('log-in-photo')).toBeTruthy()
+    expect(screen.getByTestId('ill-loginScanner', hidden)).toBeTruthy()
+    expect(screen.getByText(idMessages.logIn.subtitle)).toBeTruthy()
+  })
+  it('says at the bottom of the card that the app is offline', () => {
+    renderScreen()
+    expect(screen.getByTestId('log-in-offline')).toContainElement(
+      screen.getByText(idMessages.home.offlineMode),
+    )
   })
   it('shows the two fields, the show-password toggle and the log-in button', () => {
     renderScreen()
@@ -206,9 +223,9 @@ describe('LogInScreen: it follows the language of the header', () => {
 describe('LogInScreen: the colour scheme', () => {
   it('follows the light and the dark theme', () => {
     renderScreen({ children: <ThemeToggle /> })
-    expect(styleOf(screen.getByTestId('log-in-brand')).color).toBe(lightPalette.onPrimaryContainer)
+    expect(styleOf(screen.getByTestId('log-in-brand')).color).toBe(lightPalette.onNavy)
     fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(styleOf(screen.getByTestId('log-in-brand')).color).toBe(darkPalette.onPrimaryContainer)
+    expect(styleOf(screen.getByTestId('log-in-brand')).color).toBe(darkPalette.onNavy)
   })
 })
 
@@ -495,20 +512,13 @@ describe('LogInScreen: the look', () => {
   afterEach(() => keyboardSpy.mockRestore())
 
   const events = () => keyboardEvents(Platform.OS)
-  const photo = () => screen.queryByTestId('log-in-photo')
+  const photo = () => screen.queryByTestId('ill-loginScanner', hidden)
 
-  it('is drawn on the background colour of the theme', () => {
-    renderScreen()
-    expect(styleOf(screen.getByTestId('log-in-screen')).backgroundColor).toBe(
-      lightPalette.background,
-    )
-  })
-  it('is drawn on the dark background in the dark theme', () => {
+  it('is drawn on navy in the light theme and in the dark theme', () => {
     renderScreen({ children: <ThemeToggle /> })
+    expect(styleOf(screen.getByTestId('log-in-screen')).backgroundColor).toBe(lightPalette.navy)
     fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(styleOf(screen.getByTestId('log-in-screen')).backgroundColor).toBe(
-      darkPalette.background,
-    )
+    expect(styleOf(screen.getByTestId('log-in-screen')).backgroundColor).toBe(darkPalette.navy)
   })
   it('keeps the whole form in a card, as wide as the screen up to a limit and in the middle', () => {
     renderScreen()
@@ -533,36 +543,38 @@ describe('LogInScreen: the look', () => {
     renderScreen()
     let box = screen.getByTestId('log-in-brand').parent
     while (box !== null && styleOf(box).paddingTop === undefined) box = box.parent
-    expect(styleOf(box!).paddingTop).toBe(24 + layout.touchTargetMinimum + spacing.lg)
+    expect(styleOf(box!).paddingTop).toBe(24 + layout.headerButton + spacing.xl)
   })
-  it('shows the name of the app, in the deep blue of the theme, in light and in dark', () => {
+  it('shows the name of the app in white, in light and in dark', () => {
     renderScreen({ children: <ThemeToggle /> })
     expect(screen.getByTestId('log-in-brand').props.children).toBe(BRAND)
-    expect(styleOf(screen.getByTestId('log-in-brand')).color).toBe(lightPalette.onPrimaryContainer)
+    expect(styleOf(screen.getByTestId('log-in-brand')).color).toBe(lightPalette.onNavy)
     fireEvent.press(screen.getByText(TOGGLE_THEME))
-    expect(styleOf(screen.getByTestId('log-in-brand')).color).toBe(darkPalette.onPrimaryContainer)
+    expect(styleOf(screen.getByTestId('log-in-brand')).color).toBe(darkPalette.onNavy)
   })
   it('keeps the name of the app the same in both languages, because a brand is not translated', () => {
     renderScreen()
     fireEvent.press(screen.getByLabelText(LANGUAGE_NAMES.en))
     expect(screen.getByTestId('log-in-brand').props.children).toBe(BRAND)
   })
-  it('shows the photo above the card, and a status bar that follows the theme', () => {
+  it('shows the picture above the card, and a light status bar', () => {
     renderScreen()
     expect(photo()).not.toBeNull()
-    expect(screen.UNSAFE_getByType(StatusBar).props.style).toBe('auto')
+    expect(screen.UNSAFE_getByType(StatusBar).props.style).toBe('light')
   })
-  it('hides the photo while the keyboard is open, and shows it again when it closes', () => {
+  it('hides the picture and the line about the app while the keyboard is open, and shows them again when it closes', () => {
     renderScreen()
     expect(photo()).not.toBeNull()
     act(() => {
       handlers.get(events().show)?.()
     })
     expect(photo()).toBeNull()
+    expect(screen.queryByTestId('log-in-subtitle')).toBeNull()
     act(() => {
       handlers.get(events().hide)?.()
     })
     expect(photo()).not.toBeNull()
+    expect(screen.getByTestId('log-in-subtitle')).toBeTruthy()
   })
   it('keeps the form and what was typed while the keyboard is open', () => {
     renderScreen()
@@ -579,48 +591,20 @@ describe('LogInScreen: the look', () => {
     expect(screen.getByTestId('log-in-brand').props.accessibilityRole).toBe('header')
     expect(screen.queryByTestId('log-in-title')).toBeNull()
   })
-  it('draws the name of the app on two lines', () => {
+  it('draws the name of the app on one line', () => {
     renderScreen()
-    expect(screen.getByTestId('log-in-brand').props.children).toContain('\n')
+    expect(screen.getByTestId('log-in-brand').props.children).not.toContain('\n')
   })
-  it('keeps the tint inside the box of the photo, with the photo', () => {
-    renderScreen()
-    const box = screen.getByTestId('log-in-photo-box')
-    expect(box.findAllByProps({ testID: 'log-in-photo' }).length).toBeGreaterThan(0)
-    expect(box.findAllByProps({ testID: 'log-in-photo-overlay' }).length).toBeGreaterThan(0)
-  })
-  it('lays a tint and a fade over the photo, which a screen reader skips and a finger goes through', () => {
-    renderScreen()
-    const overlay = screen.getByTestId('log-in-photo-overlay', { includeHiddenElements: true })
-    expect(overlay.props.accessibilityElementsHidden).toBe(true)
-    expect(overlay.props.importantForAccessibility).toBe('no-hide-descendants')
-    expect(overlay.props.pointerEvents).toBe('none')
-  })
-  it('takes the tint away with the photo while the keyboard is open, and brings it back', () => {
-    renderScreen()
-    expect(
-      screen.queryByTestId('log-in-photo-overlay', { includeHiddenElements: true }),
-    ).not.toBeNull()
-    act(() => {
-      handlers.get(events().show)?.()
-    })
-    expect(screen.queryByTestId('log-in-photo-overlay', { includeHiddenElements: true })).toBeNull()
-    act(() => {
-      handlers.get(events().hide)?.()
-    })
-    expect(
-      screen.queryByTestId('log-in-photo-overlay', { includeHiddenElements: true }),
-    ).not.toBeNull()
-  })
-  it('lets the card overlap the photo, with rounded top corners and no border', () => {
+  it('makes the card a white sheet with round top corners that fills the rest of the screen', () => {
     renderScreen()
     const card = styleOf(screen.getByTestId('log-in-card'))
-    expect(card.marginTop).toBeLessThan(0)
-    expect(card.borderTopLeftRadius).toBeGreaterThan(0)
-    expect(card.borderTopRightRadius).toBe(card.borderTopLeftRadius)
+    expect(card.flexGrow).toBe(1)
+    expect(card.borderTopLeftRadius).toBe(layout.sheetRadius)
+    expect(card.borderTopRightRadius).toBe(layout.sheetRadius)
     expect(card.borderWidth).toBeUndefined()
   })
 })
+
 describe('LogInScreen: a field that is left empty', () => {
   // A field is left when it loses the focus: the TextInput gets its blur event.
   const leave = (label: string) => fireEvent(screen.getByLabelText(label), 'blur')
@@ -730,33 +714,36 @@ describe('LogInScreen: a field that is left empty', () => {
 })
 
 describe('LogInScreen: the look of the mockup', () => {
-  // Edge to edge with the overlay, the first row of pixels of the photo shows through as a line on a phone screen.
-  it('starts the photo under the solid top of the fade, so that no line shows above it', () => {
+  it('draws the name of the app in the size of the design', () => {
     renderScreen()
-    expect(styleOf(screen.getByTestId('log-in-photo')).top).toBe(spacing.xs)
-  })
-  it('draws the name of the app in the heading size, smaller than the display size', () => {
-    renderScreen()
-    const brand = styleOf(screen.getByTestId('log-in-brand'))
-    expect(brand.fontSize).toBe(typography.size.heading)
-    expect(brand.lineHeight).toBe(typography.lineHeight.heading)
-  })
-  it('draws the photo at the size of its box, not at the size of the file', () => {
-    renderScreen()
-    expect(styleOf(screen.getByTestId('log-in-photo'))).toMatchObject({
-      width: '100%',
-      height: '100%',
-    })
+    expect(styleOf(screen.getByTestId('log-in-brand')).fontSize).toBe(typography.appNameSize)
   })
   it('has an icon in each field: a person for the user name, a lock for the password', () => {
     renderScreen()
     expect(screen.getByTestId('icon-user', { includeHiddenElements: true })).toBeTruthy()
     expect(screen.getByTestId('icon-lock', { includeHiddenElements: true })).toBeTruthy()
   })
-  it('shows the button that is still off as a faded blue one, not a grey one', () => {
+  it('shows the button that is still off as a faded navy one, not a grey one, with the scan symbol', () => {
     renderScreen()
     const style = styleOf(screen.getByTestId('log-in-submit'))
-    expect(style.backgroundColor).toBe(lightPalette.primary)
+    expect(style.backgroundColor).toBe(lightPalette.navy)
     expect(style.opacity).toBe(opacity.disabled)
+    expect(style.minHeight).toBe(layout.primaryButtonHeight)
+    expect(screen.getByTestId('icon-scan', hidden)).toBeTruthy()
+  })
+  it('says a wrong password in a red banner with a warning icon, and marks the password field but not the user name', async () => {
+    renderScreen({
+      routes: { logIn: [{ status: 401, body: problemOf(logIns, 'invalidCredentials') }] },
+    })
+    fill(idMessages)
+    submit()
+    const banner = await screen.findByTestId('log-in-message')
+    expect(styleOf(banner).backgroundColor).toBe(lightPalette.errorContainer)
+    expect(within(banner).getByTestId('icon-warning', hidden)).toBeTruthy()
+    expect(within(banner).getByText(idMessages.errors.INVALID_CREDENTIALS)).toBeTruthy()
+    expect(styleOf(screen.getByTestId('log-in-password-box')).borderColor).toBe(lightPalette.error)
+    expect(styleOf(screen.getByTestId('log-in-user-name-box')).borderColor).not.toBe(
+      lightPalette.error,
+    )
   })
 })

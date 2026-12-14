@@ -79,6 +79,9 @@ const DRAWINGS = {
       <Path d="M8 9v6M11 8v8M14 9v6M17 8v8" />
     </>
   ),
+  offline: (
+    <Path d="M3 3l18 18M5 12.5a10 10 0 0 1 4-2.3M2 9a15 15 0 0 1 4-2.6M10.5 5a15 15 0 0 1 11.5 4M15.5 10.8a10 10 0 0 1 3.5 1.7M8.5 16a5 5 0 0 1 6.5-.5M12 19.5h.01" />
+  ),
   save: <Path d="M12 3v12M7 11l5 5 5-5M4 20h16" />,
   chevronRight: <Path d="m9 6 6 6-6 6" />,
   truck: (

@@ -10,8 +10,8 @@ export type PasswordFieldProps = Omit<TextFieldProps, 'secureTextEntry' | 'endAd
   hideLabel: string
 }
 
-// A text field that hides its characters, with an eye inside it that shows them. The eye is crossed while they are hidden, as in
-// the legacy page. The toggle gets the id testID plus -toggle.
+// A text field that hides its characters, with an eye inside it that shows them. The eye is open while they are hidden and crossed while they
+// are shown, as in the Konsep C design. The toggle gets the id testID plus -toggle.
 export function PasswordField({ showLabel, hideLabel, ...field }: PasswordFieldProps) {
   const { theme } = useAppTheme()
   const [visible, setVisible] = useState(false)
@@ -31,7 +31,7 @@ export function PasswordField({ showLabel, hideLabel, ...field }: PasswordFieldP
       }}
     >
       <Icon
-        name={visible ? 'eye' : 'eyeOff'}
+        name={visible ? 'eyeOff' : 'eye'}
         size={theme.layout.iconMedium}
         color={theme.colors.textSecondary}
       />

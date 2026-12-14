@@ -23,11 +23,11 @@ describe('createLogInScreenOptions', () => {
     ['light', lightTheme],
     ['dark', darkTheme],
   ])(
-    'has a transparent header over the photo and no line under it, in the %s theme',
+    'has a transparent header over the navy area and no line under it, in the %s theme',
     (_name, theme) => {
       const options = createLogInScreenOptions(theme)
       expect(options.headerTransparent).toBe(true)
-      expect(options.headerTintColor).toBe(theme.colors.text)
+      expect(options.headerTintColor).toBe(theme.colors.onNavy)
       expect(options.headerShadowVisible).toBe(false)
     },
   )

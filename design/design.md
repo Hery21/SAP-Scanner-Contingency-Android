@@ -4,17 +4,18 @@ Android app used by warehouse operators to scan and record loading of paper and 
 
 ## 0. Instructions for the implementer (Claude Code)
 
-1. **Look at the reference images first**: `reference/00-overview.png`, then `01-home.png`, `02-tasks.png`, `03-scan.png`. When this text and an image disagree on appearance, the image wins. When they disagree on behaviour, ask.
+1. **Look at the reference images first**: `reference/00-overview-login.png`, `04-login.png` (first screen of the app) and `05-login-error.png`, then `00-overview.png`, `01-home.png`, `02-tasks.png`, `03-scan.png`. When this text and an image disagree on appearance, the image wins. When they disagree on behaviour, ask.
 2. **Read the existing project before writing code.** Use its language, UI toolkit (Compose, XML views, Flutter, React Native...), architecture and navigation. This spec is toolkit-neutral. Values are in `dp` / `sp`.
 3. **This is a visual theme.** Keep existing business logic, scanner integration, storage and sync. Do not invent APIs, batch formats or statuses. If something needed here has no data source, say so.
-4. Build order: tokens and font, then shared components, then Home, Tasks, Scan. Compare a screenshot of each screen against its reference before moving on.
+4. Build order: tokens and font, then shared components, then Log in, Home, Tasks, Scan. Compare a screenshot of each screen against its reference before moving on.
 5. All text, IDs, counts and times in the images are **sample data**. Bind them to real state.
 6. Reference screenshots are 412 x 896 dp at 2x. The status bar, camera hole and gesture bar in them belong to the system. Do not draw them.
 
 ## 1. Design principles
 
 - Calm and professional. Flat surfaces, light shadows. No gloss, no 3D bevels, no decorative gradients.
-- Navy header on every screen, light grey body, white cards.
+- Navy header on every screen, light grey body, white cards. Log in uses a tall navy area with a white sheet.
+- In Indonesian say "Masuk" and "Keluar". Never use "sign in" or "sign out" in any language.
 - Each category has one identity colour (deep) and one tint (pale), plus one isometric illustration.
 - Gloves and glare: large targets, bold text, high contrast, never colour alone to carry meaning.
 - Vector art only. **No photos or raster images.**
@@ -42,6 +43,10 @@ Android app used by warehouse operators to scan and record loading of paper and 
     "success":          "#0B7A4B",
     "successTint":      "#E7F4EE",
     "warning":          "#F5B82E",
+    "error":            "#B42318",
+    "errorTint":        "#FEE2E2",
+    "link":             "#1F4A9E",
+    "inputBorder":      "#98A2B3",
     "warningTintOnNavy":"#24F5B82E (amber 14%)"
   }
 }
@@ -69,6 +74,10 @@ Font: **Inter** (files in `font/`, SIL Open Font License; see `font/LICENSE.txt`
 
 | Style | Size | Weight | Letter spacing | Used for |
 |---|---|---|---|---|
+| `appName` | 28sp | 700 | -0.4 | app name on log in |
+| `inputValue` | 18sp | 600 | 0 | filled input value |
+| `inputPlaceholder` | 16sp | 500 | 0 | empty input label |
+| `inputLabel` | 12sp | 600 | 0 | floated input label |
 | `countXL` | 58sp | 700 | -0.4 | scanned count |
 | `displayPulp` | 40sp | 700 | -0.4 | Pulp tile name |
 | `titleScreen` | 26sp | 700 | -0.4 | Tasks header, "Siap memindai" |
@@ -86,9 +95,9 @@ Line height 1.1 for headings. Use tabular figures (`tnum`) for counts, times and
 ### 2.3 Shape, spacing, elevation
 
 - Screen side margin **16dp**. Gap between cards **10-12dp**.
-- Radius: cards **16**, large buttons **14**, inner boxes **12**, offline bar **10**, chips and number badges **8**, progress segments **2**.
+- Radius: cards **16**, large buttons **14**, inner boxes **12**, offline bar **10**, chips and number badges **8**, progress segments **2**, log-in sheet top corners **24**.
 - Card shadow: `0 1 2 rgba(16,24,40,.12)` + `0 6 16 -8 rgba(16,24,40,.25)`. On Android about **2dp elevation**.
-- No borders or outlines on cards.
+- No borders or outlines on cards. Inputs have a 1.5dp border.
 - Touch targets **at least 56dp**. Whole tiles and whole task cards are tappable, not only the arrow.
 - Pressed state: standard ripple (white 20% on dark, ink 8% on light).
 
@@ -108,10 +117,11 @@ Line height 1.1 for headings. Use tabular figures (`tnum`) for counts, times and
 | `ill_loading_iwi` | 212 x 114 |
 | `ill_lcr_breakbulk` | 212 x 112 |
 | `ill_lcr_container` | 212 x 114 |
+| `ill_login_scanner` | 320 x 176 (on navy only) |
 
 - Illustrations keep their aspect ratio (fit center). The viewport may not match the box ratio exactly, so never stretch.
 - Never tint illustrations. They are decorative: `contentDescription = null`.
-- Icons (`ic_user`, `ic_offline`, `ic_chevron`, `ic_back`, `ic_keyboard`, `ic_scan`, `ic_check`, `ic_save`): 24 viewport, 2.4 rounded stroke. Tint them. Use only this set; add new icons in the same style.
+- Icons (`ic_user`, `ic_offline`, `ic_chevron`, `ic_back`, `ic_keyboard`, `ic_scan`, `ic_check`, `ic_save`, `ic_lock`, `ic_eye`, `ic_eye_off`, `ic_sun`, `ic_warning`): 24 viewport, 2.4 rounded stroke. Tint them. Use only this set; add new icons in the same style.
 
 ## 4. Shared components
 
@@ -128,6 +138,50 @@ Positions are inside the 412dp-wide reference. Implement with flexible layouts, 
 **ProgressSegments**: one segment per expected batch, gap 3dp, radius 2. Above 40 batches use a continuous bar.
 
 ## 5. Screens
+
+### 5.0 Log in (`reference/04-login.png`, `05-login-error.png`)
+
+```
+navy area (behind status bar)
+                         [ ID | EN ] [sun]
+            ill_login_scanner
+            HANA Contigency
+            Masuk untuk mulai memindai
+white sheet (top radius 24)
+  (error banner)
+  [user  Nama pengguna            ]
+  [lock  Kata sandi          eye  ]
+                  Lupa kata sandi?
+  [        [scan]  Masuk          ]
+  ...
+            [wifi-off] Mode offline
+```
+
+Reference positions at 412 x 896dp:
+
+- **Language switch**: 112 x 56 at x=212, y=50; radius 14, 1.5dp white border, no fill. Two segments 52 x 47, radius 11. Selected: white fill, navy text. Other: white text. 15/700.
+- **Sun button**: HeaderButton (56) at x=340, y=50.
+- **Illustration**: `ill_login_scanner`, 320 x 176, at y=116, centred. Decorative.
+- **App name** `appName` white, centred, at y=296. Subtitle 14/500 `onNavyMuted`, 6dp below.
+- **Sheet**: white, from y=376 to the bottom. 16dp side margins, 24dp top padding.
+- **Inputs**: 56dp high, radius 14, 1.5dp `inputBorder`. Leading icon 24 (`textMuted`) 15dp from the edge, 12dp gap. 14dp between the two inputs. Empty: label as `inputPlaceholder` in `textMuted`. Filled or focused: `inputLabel` above `inputValue`, inside the box.
+- **Eye button**: 56 x 56 touch area, icon 24 `ink`. `ic_eye` while the password is hidden, `ic_eye_off` while shown. Set content descriptions.
+- **Forgot link**: "Lupa kata sandi?" 14/600 `link`, right aligned, in a 56dp high touch row under the password.
+- **Primary button**: full width, 64dp, navy, radius 14, `ic_scan` 26 + "Masuk" 20/700 white, 12dp gap. Disabled (either field empty): same at **40% opacity**.
+- **Footer**: `ic_offline` 18 amber + "Mode offline" 14/600 `textMuted`, centred near the bottom of the sheet. Show only while offline. It is text beside an icon, so the amber is not the only signal.
+
+**Error**: banner above the inputs, 56dp minimum (grows with text), radius 12, `errorTint`, `ic_warning` 24 + "Nama pengguna atau kata sandi salah." 14/600 `error`, 16dp gap below. The password input gets an `error` border, label and icon. The button stays enabled. Keep the username. Announce the banner to TalkBack. Do not say which of the two fields was wrong.
+
+**Keyboard and short screens** (not drawn; verify at 360 x 640dp):
+- The screen scrolls and respects IME and system insets; the focused input and the "Masuk" button stay reachable.
+- When the keyboard is open or usable height is under 760dp, scale down or hide the illustration and move the sheet up.
+- IME action "Next" on the username, "Done" on the password; "Done" submits.
+
+**Behaviour to confirm with the existing app** (do not invent):
+- How credentials are checked while the main system is down. Use the app's existing method. Never store a plain-text password.
+- "Lupa kata sandi?" probably cannot reset anything offline. Proposal: show "Hubungi supervisor Anda untuk mengatur ulang kata sandi."
+- The sun button has no defined function. Only a light theme is designed. Hide it unless the app already has a theme or brightness feature.
+- Where "Keluar" (log out) lives is not designed.
 
 ### 5.1 Home (`reference/01-home.png`)
 
@@ -218,6 +272,13 @@ Fit the drawing's bounds into the card with 4dp padding. If `total > 40`, omit t
 
 | Key | Text |
 |---|---|
+| `app_name` | HANA Contigency |
+| `login_subtitle` | Masuk untuk mulai memindai |
+| `username` | Nama pengguna |
+| `password` | Kata sandi |
+| `forgot_password` | Lupa kata sandi? |
+| `log_in` | Masuk |
+| `login_failed` | Nama pengguna atau kata sandi salah. |
 | `logged_in_as` | Masuk sebagai |
 | `main_system_down` | Sistem utama tidak aktif |
 | `offline_mode` | Mode offline |
@@ -232,7 +293,33 @@ Fit the drawing's bounds into the card with 4dp padding. If `total > 40`, omit t
 | `recently_scanned` | Terakhir dipindai |
 | `save_batches` | Simpan %d batch |
 
-Category and task names are proper names; keep their spelling exactly.
+Category and task names are proper names; keep their spelling exactly. Keep `app_name` spelled as shown, even though "Contingency" is the usual spelling; the owner asked for this spelling.
+
+**English (for the EN switch). Proposed, not yet approved:**
+
+| Key | Text |
+|---|---|
+| `login_subtitle` | Log in to start scanning |
+| `username` | Username |
+| `password` | Password |
+| `forgot_password` | Forgot password? |
+| `log_in` | Log in |
+| `login_failed` | Incorrect username or password. |
+| `logged_in_as` | Logged in as |
+| `main_system_down` | Main system is down |
+| `offline_mode` | Offline mode |
+| `choose_category` | Choose a category |
+| `load_task_count` | %d loading tasks |
+| `choose_task` | Choose a task |
+| `not_started` | Not started |
+| `of_total_batches` | of %d batches |
+| `remaining` | %d left |
+| `ready_to_scan` | Ready to scan |
+| `point_scanner` | Point the scanner at the barcode |
+| `recently_scanned` | Recently scanned |
+| `save_batches` | Save %d batches |
+
+Use plural resources for counts. Indonesian is the default language.
 
 ## 8. States not in the mockups
 
@@ -254,6 +341,8 @@ Manual entry (keyboard button) is also an addition. Remove the button if the app
 ## 9. Acceptance checklist
 
 - [ ] Each screen matches its reference at 412 x 896dp.
+- [ ] Log in works with the keyboard open at 360 x 640dp.
+- [ ] "Masuk" is disabled until both fields are filled; the error state has icon and text.
 - [ ] All 7 categories visible without scrolling at 360 x 640dp.
 - [ ] No photos or raster art; no dynamic colour; Inter is applied.
 - [ ] Every tappable element is at least 56dp.

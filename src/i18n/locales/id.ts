@@ -73,6 +73,7 @@ export const idMessages: Messages = {
     remove: 'Hapus',
   },
   logIn: {
+    subtitle: 'Masuk untuk mulai memindai',
     userNameRequired: 'Nama pengguna wajib diisi',
     passwordRequired: 'Kata sandi wajib diisi',
     forgotLink: 'Lupa kata sandi?',

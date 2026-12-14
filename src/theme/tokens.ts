@@ -35,6 +35,7 @@ export const lightPalette = {
   chip: '#EAECF0',
   successTint: '#E7F4EE',
   deepSuccess: '#0B7A4B',
+  link: '#1F4A9E',
   overlay: 'rgba(11, 18, 32, 0.4)',
 } as const
 export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = {
@@ -73,6 +74,7 @@ export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = 
   chip: '#334155',
   successTint: '#123D2A',
   deepSuccess: '#0B7A4B',
+  link: '#93C5FD',
   overlay: 'rgba(0, 0, 0, 0.6)',
 }
 export const spacing = {
@@ -105,6 +107,7 @@ export const typography = {
   displaySize: 40,
   screenTitleSize: 26,
   countSize: 58,
+  appNameSize: 28,
   family: {
     regular: 'Inter_400Regular',
     medium: 'Inter_500Medium',
@@ -168,6 +171,10 @@ export const layout = {
   homeTileGap: 10,
   pulpTileHeight: 140,
   tileBand: 52,
+  // Log in: the big navy button, the thick input border and the round top of the white sheet.
+  primaryButtonHeight: 64,
+  inputBorderWidth: 1.5,
+  sheetRadius: 24,
 } as const
 
 export const shadow = {
