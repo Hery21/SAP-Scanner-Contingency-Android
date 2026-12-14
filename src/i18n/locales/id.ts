@@ -17,7 +17,6 @@ export const idMessages: Messages = {
   home: {
     signedInLabel: 'Masuk sebagai',
     chooseCategory: 'Pilih kategori',
-    chooseTask: 'Pilih tugas',
     taskCount: '{count} tugas muat',
     selectTask: 'Pilih tugas',
     logOut: 'Keluar',

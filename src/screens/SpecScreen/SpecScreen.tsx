@@ -19,7 +19,7 @@ import { FormSection } from '../../components/FormSection/FormSection'
 import { Icon } from '../../components/Icon/Icon'
 import { HeaderButton } from '../../components/HeaderButton/HeaderButton'
 import { LoadingFloor, MAX_FLOOR_BATCHES } from '../../components/LoadingFloor/LoadingFloor'
-import { NavyHeader } from '../../components/NavyHeader/NavyHeader'
+import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { ProgressSegments } from '../../components/ProgressSegments/ProgressSegments'
 import { ReadyBanner } from '../../components/ReadyBanner/ReadyBanner'
 import { StepIndicator } from '../../components/StepIndicator/StepIndicator'
@@ -169,44 +169,62 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
 
   return (
     <View testID="spec-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <NavyHeader compact={height < SHORT_SCREEN}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-          {onScanStep ? (
-            <HeaderButton
-              icon="back"
-              label={messages.form.backToForm}
-              onPress={() => setWantsScan(false)}
-              testID="spec-back"
-            />
-          ) : (
-            back
-          )}
-          <View style={{ flex: 1 }}>
-            <Text
-              accessibilityRole="header"
-              numberOfLines={1}
-              style={{
-                color: theme.colors.onNavy,
-                fontFamily: family.bold,
-                fontSize: theme.typography.screenTitleSize - 3,
-                letterSpacing: tracking,
-              }}
-            >
-              {localize(spec.title, language)}
-            </Text>
-            <Text
-              numberOfLines={1}
-              style={{
-                color: theme.colors.onNavyMuted,
-                fontFamily: family.medium,
-                fontSize: theme.typography.size.bodySmall,
-              }}
-            >
-              {subtitle}
-            </Text>
-          </View>
+      <UserHeader />
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.spacing.md,
+          padding: theme.layout.screenPadding,
+          paddingBottom: 0,
+        }}
+      >
+        {onScanStep ? (
+          <HeaderButton
+            icon="back"
+            label={messages.form.backToForm}
+            onPress={() => setWantsScan(false)}
+            testID="spec-back"
+          />
+        ) : (
+          back
+        )}
+        <View style={{ flex: 1 }}>
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            style={{
+              color: theme.colors.text,
+              fontFamily: family.bold,
+              fontSize: theme.typography.screenTitleSize - 3,
+              letterSpacing: tracking,
+            }}
+          >
+            {localize(spec.title, language)}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={{
+              color: theme.colors.textSecondary,
+              fontFamily: family.medium,
+              fontSize: theme.typography.size.bodySmall,
+            }}
+          >
+            {subtitle}
+          </Text>
         </View>
-        {onScanStep && scan !== null ? (
+      </View>
+      {onScanStep && scan !== null ? (
+        <View
+          style={{
+            margin: theme.layout.screenPadding,
+            marginBottom: 0,
+            padding: theme.layout.screenPadding,
+            gap: theme.spacing.md,
+            borderRadius: theme.layout.sheetRadius,
+            backgroundColor: theme.colors.navy,
+          }}
+        >
           <>
             <View
               accessible
@@ -267,8 +285,8 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
               />
             )}
           </>
-        ) : null}
-      </NavyHeader>
+        </View>
+      ) : null}
       <ScrollView
         ref={scrollRef}
         testID="spec-scroll"

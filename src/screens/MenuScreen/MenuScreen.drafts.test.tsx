@@ -23,6 +23,7 @@ it("removes the saved scans of the user who signs out, and nobody else's", async
       </I18nProvider>
     </ThemeProvider>,
   )
-  fireEvent.press(await screen.findByText(idMessages.home.logOut))
+  fireEvent.press(await screen.findByTestId('operator-card'))
+  fireEvent.press(screen.getByText(idMessages.home.logOut))
   await waitFor(() => expect(clearUser).toHaveBeenCalledWith(sessionOf('token-1').user.employeeId))
 })

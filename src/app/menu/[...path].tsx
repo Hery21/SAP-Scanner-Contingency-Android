@@ -11,7 +11,7 @@ export default function MenuRoute() {
   return (
     <MenuScreen
       path={segments}
-      back={<BackButton onNavy href={parentOfMenu(segments)} />}
+      back={<BackButton filled href={parentOfMenu(segments)} />}
       onNavigate={(href) => router.push(href as never)}
     />
   )

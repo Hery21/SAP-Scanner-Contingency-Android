@@ -17,7 +17,6 @@ export const enMessages: Messages = {
   home: {
     signedInLabel: 'Logged in as',
     chooseCategory: 'Choose a category',
-    chooseTask: 'Choose a task',
     taskCount: '{count} loading tasks',
     selectTask: 'Select your task',
     logOut: 'Log out',

@@ -1,18 +1,15 @@
 import { Stack } from 'expo-router'
 import type { ReactNode } from 'react'
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native'
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import { useAuth } from '../../auth/useAuth'
 import { CategoryTile } from '../../components/CategoryTile/CategoryTile'
-import { HeaderActions } from '../../components/HeaderActions/HeaderActions'
-import { Icon } from '../../components/Icon/Icon'
 import { isIllustrationName } from '../../components/Illustration/Illustration'
-import { NavyHeader } from '../../components/NavyHeader/NavyHeader'
+import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { TaskCard } from '../../components/TaskCard/TaskCard'
 import { readApiMode } from '../../config/apiMode/apiMode'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { MENU } from '../../modules/registry'
-import { defaultDraftStore } from '../../pulp/draftStore/defaultDraftStore'
 import { localize, resolvePath, visibleMenu } from '../../spec/engine'
 import type { MenuNode } from '../../spec/types'
 import { userProfileOf } from '../../spec/userProfile'
@@ -43,7 +40,7 @@ const categoryColors = (theme: AppTheme, id: string) =>
 export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: MenuScreenProps) {
   const { theme } = useAppTheme()
   const { language, messages } = useI18n()
-  const { session, logOut } = useAuth()
+  const { session } = useAuth()
   const { height } = useWindowDimensions()
   const short = height < SHORT_SCREEN
   const root = session === null ? null : visibleMenu(MENU, userProfileOf(session.user))
@@ -52,8 +49,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
   const place = resolvePath(MENU, path)
   const isHome = path.length === 0
   const blocked = session !== null && !session.user.contingencyActive
-  const who =
-    session === null ? null : session.user.name !== '' ? session.user.name : session.user.userName
   const children = (isHome ? MENU : found?.node)?.children ?? []
   const { color, tint } = categoryColors(theme, path[0] ?? '')
   const title = localize(place?.node.title ?? MENU.title, language)
@@ -90,84 +85,39 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
   return (
     <View testID="menu-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <Stack.Screen options={{ title, headerShown: false }} />
-      <NavyHeader compact={short}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-          {isHome ? (
-            <View
-              testID="operator-card"
-              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}
+      <UserHeader />
+      {isHome ? null : (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing.md,
+            padding: theme.layout.screenPadding,
+            paddingBottom: 0,
+          }}
+        >
+          {back}
+          <View testID="menu-hero" style={{ flex: 1 }}>
+            <Text
+              accessibilityRole="header"
+              style={{ ...sectionTitle, fontSize: theme.typography.screenTitleSize }}
             >
-              <View
+              {title}
+            </Text>
+            {message === null && children.length > 0 ? (
+              <Text
                 style={{
-                  width: short ? 44 : 52,
-                  height: short ? 44 : 52,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: theme.radius.button,
-                  backgroundColor: theme.colors.onNavyButton,
+                  color: theme.colors.textSecondary,
+                  fontFamily: family.medium,
+                  fontSize: size.bodySmall,
                 }}
               >
-                <Icon name="user" size={theme.layout.iconXLarge} color={theme.colors.onNavy} />
-              </View>
-              <View style={{ flexShrink: 1 }}>
-                <Text
-                  style={{
-                    color: theme.colors.onNavyMuted,
-                    fontFamily: family.medium,
-                    fontSize: size.bodySmall,
-                  }}
-                >
-                  {messages.home.signedInLabel}
-                </Text>
-                <Text
-                  style={{
-                    color: theme.colors.onNavy,
-                    fontFamily: family.bold,
-                    fontSize: size.titleSmall + 1,
-                    letterSpacing: tracking,
-                  }}
-                >
-                  {who}
-                </Text>
-              </View>
-            </View>
-          ) : (
-            <>
-              {back}
-              <View testID="menu-hero" style={{ flex: 1 }}>
-                <Text
-                  accessibilityRole="header"
-                  style={{
-                    color: theme.colors.onNavy,
-                    fontFamily: family.bold,
-                    fontSize: theme.typography.screenTitleSize,
-                    letterSpacing: tracking,
-                  }}
-                >
-                  {title}
-                </Text>
-                {message === null && children.length > 0 ? (
-                  <Text
-                    style={{
-                      color: theme.colors.onNavyMuted,
-                      fontFamily: family.medium,
-                      fontSize: size.bodySmall,
-                    }}
-                  >
-                    {format(messages.home.taskCount, { count: children.length })}
-                  </Text>
-                ) : null}
-              </View>
-            </>
-          )}
-          <HeaderActions onNavy />
+                {format(messages.home.taskCount, { count: children.length })}
+              </Text>
+            ) : null}
+          </View>
         </View>
-        {isHome ? null : (
-          <Text style={{ ...sectionTitle, color: theme.colors.onNavy }}>
-            {messages.home.chooseTask}
-          </Text>
-        )}
-      </NavyHeader>
+      )}
       {message !== null && !isHome ? (
         <Text
           style={{
@@ -199,37 +149,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
             <Text accessibilityRole="header" style={sectionTitle}>
               {messages.home.chooseCategory}
             </Text>
-            {session === null ? null : (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() =>
-                  // The saved scans of this user go at log-out, not when the session only expires.
-                  void defaultDraftStore.clearUser(session.user.employeeId).then(() => logOut())
-                }
-                style={{
-                  minHeight: theme.layout.touchTargetMinimum,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: theme.spacing.sm,
-                  paddingHorizontal: theme.spacing.lg,
-                  borderWidth: theme.layout.inputBorderWidth,
-                  borderColor: theme.colors.error,
-                  borderRadius: theme.radius.button,
-                  backgroundColor: theme.colors.errorContainer,
-                }}
-              >
-                <Icon name="logOut" size={theme.layout.iconMedium} color={theme.colors.error} />
-                <Text
-                  style={{
-                    color: theme.colors.error,
-                    fontFamily: family.semibold,
-                    fontSize: size.body,
-                  }}
-                >
-                  {messages.home.logOut}
-                </Text>
-              </Pressable>
-            )}
           </View>
           {message !== null ? (
             <Text

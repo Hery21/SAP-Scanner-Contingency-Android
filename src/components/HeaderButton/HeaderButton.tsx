@@ -2,7 +2,7 @@ import { Pressable } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { Icon, type IconName } from '../Icon/Icon'
 
-// The square button on the navy header (back, manual entry): a white icon on a faint white fill, 56 x 56.
+// The square button under the user header (back, manual entry): a white icon on navy, 56 x 56.
 export function HeaderButton({
   icon,
   label,
@@ -28,7 +28,7 @@ export function HeaderButton({
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: theme.radius.button,
-        backgroundColor: theme.colors.onNavyButton,
+        backgroundColor: theme.colors.navy,
       }}
     >
       <Icon name={icon} size={theme.layout.iconXLarge} color={theme.colors.onNavy} />

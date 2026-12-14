@@ -276,6 +276,7 @@ describe('SpecScreen: the two steps', () => {
     await waitFor(() => screen.getByTestId('spec-batches-row-B001'))
     const bar = within(screen.getByTestId('spec-actions'))
     expect(screen.getByTestId('spec-back')).toBeTruthy()
+    expect(screen.getByTestId('operator-card')).toBeTruthy()
     expect(bar.queryByTestId('spec-back')).toBeNull()
     expect(bar.getByTestId('spec-save')).toBeTruthy()
     expect(screen.getByTestId('spec-batches-row-B001-number').props.children).toBe(1)

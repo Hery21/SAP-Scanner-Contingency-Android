@@ -19,7 +19,7 @@ export default function LoadingRoute() {
       <SpecScreen
         key={spec.id}
         spec={spec}
-        back={<BackButton onNavy href={parentOfScreen(MENU, spec.id)} />}
+        back={<BackButton filled href={parentOfScreen(MENU, spec.id)} />}
       />
     </>
   )

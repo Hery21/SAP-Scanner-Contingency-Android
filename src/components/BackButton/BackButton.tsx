@@ -7,8 +7,8 @@ import { Icon } from '../Icon/Icon'
 
 // The arrow at the left of a header. It always goes to the screen above (href), not to the page that came before, and the Android back
 // button does the same while the screen is in front.
-// onNavy: the square white-on-navy button of the Konsep C header.
-export function BackButton({ href, onNavy = false }: { href: string; onNavy?: boolean }) {
+// filled: the square navy button with a white arrow, under the user header.
+export function BackButton({ href, filled = false }: { href: string; filled?: boolean }) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const router = useRouter()
@@ -28,20 +28,20 @@ export function BackButton({ href, onNavy = false }: { href: string; onNavy?: bo
       onPress={() => router.replace(href as never)}
       testID="back-button"
       style={{
-        minWidth: onNavy ? theme.layout.headerButton : theme.layout.touchTargetMinimum,
-        minHeight: onNavy ? theme.layout.headerButton : theme.layout.touchTargetMinimum,
+        minWidth: filled ? theme.layout.headerButton : theme.layout.touchTargetMinimum,
+        minHeight: filled ? theme.layout.headerButton : theme.layout.touchTargetMinimum,
         alignItems: 'center',
         justifyContent: 'center',
-        ...(onNavy && {
+        ...(filled && {
           borderRadius: theme.radius.button,
-          backgroundColor: theme.colors.onNavyButton,
+          backgroundColor: theme.colors.navy,
         }),
       }}
     >
       <Icon
         name="back"
-        size={onNavy ? theme.layout.iconXLarge : undefined}
-        color={onNavy ? theme.colors.onNavy : theme.colors.text}
+        size={filled ? theme.layout.iconXLarge : undefined}
+        color={filled ? theme.colors.onNavy : theme.colors.text}
       />
     </Pressable>
   )

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen } from '@testing-library/react-native'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { NOW, makeWorld, sessionOf } from '../../auth/authTestSupport'
 import { createMemoryAdapter, createSessionStore } from '../../auth/sessionStore'
@@ -39,6 +39,7 @@ describe('when contingency is not active', () => {
     await show(<MenuScreen path={[]} onNavigate={jest.fn()} />)
     expect(await screen.findByText(idMessages.home.contingencyInactive)).toBeTruthy()
     expect(screen.queryByTestId('menu-grid')).toBeNull()
+    fireEvent.press(screen.getByTestId('operator-card'))
     expect(screen.getByText(idMessages.home.logOut)).toBeTruthy()
   })
   it('a screen that is opened by its address shows the same and no form', async () => {

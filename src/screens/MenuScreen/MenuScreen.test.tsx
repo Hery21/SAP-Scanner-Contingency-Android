@@ -142,9 +142,15 @@ describe('MenuScreen: Home on a short screen', () => {
 })
 
 describe('MenuScreen: Log out', () => {
-  it('is on Home, next to the title of the categories', async () => {
+  it('is a pop-up that the user in the header opens', async () => {
     await renderMenu()
-    expect(await screen.findByRole('button', { name: idMessages.home.logOut })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: idMessages.home.logOut })).toBeNull()
+    fireEvent.press(await screen.findByTestId('operator-card'))
+    expect(screen.getByRole('button', { name: idMessages.home.logOut })).toBeTruthy()
+    fireEvent.press(screen.getByTestId('log-out-cancel'))
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: idMessages.home.logOut })).toBeNull(),
+    )
   })
   it('signs the user out', async () => {
     const store = createSessionStore(createMemoryAdapter(), () => NOW)
@@ -158,13 +164,14 @@ describe('MenuScreen: Log out', () => {
         </I18nProvider>
       </ThemeProvider>,
     )
-    fireEvent.press(await screen.findByRole('button', { name: idMessages.home.logOut }))
+    fireEvent.press(await screen.findByTestId('operator-card'))
+    fireEvent.press(screen.getByRole('button', { name: idMessages.home.logOut }))
     await waitFor(async () => expect(await store.load()).toBeNull())
   })
-  it('is not on a submenu', async () => {
+  it('has the same header, with the user, on a submenu', async () => {
     await renderMenu(['pulp'])
     await buttons()
-    expect(screen.queryByRole('button', { name: idMessages.home.logOut })).toBeNull()
+    expect(screen.getByTestId('operator-card')).toBeTruthy()
   })
   it('says which API this build uses, to a system administrator of a development build only', async () => {
     const base = sessionOf('token-1')
@@ -202,12 +209,11 @@ describe('MenuScreen: a submenu', () => {
     expect(styleOf(card).borderRadius).toBe(radius.card)
     expect(within(card).getByTestId('icon-chevronRight')).toBeTruthy()
   })
-  it('titles the header with the category, its task count and what to do', async () => {
+  it('titles the page, under the header, with the category and its task count', async () => {
     await renderMenu(['pulp'])
     const hero = await screen.findByTestId('menu-hero')
     expect(within(hero).getByText('Pulp')).toBeTruthy()
     expect(within(hero).getByText('3 tugas muat')).toBeTruthy()
-    expect(screen.getByText('Pilih tugas')).toBeTruthy()
   })
   it('has no photo any more, on Home or on a submenu', async () => {
     await renderMenu()
@@ -219,10 +225,6 @@ describe('MenuScreen: a submenu', () => {
     await renderMenu(['apr'], { session: { ...base, user: { ...base.user, loading: false } } })
     await screen.findByTestId('menu-hero')
     expect(within(screen.getByTestId('menu-hero')).getByText('APR')).toBeTruthy()
-  })
-  it('says what to do in English', async () => {
-    await renderMenu(['pulp'], { language: 'en' })
-    expect(await screen.findByText('Choose a task')).toBeTruthy()
   })
   it('has no such header on Home', async () => {
     await renderMenu()
