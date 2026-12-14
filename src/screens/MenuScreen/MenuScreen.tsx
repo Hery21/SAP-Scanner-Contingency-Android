@@ -208,13 +208,20 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
                 }
                 style={{
                   minHeight: theme.layout.touchTargetMinimum,
-                  justifyContent: 'center',
-                  paddingLeft: theme.spacing.lg,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: theme.spacing.sm,
+                  paddingHorizontal: theme.spacing.lg,
+                  borderWidth: theme.layout.inputBorderWidth,
+                  borderColor: theme.colors.error,
+                  borderRadius: theme.radius.button,
+                  backgroundColor: theme.colors.errorContainer,
                 }}
               >
+                <Icon name="logOut" size={theme.layout.iconMedium} color={theme.colors.error} />
                 <Text
                   style={{
-                    color: theme.colors.textSecondary,
+                    color: theme.colors.error,
                     fontFamily: family.semibold,
                     fontSize: size.body,
                   }}
