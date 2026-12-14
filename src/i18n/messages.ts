@@ -24,6 +24,12 @@ export type Messages = {
   home: {
     // The Home menu.
     signedInLabel: string
+    // Konsep C: the bar under the header, the titles above the tiles and the task count. Placeholder: count.
+    offlineDown: string
+    offlineMode: string
+    chooseCategory: string
+    chooseTask: string
+    taskCount: string
     selectTask: string
     logOut: string
     contingencyInactive: string
@@ -60,14 +66,22 @@ export type Messages = {
     previewProblems: string
     // The loading screens (Phase 7.3). Placeholders: count, target.
     batchesTitle: string
-    columnNumber: string
-    columnBatch: string
     scanReady: string
     batchesEmpty: string
     batchesProgress: string
     batchesCount: string
     removeHint: string
     saveButton: string
+    // Konsep C scan screen. Placeholders: count, target.
+    saveBatches: string
+    ofBatches: string
+    remaining: string
+    batchUnit: string
+    readyToScan: string
+    pointScanner: string
+    scannerNotReady: string
+    allScanned: string
+    backToForm: string
     retry: string
     next: string
     back: string

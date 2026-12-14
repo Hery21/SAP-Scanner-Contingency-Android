@@ -7,7 +7,8 @@ import { Icon } from '../Icon/Icon'
 
 // The arrow at the left of a header. It always goes to the screen above (href), not to the page that came before, and the Android back
 // button does the same while the screen is in front.
-export function BackButton({ href }: { href: string }) {
+// onNavy: the square white-on-navy button of the Konsep C header.
+export function BackButton({ href, onNavy = false }: { href: string; onNavy?: boolean }) {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const router = useRouter()
@@ -27,13 +28,21 @@ export function BackButton({ href }: { href: string }) {
       onPress={() => router.replace(href as never)}
       testID="back-button"
       style={{
-        minWidth: theme.layout.touchTargetMinimum,
-        minHeight: theme.layout.touchTargetMinimum,
+        minWidth: onNavy ? theme.layout.headerButton : theme.layout.touchTargetMinimum,
+        minHeight: onNavy ? theme.layout.headerButton : theme.layout.touchTargetMinimum,
         alignItems: 'center',
         justifyContent: 'center',
+        ...(onNavy && {
+          borderRadius: theme.radius.button,
+          backgroundColor: theme.colors.onNavyButton,
+        }),
       }}
     >
-      <Icon name="back" color={theme.colors.text} />
+      <Icon
+        name="back"
+        size={onNavy ? theme.layout.iconXLarge : undefined}
+        color={onNavy ? theme.colors.onNavy : theme.colors.text}
+      />
     </Pressable>
   )
 }

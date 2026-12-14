@@ -79,6 +79,7 @@ const DRAWINGS = {
       <Path d="M8 9v6M11 8v8M14 9v6M17 8v8" />
     </>
   ),
+  save: <Path d="M12 3v12M7 11l5 5 5-5M4 20h16" />,
   chevronRight: <Path d="m9 6 6 6-6 6" />,
   truck: (
     <>

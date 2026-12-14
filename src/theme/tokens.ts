@@ -25,6 +25,16 @@ export const lightPalette = {
   warningContainer: '#FEF3C7',
   errorContainer: '#FEE2E2',
   infoContainer: '#DCEBFF',
+  navy: '#14233D',
+  onNavy: '#FFFFFF',
+  onNavyMuted: '#C5CEDD',
+  onNavyButton: 'rgba(255, 255, 255, 0.11)',
+  onNavyTrack: 'rgba(255, 255, 255, 0.2)',
+  warningOnNavy: 'rgba(245, 184, 46, 0.14)',
+  trackInactive: '#D0D5DD',
+  chip: '#EAECF0',
+  successTint: '#E7F4EE',
+  deepSuccess: '#0B7A4B',
   overlay: 'rgba(11, 18, 32, 0.4)',
 } as const
 export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = {
@@ -53,6 +63,16 @@ export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = 
   warningContainer: '#45330F',
   errorContainer: '#451B1B',
   infoContainer: '#173A68',
+  navy: '#0F1B30',
+  onNavy: '#FFFFFF',
+  onNavyMuted: '#C5CEDD',
+  onNavyButton: 'rgba(255, 255, 255, 0.11)',
+  onNavyTrack: 'rgba(255, 255, 255, 0.2)',
+  warningOnNavy: 'rgba(245, 184, 46, 0.14)',
+  trackInactive: '#475569',
+  chip: '#334155',
+  successTint: '#123D2A',
+  deepSuccess: '#0B7A4B',
   overlay: 'rgba(0, 0, 0, 0.6)',
 }
 export const spacing = {
@@ -80,6 +100,11 @@ export const radius = {
 } as const
 
 export const typography = {
+  // Headings of Konsep C are set a little tight.
+  tracking: -0.4,
+  displaySize: 40,
+  screenTitleSize: 26,
+  countSize: 58,
   family: {
     regular: 'Inter_400Regular',
     medium: 'Inter_500Medium',
@@ -134,6 +159,15 @@ export const layout = {
   borderWidth: 1,
   iconStroke: 2,
   iconXLarge: 28,
+  // Konsep C: big header buttons, tiles, bands and the save button.
+  headerButton: 56,
+  bigTouchTarget: 56,
+  offlineBarHeight: 36,
+  saveButtonHeight: 72,
+  readyBannerHeight: 92,
+  homeTileGap: 10,
+  pulpTileHeight: 140,
+  tileBand: 52,
 } as const
 
 export const shadow = {
@@ -167,3 +201,42 @@ export function resolveStatusKey(raw: unknown): StatusKey {
   const value = raw.trim().toUpperCase()
   return value === 'SUCCESS' || value === 'WARNING' || value === 'ERROR' ? value : 'UNKNOWN'
 }
+
+// One identity colour and one pale tint for each category of Home. The tint of the dark scheme is the colour mixed into the dark surface.
+export const categoryPalette = {
+  light: {
+    pulp: { color: '#8F5B0A', tint: '#F7E9CB' },
+    apr: { color: '#1F4A9E', tint: '#DCE6F8' },
+    aprSmg: { color: '#0F645F', tint: '#D5EAE7' },
+    apy: { color: '#85305A', tint: '#F3DDE8' },
+    binToBin: { color: '#473C8F', tint: '#E4E0F5' },
+    ihp: { color: '#2A613C', tint: '#DCEBDD' },
+    intercompany: { color: '#9A3F25', tint: '#F6E0D8' },
+  },
+  dark: {
+    pulp: { color: '#8F5B0A', tint: '#40382C' },
+    apr: { color: '#1F4A9E', tint: '#1E3359' },
+    aprSmg: { color: '#0F645F', tint: '#1A3B46' },
+    apy: { color: '#85305A', tint: '#3D2B44' },
+    binToBin: { color: '#473C8F', tint: '#2A2F54' },
+    ihp: { color: '#2A613C', tint: '#223A3B' },
+    intercompany: { color: '#9A3F25', tint: '#433034' },
+  },
+} as const
+export type CategoryId = keyof (typeof categoryPalette)['light']
+export type CategoryStyle = { readonly color: string; readonly tint: string }
+
+// The loading floor of the scan screen (isometric platform and bale colours).
+export const floorPalette = {
+  platformTop: '#D0D5DD',
+  platformLeft: '#98A2B3',
+  platformRight: '#767E8B',
+  baleTop: '#F3E8CA',
+  baleLeft: '#EEDCAE',
+  baleRight: '#B9AB87',
+  strap: '#4A4538',
+  layerLine: '#CCBD95',
+  next: '#0B7A4B',
+  emptyFill: '#E4E7EC',
+  emptyOutline: '#667085',
+} as const

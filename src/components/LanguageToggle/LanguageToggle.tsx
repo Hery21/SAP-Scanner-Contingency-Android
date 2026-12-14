@@ -8,8 +8,11 @@ import { useAppTheme } from '../../theme/useAppTheme'
 // is named in itself ("Bahasa Indonesia", "English"), as in the language switch.
 // It is primary on the header.
 // The pill is as high as the compact button of the theme, and each part has a small hit slop.
-export function LanguageToggle() {
+// onNavy: drawn in white, for the navy header of Konsep C.
+export function LanguageToggle({ onNavy = false }: { onNavy?: boolean }) {
   const { theme } = useAppTheme()
+  const accent = onNavy ? theme.colors.onNavy : theme.colors.primary
+  const onAccent = onNavy ? theme.colors.navy : theme.colors.onPrimary
   const { language, messages, setLanguage } = useI18n()
   return (
     <View
@@ -22,7 +25,7 @@ export function LanguageToggle() {
         alignItems: 'center',
         borderRadius: theme.radius.pill,
         borderWidth: theme.layout.borderWidth,
-        borderColor: theme.colors.primary,
+        borderColor: accent,
         backgroundColor: 'transparent',
       }}
     >
@@ -46,13 +49,13 @@ export function LanguageToggle() {
               justifyContent: 'center',
               paddingHorizontal: theme.spacing.md,
               borderRadius: theme.radius.pill,
-              backgroundColor: chosen ? theme.colors.primary : 'transparent',
+              backgroundColor: chosen ? accent : 'transparent',
             }}
           >
             <Text
               numberOfLines={1}
               style={{
-                color: chosen ? theme.colors.onPrimary : theme.colors.primary,
+                color: chosen ? onAccent : accent,
                 fontFamily: chosen
                   ? theme.typography.family.semibold
                   : theme.typography.family.medium,

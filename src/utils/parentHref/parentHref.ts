@@ -5,7 +5,7 @@ import type { MenuNode } from '../../spec/types'
 export const parentOfMenu = (path: readonly string[]): string =>
   path.length <= 1 ? '/' : `/menu/${path.slice(0, -1).join('/')}`
 
-const pathOfScreen = (node: MenuNode, screenId: string, path: string[]): string[] | null => {
+export const pathOfScreen = (node: MenuNode, screenId: string, path: string[]): string[] | null => {
   if (node.screen === screenId) return path
   for (const child of node.children ?? []) {
     const found = pathOfScreen(child, screenId, [...path, child.id])

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native'
-import { lightPalette, layout } from '../../theme/tokens'
+import { layout, lightPalette } from '../../theme/tokens'
 import { Themed, styleOf } from '../componentTestSupport'
 import { BatchList, type BatchListProps } from './BatchList'
 
@@ -9,8 +9,6 @@ function renderList(props: Partial<BatchListProps> = {}) {
       <BatchList
         batches={[]}
         title="Scanned barcode"
-        numberLabel="No."
-        batchLabel="Batch"
         emptyText="Nothing scanned yet."
         pressHint="Press to remove"
         testID="list"
@@ -28,20 +26,26 @@ describe('BatchList: with no batch', () => {
     expect(screen.getByTestId('list-title').props.accessibilityRole).toBe('header')
     expect(screen.getByTestId('list-empty').props.children).toBe('Nothing scanned yet.')
   })
-  it('has no row and no column headings', () => {
+  it('has no row', () => {
     renderList()
     expect(screen.queryAllByTestId(/^list-row-/)).toHaveLength(0)
-    expect(screen.queryByText('No.')).toBeNull()
   })
 })
 
 describe('BatchList: with batches', () => {
   const batches = ['B001', 'B002', 'B003']
-  it('has the column headings of the PRD, and no empty text', () => {
+  it('has no empty text, and no column headings', () => {
     renderList({ batches })
-    expect(screen.getByText('No.')).toBeTruthy()
-    expect(screen.getByText('Batch')).toBeTruthy()
     expect(screen.queryByTestId('list-empty')).toBeNull()
+    expect(screen.queryByText('No.')).toBeNull()
+  })
+  it('tints the newest row only, and ticks every row', () => {
+    renderList({ batches })
+    expect(styleOf(screen.getByTestId('list-row-B003')).backgroundColor).toBe(
+      lightPalette.successTint,
+    )
+    expect(styleOf(screen.getByTestId('list-row-B002')).backgroundColor).toBe(lightPalette.surface)
+    expect(screen.getAllByTestId('icon-check', { hidden: true })).toHaveLength(3)
   })
   it('shows the newest batch first', () => {
     renderList({ batches })
@@ -88,14 +92,7 @@ describe('BatchList: pressing a row', () => {
 })
 
 describe('BatchList: the look comes from the theme', () => {
-  it('is a card like the others: raised surface, border, large corner', () => {
-    renderList()
-    const card = styleOf(screen.getByTestId('list'))
-    expect(card.backgroundColor).toBe(lightPalette.surfaceRaised)
-    expect(card.borderColor).toBe(lightPalette.border)
-    expect(card.borderWidth).toBe(layout.borderWidth)
-  })
-  it('writes a batch in the text colour, and the header and the empty text in the secondary colour', () => {
+  it('writes a batch in the text colour, and the empty text in the secondary colour', () => {
     renderList({ batches: ['B001'] })
     expect(styleOf(screen.getByTestId('list-row-B001-batch')).color).toBe(lightPalette.text)
     renderList()

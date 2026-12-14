@@ -1,5 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
-import { Alert, BackHandler, ScrollView, Text, Vibration, View } from 'react-native'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  ActivityIndicator,
+  Alert,
+  BackHandler,
+  Pressable,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  Vibration,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '../../components/Button/Button'
 import { FeedbackBanner } from '../../components/FeedbackBanner/FeedbackBanner'
@@ -7,14 +17,20 @@ import { BatchList } from '../../components/BatchList/BatchList'
 import { FormField } from '../../components/FormField/FormField'
 import { FormSection } from '../../components/FormSection/FormSection'
 import { Icon } from '../../components/Icon/Icon'
-import { ProgressBar } from '../../components/ProgressBar/ProgressBar'
+import { HeaderButton } from '../../components/HeaderButton/HeaderButton'
+import { LoadingFloor, MAX_FLOOR_BATCHES } from '../../components/LoadingFloor/LoadingFloor'
+import { NavyHeader } from '../../components/NavyHeader/NavyHeader'
+import { ProgressSegments } from '../../components/ProgressSegments/ProgressSegments'
+import { ReadyBanner } from '../../components/ReadyBanner/ReadyBanner'
 import { StepIndicator } from '../../components/StepIndicator/StepIndicator'
 import { ScanField } from '../../components/ScanField/ScanField'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { useAuth } from '../../auth/useAuth'
 import { useFocusWhenScreenFocused } from '../../scan/useFocusWhenScreenFocused'
-import { groupBySection, localize, successText } from '../../spec/engine'
+import { MENU } from '../../modules/registry'
+import { groupBySection, localize, resolvePath, successText } from '../../spec/engine'
+import { pathOfScreen } from '../../utils/parentHref/parentHref'
 import type { Notice, LoadingDeps } from '../../pulp/loadingController'
 import type { ScreenSpec } from '../../spec/types'
 import { useAppTheme } from '../../theme/useAppTheme'
@@ -24,6 +40,8 @@ export type SpecScreenProps = {
   spec: ScreenSpec
   // Replaces the real calls to the server. Only the tests give it.
   deps?: LoadingDeps
+  // The arrow of the header on the form step: the route knows where "up" is. On the scan step the arrow goes back to the form.
+  back?: ReactNode
 }
 
 // One loading screen of the PRD, drawn from its spec: the fields, the scan field that waits for a complete and checked form, the table of the scanned
@@ -50,8 +68,12 @@ export function SpecScreen(props: SpecScreenProps) {
   return <LoadingForm {...props} />
 }
 
-function LoadingForm({ spec, deps }: SpecScreenProps) {
+// Under this height (dp) the loading floor is left out so that the banner, the list and Save stay in view.
+const SHORT_SCREEN = 700
+
+function LoadingForm({ spec, deps, back }: SpecScreenProps) {
   const { theme } = useAppTheme()
+  const { height } = useWindowDimensions()
   const { language, messages } = useI18n()
   const { controller, state, view, user } = useLoadingForm(spec, deps)
   const scanRef = useFocusWhenScreenFocused()
@@ -127,13 +149,128 @@ function LoadingForm({ spec, deps }: SpecScreenProps) {
     paddingHorizontal: theme.layout.screenPadding,
     paddingTop: theme.spacing.md,
     paddingBottom: theme.spacing.md,
-    borderTopWidth: theme.layout.borderWidth,
-    borderTopColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.background,
   }
+  const { family, tracking } = theme.typography
+  // "Pulp, mode offline": the category that this screen sits in, and the mode that the app is in.
+  const category = resolvePath(MENU, (pathOfScreen(MENU, spec.id, []) ?? []).slice(0, 1))
+  const subtitle = [
+    category === null || category.node === MENU ? null : localize(category.node.title, language),
+    messages.home.offlineMode.toLowerCase(),
+  ]
+    .filter((part) => part !== null)
+    .join(', ')
+  const target = view.target
+  const remaining = target === null ? 0 : Math.max(target - count, 0)
+  const allIn = target !== null && count >= target
+  const showFloor =
+    onScanStep && target !== null && target <= MAX_FLOOR_BATCHES && height >= SHORT_SCREEN
+  const scannerReady = view.canScan && !posting && !allIn
+  const saveLabel = format(messages.form.saveBatches, { count })
+  const saveDisabled = posting || (open && count === 0)
 
   return (
     <View testID="spec-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <NavyHeader compact={height < SHORT_SCREEN}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
+          {onScanStep ? (
+            <HeaderButton
+              icon="back"
+              label={messages.form.backToForm}
+              onPress={() => setWantsScan(false)}
+              testID="spec-back"
+            />
+          ) : (
+            back
+          )}
+          <View style={{ flex: 1 }}>
+            <Text
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={{
+                color: theme.colors.onNavy,
+                fontFamily: family.bold,
+                fontSize: theme.typography.screenTitleSize - 3,
+                letterSpacing: tracking,
+              }}
+            >
+              {localize(spec.title, language)}
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={{
+                color: theme.colors.onNavyMuted,
+                fontFamily: family.medium,
+                fontSize: theme.typography.size.bodySmall,
+              }}
+            >
+              {subtitle}
+            </Text>
+          </View>
+        </View>
+        {onScanStep && scan !== null ? (
+          <>
+            <View
+              accessible
+              testID="spec-progress"
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={
+                target === null
+                  ? format(messages.form.batchesCount, { count })
+                  : format(messages.form.batchesProgress, { count, target })
+              }
+              style={{ flexDirection: 'row', alignItems: 'baseline', gap: theme.spacing.md }}
+            >
+              <Text
+                testID="spec-count"
+                style={{
+                  color: theme.colors.onNavy,
+                  fontFamily: family.bold,
+                  fontSize: height < SHORT_SCREEN ? 44 : theme.typography.countSize,
+                  letterSpacing: tracking,
+                  fontVariant: ['tabular-nums'],
+                }}
+              >
+                {count}
+              </Text>
+              <Text
+                style={{
+                  flex: 1,
+                  color: theme.colors.onNavy,
+                  fontFamily: family.bold,
+                  fontSize: theme.typography.size.title,
+                  letterSpacing: tracking,
+                }}
+              >
+                {target === null
+                  ? messages.form.batchUnit
+                  : format(messages.form.ofBatches, { target })}
+              </Text>
+              {target === null || remaining === 0 ? null : (
+                <Text
+                  style={{
+                    color: theme.colors.onNavyMuted,
+                    fontFamily: family.semibold,
+                    fontSize: theme.typography.size.bodyLarge - 1,
+                  }}
+                >
+                  {format(messages.form.remaining, { count: remaining })}
+                </Text>
+              )}
+            </View>
+            {target === null ? null : (
+              <ProgressSegments
+                count={count}
+                target={target}
+                fill={theme.colors.warning}
+                track={theme.colors.onNavyTrack}
+                height={theme.layout.progressHeight}
+                testID="spec-segments"
+              />
+            )}
+          </>
+        ) : null}
+      </NavyHeader>
       <ScrollView
         ref={scrollRef}
         testID="spec-scroll"
@@ -141,14 +278,14 @@ function LoadingForm({ spec, deps }: SpecScreenProps) {
         contentContainerStyle={{
           padding: theme.layout.screenPadding,
           paddingBottom: theme.spacing.xxxl,
-          gap: theme.layout.sectionGap,
+          gap: onScanStep ? theme.spacing.md : theme.layout.sectionGap,
         }}
       >
-        {scan === null ? null : (
+        {scan === null || onScanStep ? null : (
           <StepIndicator
-            step={onScanStep ? 2 : 1}
+            step={1}
             total={2}
-            caption={format(messages.form.stepOf, { step: onScanStep ? 2 : 1, total: 2 })}
+            caption={format(messages.form.stepOf, { step: 1, total: 2 })}
           />
         )}
         {state.notice === null ? null : (
@@ -179,8 +316,33 @@ function LoadingForm({ spec, deps }: SpecScreenProps) {
             ))}
         {onFormStep ? null : (
           <>
+            {showFloor && target !== null ? (
+              <View
+                style={{
+                  height: 206,
+                  padding: theme.spacing.xs,
+                  borderRadius: theme.radius.card,
+                  backgroundColor: theme.colors.surface,
+                  ...theme.shadow.card,
+                }}
+              >
+                <LoadingFloor testID="spec-floor" total={target} scanned={count} />
+              </View>
+            ) : null}
             {scan === null ? null : (
               <>
+                <ReadyBanner
+                  testID="spec-ready"
+                  state={allIn ? 'done' : scannerReady ? 'ready' : 'notReady'}
+                  title={
+                    allIn
+                      ? messages.form.allScanned
+                      : scannerReady
+                        ? messages.form.readyToScan
+                        : messages.form.scannerNotReady
+                  }
+                  caption={scannerReady ? messages.form.pointScanner : undefined}
+                />
                 <ScanField
                   label={localize(scan.input.label, language)}
                   ready={view.canScan && !posting}
@@ -190,34 +352,11 @@ function LoadingForm({ spec, deps }: SpecScreenProps) {
                   inputRef={scanRef}
                   testID="spec-scan"
                 />
-                {open ? (
-                  <Text
-                    testID="spec-count"
-                    style={{
-                      color: theme.colors.text,
-                      fontFamily: theme.typography.family.semibold,
-                      fontSize: theme.typography.size.titleSmall,
-                      lineHeight: theme.typography.lineHeight.titleSmall,
-                    }}
-                  >
-                    {format(messages.form.batchesCount, { count })}
-                  </Text>
-                ) : null}
-                {view.target === null ? null : (
-                  <ProgressBar
-                    label={format(messages.form.batchesProgress, { count, target: view.target })}
-                    count={count}
-                    target={view.target}
-                    testID="spec-progress"
-                  />
-                )}
               </>
             )}
             <BatchList
               batches={state.batches}
               title={messages.form.batchesTitle}
-              numberLabel={messages.form.columnNumber}
-              batchLabel={messages.form.columnBatch}
               emptyText={messages.form.batchesEmpty}
               onPressBatch={scan === null || posting ? undefined : askToRemove}
               pressHint={messages.form.removeHint}
@@ -236,25 +375,41 @@ function LoadingForm({ spec, deps }: SpecScreenProps) {
       </ScrollView>
       {onScanStep ? (
         <SafeAreaView edges={['bottom']} testID="spec-actions" style={barStyle}>
-          <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
-            <View style={{ flex: 1 }}>
-              <Button
-                label={messages.form.back}
-                variant="secondary"
-                onPress={() => setWantsScan(false)}
-                testID="spec-back"
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button
-                label={messages.form.saveButton}
-                onPress={() => void (open ? controller.askToSave() : controller.save())}
-                disabled={open && count === 0}
-                loading={posting}
-                testID="spec-save"
-              />
-            </View>
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={saveLabel}
+            accessibilityState={{ disabled: saveDisabled, busy: posting }}
+            disabled={saveDisabled}
+            onPress={() => void (open ? controller.askToSave() : controller.save())}
+            testID="spec-save"
+            android_ripple={{ color: theme.colors.onNavyTrack }}
+            style={{
+              height: theme.layout.saveButtonHeight,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: theme.spacing.md,
+              borderRadius: theme.radius.button,
+              backgroundColor: allIn ? theme.colors.deepSuccess : theme.colors.navy,
+              opacity: saveDisabled ? theme.opacity.disabled : 1,
+            }}
+          >
+            {posting ? (
+              <ActivityIndicator color={theme.colors.onNavy} />
+            ) : (
+              <Icon name="save" size={theme.layout.iconXLarge} color={theme.colors.onNavy} />
+            )}
+            <Text
+              style={{
+                color: theme.colors.onNavy,
+                fontFamily: family.bold,
+                fontSize: theme.typography.size.title,
+                letterSpacing: tracking,
+              }}
+            >
+              {saveLabel}
+            </Text>
+          </Pressable>
         </SafeAreaView>
       ) : null}
       {onFormStep ? (

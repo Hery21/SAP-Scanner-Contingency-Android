@@ -11,7 +11,8 @@ import { I18nProvider } from '../../i18n/I18nProvider'
 import type { Language } from '../../i18n/languages'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { layout, radius } from '../../theme/tokens'
+import { lightTheme } from '../../theme/theme'
+import { radius } from '../../theme/tokens'
 import { MenuScreen } from './MenuScreen'
 
 // The header of the stack is faked: the screen sets its title through Stack.Screen, and the test reads what it set.
@@ -59,7 +60,15 @@ const buttons = async () => {
 }
 
 describe('MenuScreen: Home', () => {
-  const CATEGORIES = ['Pulp', 'APR', 'APR SMG', 'APY', 'BIN TO BIN', 'IHP', 'Intercompany']
+  const CATEGORIES = [
+    'Pulp, 3 tugas muat',
+    'APR',
+    'APR SMG',
+    'APY',
+    'BIN TO BIN',
+    'IHP',
+    'Intercompany',
+  ]
   const mayNotLoad = () => {
     const base = sessionOf('token-1')
     return { ...base, user: { ...base.user, loading: false } }
@@ -71,7 +80,8 @@ describe('MenuScreen: Home', () => {
   })
   it('has every category for a user who may use none of them', async () => {
     await renderMenu([], { session: mayNotLoad() })
-    expect(await buttons()).toEqual(CATEGORIES)
+    // Pulp has no tasks for this user, so it has no count.
+    expect(await buttons()).toEqual(['Pulp', ...CATEGORIES.slice(1)])
   })
   it('says who is logged in, on a card with the name under the label', async () => {
     await renderMenu()
@@ -106,30 +116,44 @@ describe('MenuScreen: Home', () => {
     expect(screen.getByText('Logged in as')).toBeTruthy()
     expect(mockHeader.title).toBe('Home')
   })
-  it('draws the categories as tiles with an icon each, two to a row', async () => {
+  it('draws Pulp wide and the others as tiles with the art of their category, in their colours', async () => {
     await renderMenu()
-    const style = styleOf(await screen.findByTestId('menu-button-pulp'))
-    expect(style.minHeight).toBe(layout.tileHeight)
-    expect(style.borderRadius).toBe(radius.tile)
-    expect(screen.getByTestId('icon-pulp')).toBeTruthy()
-    expect(screen.getByTestId('icon-binToBin')).toBeTruthy()
-    expect(styleOf(screen.getByTestId('menu-grid')).flexWrap).toBe('wrap')
+    const pulp = styleOf(await screen.findByTestId('menu-button-pulp'))
+    expect(pulp.backgroundColor).toBe(lightTheme.categories.pulp.tint)
+    expect(pulp.borderRadius).toBe(radius.card)
+    const apr = styleOf(screen.getByTestId('menu-button-apr'))
+    expect(apr.backgroundColor).toBe(lightTheme.categories.apr.tint)
+    for (const id of ['pulp', 'apr', 'aprSmg', 'apy', 'binToBin', 'ihp', 'intercompany'])
+      expect(
+        within(screen.getByTestId('menu-button-' + id)).getByTestId('ill-' + id, { hidden: true }),
+      ).toBeTruthy()
+  })
+  it('says in the header that the main system is down, while the contingency is active', async () => {
+    await renderMenu()
+    expect(await screen.findByText(idMessages.home.offlineDown)).toBeTruthy()
+    expect(screen.getByText(idMessages.home.offlineMode)).toBeTruthy()
+  })
+  it('counts the tasks under Pulp, and says nothing under a category with none', async () => {
+    await renderMenu()
+    expect(await screen.findByLabelText('Pulp, 3 tugas muat')).toBeTruthy()
+    expect(screen.getByLabelText('APR')).toBeTruthy()
+  })
+  it('titles the tiles in the words of the design', async () => {
+    await renderMenu()
+    expect(await screen.findByText('Pilih kategori')).toBeTruthy()
   })
 })
 
 describe('MenuScreen: Home on a short screen', () => {
-  it('gives the photo only the room that the rest leaves, so that every category is seen', async () => {
+  it('fills the screen and scrolls only when the tiles do not fit, with every category in it', async () => {
     await renderMenu()
-    await buttons()
-    const photo = styleOf(screen.getByTestId('menu-photo'))
-    expect(photo.flex).toBe(1)
-    expect(photo.maxHeight).toBe(layout.photoHeight)
-    expect(screen.getByTestId('menu-screen').props.contentContainerStyle.flexGrow).toBe(1)
+    expect(await buttons()).toHaveLength(7)
+    expect(screen.getByTestId('menu-scroll').props.contentContainerStyle.flexGrow).toBe(1)
   })
 })
 
 describe('MenuScreen: Log out', () => {
-  it('is the last thing on Home, below the six buttons', async () => {
+  it('is on Home, next to the title of the categories', async () => {
     await renderMenu()
     expect(await screen.findByRole('button', { name: idMessages.home.logOut })).toBeTruthy()
   })
@@ -182,54 +206,37 @@ describe('MenuScreen: a submenu', () => {
     fireEvent.press(screen.getByTestId('menu-button-loadingLcrBreakbulk'))
     expect(onNavigate).toHaveBeenLastCalledWith('/loading/pulp.loadingLcrBreakbulk')
   })
-  it('keeps a tile that is alone on its row as wide as the others', async () => {
+  it('draws each screen as a card with its art on the tint of its category', async () => {
     await renderMenu(['pulp'])
-    const last = styleOf(await screen.findByTestId('menu-button-loadingLcrContainer'))
-    expect(last.flexGrow).toBeUndefined()
-    expect(last.width).toBe('48%')
-    expect(styleOf(screen.getByTestId('menu-grid')).justifyContent).toBe('space-between')
+    const card = await screen.findByTestId('menu-button-loadingIwi')
+    expect(within(card).getByTestId('ill-loadingIwi', { hidden: true })).toBeTruthy()
+    expect(styleOf(card).borderRadius).toBe(radius.card)
+    expect(within(card).getByTestId('icon-chevronRight')).toBeTruthy()
   })
-  it('draws the screens as the same grid of tiles as Home', async () => {
-    await renderMenu(['pulp'])
-    const option = await screen.findByTestId('menu-button-loadingIwi')
-    expect(styleOf(screen.getByTestId('menu-grid')).flexWrap).toBe('wrap')
-    expect(styleOf(option).minHeight).toBe(layout.tileHeight)
-    expect(styleOf(option).borderRadius).toBe(radius.tile)
-    expect(within(option).queryByTestId('icon-chevronRight')).toBeNull()
-  })
-  it('opens with a card that names the category, with its icon and what to do', async () => {
+  it('titles the header with the category, its task count and what to do', async () => {
     await renderMenu(['pulp'])
     const hero = await screen.findByTestId('menu-hero')
     expect(within(hero).getByText('Pulp')).toBeTruthy()
-    expect(within(hero).getByText('Pilih tugas')).toBeTruthy()
-    expect(within(hero).getByTestId('icon-pulp')).toBeTruthy()
+    expect(within(hero).getByText('3 tugas muat')).toBeTruthy()
+    expect(screen.getByText('Pilih tugas')).toBeTruthy()
+    expect(screen.getByText(idMessages.home.offlineDown)).toBeTruthy()
   })
-  it('shows a warehouse photo on Pulp', async () => {
-    await renderMenu(['pulp'])
-    expect(await screen.findByTestId('menu-photo')).toBeTruthy()
-  })
-  it('shows a warehouse photo on Home', async () => {
+  it('has no photo any more, on Home or on a submenu', async () => {
     await renderMenu()
-    expect(await screen.findByTestId('menu-photo')).toBeTruthy()
+    await buttons()
+    expect(screen.queryByTestId('menu-photo')).toBeNull()
   })
-  it('centres the card, and gives each option a document icon', async () => {
-    await renderMenu(['pulp'])
-    expect(styleOf(await screen.findByTestId('menu-hero')).alignItems).toBe('center')
-    expect(
-      within(screen.getByTestId('menu-button-loadingIwi')).getByTestId('icon-document'),
-    ).toBeTruthy()
-  })
-  it('has the photo and the card on every category, also one with no access', async () => {
+  it('has the header on every category, also one with no access', async () => {
     const base = sessionOf('token-1')
     await renderMenu(['apr'], { session: { ...base, user: { ...base.user, loading: false } } })
-    expect(await screen.findByTestId('menu-photo')).toBeTruthy()
+    await screen.findByTestId('menu-hero')
     expect(within(screen.getByTestId('menu-hero')).getByText('APR')).toBeTruthy()
   })
   it('says what to do in English', async () => {
     await renderMenu(['pulp'], { language: 'en' })
-    expect(await screen.findByText('Select your task')).toBeTruthy()
+    expect(await screen.findByText('Choose a task')).toBeTruthy()
   })
-  it('has no such card on Home', async () => {
+  it('has no such header on Home', async () => {
     await renderMenu()
     await buttons()
     expect(screen.queryByTestId('menu-hero')).toBeNull()

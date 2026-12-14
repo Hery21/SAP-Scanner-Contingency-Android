@@ -185,16 +185,27 @@ describe('SpecScreen: the checks and the scan field', () => {
 })
 
 describe('SpecScreen: scanning', () => {
+  it('draws a bale on the floor and fills a segment for each scan, and says that it is ready', async () => {
+    await open()
+    await fillIwi()
+    await goToScan()
+    expect(screen.getAllByTestId('spec-floor-next', hidden)).toHaveLength(1)
+    expect(screen.getByText(idMessages.form.readyToScan)).toBeTruthy()
+    await scan('B001')
+    await waitFor(() => expect(screen.getAllByTestId('spec-floor-bale', hidden)).toHaveLength(1))
+    expect(screen.getAllByTestId('spec-segments-filled', hidden)).toHaveLength(1)
+    expect(screen.getByTestId('spec-count').props.children).toBe(1)
+  })
   it('adds each batch to the table, newest first, and counts them against the Quantity', async () => {
     await open()
     await fillIwi()
     await scan('B001')
     await waitFor(() =>
-      expect(screen.getByTestId('spec-progress-label').props.children).toBe('1 dari 3'),
+      expect(screen.getByTestId('spec-progress').props.accessibilityLabel).toBe('1 dari 3'),
     )
     await scan('B002')
     await waitFor(() =>
-      expect(screen.getByTestId('spec-progress-label').props.children).toBe('2 dari 3'),
+      expect(screen.getByTestId('spec-progress').props.accessibilityLabel).toBe('2 dari 3'),
     )
     expect(screen.getByTestId('spec-batches-row-B002')).toBeTruthy()
     expect(screen.queryByTestId('spec-batches-empty')).toBeNull()
@@ -258,13 +269,14 @@ describe('SpecScreen: the two steps', () => {
     expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: false })
     scrollTo.mockRestore()
   })
-  it('pins Back and Save in a bar at the bottom of the scan step, and numbers a batch', async () => {
+  it('has Back in the header, Save in a bar at the bottom of the scan step, and numbers a batch', async () => {
     await open()
     await fillIwi()
     await scan('B001')
     await waitFor(() => screen.getByTestId('spec-batches-row-B001'))
     const bar = within(screen.getByTestId('spec-actions'))
-    expect(bar.getByTestId('spec-back')).toBeTruthy()
+    expect(screen.getByTestId('spec-back')).toBeTruthy()
+    expect(bar.queryByTestId('spec-back')).toBeNull()
     expect(bar.getByTestId('spec-save')).toBeTruthy()
     expect(screen.getByTestId('spec-batches-row-B001-number').props.children).toBe(1)
   })
@@ -272,7 +284,7 @@ describe('SpecScreen: the two steps', () => {
     await open()
     await fillIwi()
     await goToScan()
-    fireEvent.press(screen.getByText(idMessages.form.back))
+    fireEvent.press(screen.getByTestId('spec-back'))
     expect(screen.getByTestId('field-transId').props.value).toBe('B 9123 XY')
     expect(screen.queryByTestId('scan-input')).toBeNull()
   })
@@ -301,7 +313,7 @@ describe('SpecScreen: the two steps', () => {
     await open()
     await fillIwi()
     await scan('B001')
-    fireEvent.press(screen.getByText(idMessages.form.back))
+    fireEvent.press(screen.getByTestId('spec-back'))
     await goToScan()
     expect(screen.getByTestId('spec-batches-row-B001')).toBeTruthy()
   })

@@ -1,5 +1,9 @@
 import {
+  categoryPalette,
+  type CategoryId,
+  type CategoryStyle,
   darkPalette,
+  floorPalette,
   layout,
   lightPalette,
   opacity,
@@ -18,6 +22,8 @@ export type AppTheme = {
   layout: typeof layout
   shadow: typeof shadow
   opacity: typeof opacity
+  categories: Readonly<Record<CategoryId, CategoryStyle>>
+  floor: typeof floorPalette
 }
 
 const sharedTheme = { spacing, radius, typography, layout, shadow, opacity } as const
@@ -25,11 +31,15 @@ const sharedTheme = { spacing, radius, typography, layout, shadow, opacity } as 
 export const lightTheme: AppTheme = {
   dark: false,
   colors: lightPalette,
+  categories: categoryPalette.light,
+  floor: floorPalette,
   ...sharedTheme,
 }
 
 export const darkTheme: AppTheme = {
   dark: true,
   colors: darkPalette,
+  categories: categoryPalette.dark,
+  floor: floorPalette,
   ...sharedTheme,
 }

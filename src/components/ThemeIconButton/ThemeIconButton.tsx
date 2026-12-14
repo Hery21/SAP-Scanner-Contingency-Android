@@ -5,7 +5,7 @@ import { useAppTheme } from '../../theme/useAppTheme'
 
 // One tap switches between light and dark. The icon shows the theme that is on: a sun in the light theme, a moon in the dark one.
 // It is drawn for the header: in the text colour. The choice is kept in memory only, as the language is.
-export function ThemeIconButton() {
+export function ThemeIconButton({ onNavy = false }: { onNavy?: boolean }) {
   const { theme, toggleTheme } = useAppTheme()
   const { messages } = useI18n()
   const size = theme.layout.iconLarge
@@ -27,7 +27,7 @@ export function ThemeIconButton() {
         height={size}
         viewBox="0 0 24 24"
         fill="none"
-        stroke={theme.colors.text}
+        stroke={onNavy ? theme.colors.onNavy : theme.colors.text}
         strokeWidth={theme.layout.iconStroke}
         strokeLinecap="round"
         strokeLinejoin="round"

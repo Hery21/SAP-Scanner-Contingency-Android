@@ -89,12 +89,13 @@ async function scan(code: string) {
 }
 
 describe('SpecScreen: scan until Save', () => {
-  it('counts the batches, with no progress bar', async () => {
+  it('counts the batches, with no segments', async () => {
     await openScan()
-    expect(screen.queryByTestId('spec-progress')).toBeNull()
+    expect(screen.queryByTestId('spec-segments')).toBeNull()
     await scan('B001')
     await scan('B002')
-    expect(await screen.findByText('2 dipindai')).toBeTruthy()
+    await waitFor(() => expect(screen.getByTestId('spec-count').props.children).toBe(2))
+    expect(screen.getByTestId('spec-progress').props.accessibilityLabel).toBe('2 dipindai')
   })
   it('cannot be saved with nothing scanned', async () => {
     await openScan()
