@@ -60,15 +60,7 @@ const buttons = async () => {
 }
 
 describe('MenuScreen: Home', () => {
-  const CATEGORIES = [
-    'Pulp, 3 tugas muat',
-    'APR',
-    'APR SMG',
-    'APY',
-    'BIN TO BIN',
-    'IHP',
-    'Intercompany',
-  ]
+  const CATEGORIES = ['Pulp', 'APR', 'APR SMG', 'APY', 'BIN TO BIN', 'IHP', 'Intercompany']
   const mayNotLoad = () => {
     const base = sessionOf('token-1')
     return { ...base, user: { ...base.user, loading: false } }
@@ -116,7 +108,7 @@ describe('MenuScreen: Home', () => {
     expect(screen.getByText('Logged in as')).toBeTruthy()
     expect(mockHeader.title).toBe('Home')
   })
-  it('draws Pulp wide and the others as tiles with the art of their category, in their colours', async () => {
+  it('draws every category as a tile with the art of their category, in their colours', async () => {
     await renderMenu()
     const pulp = styleOf(await screen.findByTestId('menu-button-pulp'))
     expect(pulp.backgroundColor).toBe(lightTheme.categories.pulp.tint)
@@ -133,10 +125,11 @@ describe('MenuScreen: Home', () => {
     expect(await screen.findByText(idMessages.home.offlineDown)).toBeTruthy()
     expect(screen.getByText(idMessages.home.offlineMode)).toBeTruthy()
   })
-  it('counts the tasks under Pulp, and says nothing under a category with none', async () => {
+  it('gives Pulp the same width as the other tiles, two to a row', async () => {
     await renderMenu()
-    expect(await screen.findByLabelText('Pulp, 3 tugas muat')).toBeTruthy()
-    expect(screen.getByLabelText('APR')).toBeTruthy()
+    const pulp = await screen.findByTestId('menu-button-pulp')
+    const apr = screen.getByTestId('menu-button-apr')
+    expect(pulp.parent).toBe(apr.parent)
   })
   it('titles the tiles in the words of the design', async () => {
     await renderMenu()

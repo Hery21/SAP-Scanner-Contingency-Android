@@ -169,7 +169,6 @@ export const layout = {
   saveButtonHeight: 72,
   readyBannerHeight: 92,
   homeTileGap: 10,
-  pulpTileHeight: 140,
   tileBand: 52,
   // Log in: the big navy button, the thick input border and the round top of the white sheet.
   primaryButtonHeight: 64,

@@ -2,7 +2,6 @@ import { Stack } from 'expo-router'
 import type { ReactNode } from 'react'
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import { useAuth } from '../../auth/useAuth'
-import { CategoryHeroTile } from '../../components/CategoryHeroTile/CategoryHeroTile'
 import { CategoryTile } from '../../components/CategoryTile/CategoryTile'
 import { HeaderActions } from '../../components/HeaderActions/HeaderActions'
 import { Icon } from '../../components/Icon/Icon'
@@ -68,10 +67,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
     // A screen that is not for this user opens as a menu, which says so.
     else onNavigate(node.screen !== undefined && may ? `/loading/${node.screen}` : menu)
   }
-  const countOf = (node: MenuNode) => {
-    const count = found?.node.children?.find((child) => child.id === node.id)?.children?.length
-    return count === undefined ? undefined : format(messages.home.taskCount, { count })
-  }
   const artOf = (node: MenuNode) => (isIllustrationName(node.id) ? node.id : undefined)
 
   const sectionTitle = {
@@ -88,10 +83,10 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
         : messages.home.noAccessBody
       : null
 
-  // Home: the first category wide, the others two to a row. A last one alone stays at the left, at the same width.
-  const [first, ...others] = children
+  // Home: every category is a tile of the same width, two to a row. A last one alone stays at the left, at the same width.
   const rows: MenuNode[][] = []
-  for (let index = 0; index < others.length; index += 2) rows.push(others.slice(index, index + 2))
+  for (let index = 0; index < children.length; index += 2)
+    rows.push(children.slice(index, index + 2))
 
   return (
     <View testID="menu-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
@@ -244,17 +239,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
             </Text>
           ) : (
             <View testID="menu-grid" style={{ flex: 1, gap: theme.layout.homeTileGap }}>
-              {first === undefined ? null : (
-                <CategoryHeroTile
-                  testID={`menu-button-${first.id}`}
-                  label={localize(first.title, language)}
-                  caption={countOf(first)}
-                  art={artOf(first)}
-                  {...categoryColors(theme, first.id)}
-                  height={short ? 96 : theme.layout.pulpTileHeight}
-                  onPress={() => open(first)}
-                />
-              )}
               {rows.map((row) => (
                 <View
                   key={row[0].id}
