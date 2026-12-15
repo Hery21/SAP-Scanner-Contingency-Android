@@ -111,17 +111,15 @@ describe('SpecScreen: a screen that scans', () => {
     renderScreen(1, 'en')
     expect(screen.getByRole('header', { name: 'Warehouse Information' })).toBeTruthy()
   })
-  it('names the two steps under their numbers', () => {
+  it('has no step row, to leave the room to the form', () => {
     renderScreen(1)
-    expect(screen.getByText(idMessages.form.stepFill)).toBeTruthy()
-    expect(screen.getByText(idMessages.form.stepScan)).toBeTruthy()
+    expect(screen.queryByText('Isi data')).toBeNull()
   })
-  it('keeps Next and its reason below the form, where they stay while the form scrolls', () => {
+  it('puts Next and its reason at the end of the form, so they scroll with it', () => {
     renderScreen(1)
     const scroll = screen.getByTestId('spec-scroll')
-    expect(within(scroll).queryByTestId('spec-next')).toBeNull()
-    expect(within(scroll).queryByTestId('spec-next-locked')).toBeNull()
-    expect(within(screen.getByTestId('spec-actions')).getByTestId('spec-next')).toBeTruthy()
+    expect(within(scroll).getByTestId('spec-next')).toBeTruthy()
+    expect(within(scroll).getByTestId('spec-next-locked')).toBeTruthy()
   })
   it('says the reason in red, with a warning icon', () => {
     renderScreen(1)

@@ -23,8 +23,8 @@ export function PageTitle({
         alignItems: 'center',
         gap: theme.spacing.md,
         paddingHorizontal: theme.layout.screenPadding,
-        paddingTop: theme.spacing.md,
-        paddingBottom: theme.spacing.sm,
+        paddingTop: theme.spacing.sm,
+        paddingBottom: theme.spacing.xs,
       }}
     >
       {back}
@@ -34,7 +34,7 @@ export function PageTitle({
           style={{
             color: theme.colors.text,
             fontFamily: family.bold,
-            fontSize: theme.typography.screenTitleSize - 4,
+            fontSize: theme.typography.screenTitleSize - 6,
             letterSpacing: tracking,
           }}
         >

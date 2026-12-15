@@ -17,7 +17,6 @@ export const idMessages: Messages = {
   home: {
     signedInLabel: 'Masuk sebagai',
     chooseCategory: 'Pilih kategori',
-    taskCount: '{count} tugas muat',
     selectTask: 'Pilih tugas',
     logOut: 'Keluar',
     contingencyInactive: 'Kontingensi tidak aktif. Transaksi diblokir.',
@@ -37,8 +36,6 @@ export const idMessages: Messages = {
     sectionWarehouse: 'Informasi Gudang',
     sectionTransaction: 'Informasi Transaksi',
     sectionStorage: 'Informasi Penyimpanan',
-    stepFill: 'Isi data',
-    stepScan: 'Pindai',
     previewTitle: 'Pratinjau formulir',
     previewIntro:
       'Formulir {screen}, digambar dari spesifikasinya. Hanya untuk pengembangan: tidak ada yang dikirim.',

@@ -17,7 +17,6 @@ export const enMessages: Messages = {
   home: {
     signedInLabel: 'Logged in as',
     chooseCategory: 'Choose a category',
-    taskCount: '{count} loading tasks',
     selectTask: 'Select your task',
     logOut: 'Log out',
     contingencyInactive: 'Contingency is not active. Transactions are blocked.',
@@ -37,8 +36,6 @@ export const enMessages: Messages = {
     sectionWarehouse: 'Warehouse Information',
     sectionTransaction: 'Transaction Information',
     sectionStorage: 'Storage Information',
-    stepFill: 'Fill in',
-    stepScan: 'Scan',
     previewTitle: 'Form preview',
     previewIntro: 'The {screen} form, drawn from its spec. For development only: nothing is sent.',
     previewCheck: 'Check the form',

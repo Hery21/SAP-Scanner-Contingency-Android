@@ -7,7 +7,6 @@ import { isIllustrationName } from '../../components/Illustration/Illustration'
 import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { readApiMode } from '../../config/apiMode/apiMode'
-import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { MENU } from '../../modules/registry'
 import { localize, resolvePath, visibleMenu } from '../../spec/engine'
@@ -81,18 +80,7 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
     <View testID="menu-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <Stack.Screen options={{ title, headerShown: false }} />
       <UserHeader />
-      {isHome ? null : (
-        <PageTitle
-          testID="menu-hero"
-          back={back}
-          title={title}
-          subtitle={
-            message === null && children.length > 0
-              ? format(messages.home.taskCount, { count: children.length })
-              : undefined
-          }
-        />
-      )}
+      {isHome ? null : <PageTitle testID="menu-hero" back={back} title={title} />}
       {message !== null && !isHome ? (
         <Text
           style={{

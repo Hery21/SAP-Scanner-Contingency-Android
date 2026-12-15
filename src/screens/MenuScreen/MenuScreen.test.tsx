@@ -209,11 +209,11 @@ describe('MenuScreen: a submenu', () => {
     expect(styleOf(card).borderRadius).toBe(radius.card)
     expect(within(card).queryByTestId('icon-chevronRight')).toBeNull()
   })
-  it('titles the page, under the header, with the category and its task count', async () => {
+  it('titles the page, under the header, with the category only', async () => {
     await renderMenu(['pulp'])
     const hero = await screen.findByTestId('menu-hero')
     expect(within(hero).getByText('Pulp')).toBeTruthy()
-    expect(within(hero).getByText('3 tugas muat')).toBeTruthy()
+    expect(within(hero).queryByText('3 tugas muat')).toBeNull()
   })
   it('has no photo any more, on Home or on a submenu', async () => {
     await renderMenu()

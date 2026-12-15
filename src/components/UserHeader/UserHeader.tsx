@@ -60,6 +60,10 @@ export function UserHeader() {
               {messages.home.signedInLabel}
             </Text>
             <Text
+              // one line: the name shrinks to fit the room beside the toggles
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}
               style={{
                 color: theme.colors.onNavy,
                 fontFamily: family.bold,

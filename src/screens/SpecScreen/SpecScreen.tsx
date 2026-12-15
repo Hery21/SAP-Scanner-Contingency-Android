@@ -24,15 +24,12 @@ import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { ProgressSegments } from '../../components/ProgressSegments/ProgressSegments'
 import { ReadyBanner } from '../../components/ReadyBanner/ReadyBanner'
-import { StepIndicator } from '../../components/StepIndicator/StepIndicator'
 import { ScanField } from '../../components/ScanField/ScanField'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { useAuth } from '../../auth/useAuth'
 import { useFocusWhenScreenFocused } from '../../scan/useFocusWhenScreenFocused'
-import { MENU } from '../../modules/registry'
-import { groupBySection, localize, resolvePath, successText } from '../../spec/engine'
-import { pathOfScreen } from '../../utils/parentHref/parentHref'
+import { groupBySection, localize, successText } from '../../spec/engine'
 import type { Notice, LoadingDeps } from '../../pulp/loadingController'
 import type { ScreenSpec } from '../../spec/types'
 import { useAppTheme } from '../../theme/useAppTheme'
@@ -154,12 +151,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
     backgroundColor: theme.colors.background,
   }
   const { family, tracking } = theme.typography
-  const category = resolvePath(MENU, (pathOfScreen(MENU, spec.id, []) ?? []).slice(0, 1))
-  const subtitle = [
-    category === null || category.node === MENU ? null : localize(category.node.title, language),
-  ]
-    .filter((part) => part !== null)
-    .join(', ')
   const target = view.target
   const remaining = target === null ? 0 : Math.max(target - count, 0)
   const allIn = target !== null && count >= target
@@ -190,7 +181,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
           )
         }
         title={localize(spec.title, language)}
-        subtitle={subtitle}
       />
       {onScanStep && scan !== null ? (
         <View
@@ -265,14 +255,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
           </>
         </View>
       ) : null}
-      {scan === null || onScanStep ? null : (
-        // outside the scroll view, so that it stays at the top while the form scrolls
-        <View
-          style={{ paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.xs }}
-        >
-          <StepIndicator step={1} labels={[messages.form.stepFill, messages.form.stepScan]} />
-        </View>
-      )}
       <ScrollView
         ref={scrollRef}
         testID="spec-scroll"
@@ -309,6 +291,35 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
                 ))}
               </FormSection>
             ))}
+        {onFormStep ? (
+          <View testID="spec-actions" style={{ gap: theme.spacing.sm }}>
+            <Button
+              label={messages.form.next}
+              icon="scan"
+              variant="navy"
+              onPress={() => setWantsScan(true)}
+              disabled={!view.canScan}
+              testID="spec-next"
+            />
+            {view.canScan ? null : (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
+                <Icon name="warning" size={theme.layout.iconSmall} color={theme.colors.error} />
+                <Text
+                  testID="spec-next-locked"
+                  style={{
+                    flexShrink: 1,
+                    color: theme.colors.error,
+                    fontFamily: theme.typography.family.medium,
+                    fontSize: theme.typography.size.caption,
+                    lineHeight: theme.typography.lineHeight.caption,
+                  }}
+                >
+                  {messages.form.scanLocked}
+                </Text>
+              </View>
+            )}
+          </View>
+        ) : null}
         {onFormStep ? null : (
           <>
             {showFloor && target !== null ? (
@@ -410,35 +421,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
             loading={posting}
             testID="spec-save"
           />
-        </SafeAreaView>
-      ) : null}
-      {onFormStep ? (
-        <SafeAreaView edges={['bottom']} testID="spec-actions" style={barStyle}>
-          <Button
-            label={messages.form.next}
-            icon="scan"
-            variant="navy"
-            onPress={() => setWantsScan(true)}
-            disabled={!view.canScan}
-            testID="spec-next"
-          />
-          {view.canScan ? null : (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
-              <Icon name="warning" size={theme.layout.iconSmall} color={theme.colors.error} />
-              <Text
-                testID="spec-next-locked"
-                style={{
-                  flexShrink: 1,
-                  color: theme.colors.error,
-                  fontFamily: theme.typography.family.medium,
-                  fontSize: theme.typography.size.caption,
-                  lineHeight: theme.typography.lineHeight.caption,
-                }}
-              >
-                {messages.form.scanLocked}
-              </Text>
-            </View>
-          )}
         </SafeAreaView>
       ) : null}
     </KeyboardAvoidingView>
