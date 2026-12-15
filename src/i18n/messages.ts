@@ -54,7 +54,8 @@ export type Messages = {
     sectionWarehouse: string
     sectionTransaction: string
     sectionStorage: string
-    stepOf: string
+    stepFill: string
+    stepScan: string
     // The development preview of a form. Placeholders: screen (the name of the screen), count (the number of fields with an error).
     previewTitle: string
     previewIntro: string

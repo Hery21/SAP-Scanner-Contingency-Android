@@ -265,11 +265,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
         <View
           style={{ paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.md }}
         >
-          <StepIndicator
-            step={1}
-            total={2}
-            caption={format(messages.form.stepOf, { step: 1, total: 2 })}
-          />
+          <StepIndicator step={1} labels={[messages.form.stepFill, messages.form.stepScan]} />
         </View>
       )}
       <ScrollView

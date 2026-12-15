@@ -111,9 +111,10 @@ describe('SpecScreen: a screen that scans', () => {
     renderScreen(1, 'en')
     expect(screen.getByRole('header', { name: 'Warehouse Information' })).toBeTruthy()
   })
-  it('says it is step 1 of 2', () => {
+  it('names the two steps under their numbers', () => {
     renderScreen(1)
-    expect(screen.getByText('Langkah 1 dari 2')).toBeTruthy()
+    expect(screen.getByText(idMessages.form.stepFill)).toBeTruthy()
+    expect(screen.getByText(idMessages.form.stepScan)).toBeTruthy()
   })
   it('keeps Next and its reason below the form, where they stay while the form scrolls', () => {
     renderScreen(1)

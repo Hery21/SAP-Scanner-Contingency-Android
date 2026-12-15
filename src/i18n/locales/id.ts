@@ -37,7 +37,8 @@ export const idMessages: Messages = {
     sectionWarehouse: 'Informasi Gudang',
     sectionTransaction: 'Informasi Transaksi',
     sectionStorage: 'Informasi Penyimpanan',
-    stepOf: 'Langkah {step} dari {total}',
+    stepFill: 'Isi data',
+    stepScan: 'Pindai',
     previewTitle: 'Pratinjau formulir',
     previewIntro:
       'Formulir {screen}, digambar dari spesifikasinya. Hanya untuk pengembangan: tidak ada yang dikirim.',

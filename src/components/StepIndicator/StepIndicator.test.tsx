@@ -7,16 +7,17 @@ function renderSteps(step: number) {
   render(
     <Themed>
       <ThemeToggle />
-      <StepIndicator step={step} total={2} caption={`Step ${step} of 2`} />
+      <StepIndicator step={step} labels={['Fill in', 'Scan']} />
     </Themed>,
   )
 }
 
 describe('StepIndicator', () => {
-  it('says which step this is, in words, as one text for a screen reader', () => {
+  it('names each step under its circle, and a screen reader hears the current one', () => {
     renderSteps(1)
-    expect(screen.getByText('Step 1 of 2')).toBeTruthy()
-    expect(screen.getByLabelText('Step 1 of 2')).toBeTruthy()
+    expect(screen.getByText('Fill in')).toBeTruthy()
+    expect(screen.getByText('Scan')).toBeTruthy()
+    expect(screen.getByLabelText('Fill in')).toBeTruthy()
   })
 
   it('fills the current step in blue and outlines the next one', () => {

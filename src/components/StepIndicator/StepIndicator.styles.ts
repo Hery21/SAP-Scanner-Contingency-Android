@@ -1,9 +1,13 @@
 import type { AppTheme } from '../../theme/theme'
 
+// The width of a step is that of its name, which is one short word.
+const STEP_WIDTH = 72
+
 export const createStyles = (theme: AppTheme) =>
   ({
-    root: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
-    row: { flexDirection: 'row', alignItems: 'center' },
+    root: { alignItems: 'center' },
+    row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center' },
+    step: { width: STEP_WIDTH, alignItems: 'center', gap: theme.spacing.xs },
     circle: {
       width: theme.layout.stepCircle,
       height: theme.layout.stepCircle,
@@ -18,7 +22,9 @@ export const createStyles = (theme: AppTheme) =>
     line: {
       width: theme.layout.stepLine,
       height: theme.layout.borderWidth * 2,
-      marginHorizontal: theme.spacing.sm,
+      // the line runs at the middle of the circles, not of the names under them
+      marginTop: theme.layout.stepCircle / 2 - theme.layout.borderWidth,
+      marginHorizontal: -theme.spacing.md,
       backgroundColor: theme.colors.primary,
     },
     number: {
@@ -27,9 +33,12 @@ export const createStyles = (theme: AppTheme) =>
       fontSize: theme.typography.size.bodySmall,
     },
     numberOnFill: { color: theme.colors.onPrimary },
-    caption: {
+    label: {
       color: theme.colors.textSecondary,
+      fontFamily: theme.typography.family.medium,
       fontSize: theme.typography.size.caption,
       lineHeight: theme.typography.lineHeight.caption,
+      textAlign: 'center',
     },
+    labelCurrent: { color: theme.colors.text, fontFamily: theme.typography.family.semibold },
   }) as const
