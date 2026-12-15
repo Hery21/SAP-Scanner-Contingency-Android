@@ -14,7 +14,6 @@ export const enMessages: Messages = {
     notReady: 'Not ready. Tap here to scan.',
     on: 'Scanner on',
   },
-  demo: { banner: 'DEMO: sample data only. Nothing is saved.' },
   home: {
     signedInLabel: 'Logged in as',
     chooseCategory: 'Choose a category',

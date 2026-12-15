@@ -21,10 +21,6 @@ export type Messages = {
     // Android: the app is listening to the scanner.
     on: string
   }
-  demo: {
-    // The banner of a demo build (the mock inside a release APK).
-    banner: string
-  }
   home: {
     // The Home menu.
     signedInLabel: string

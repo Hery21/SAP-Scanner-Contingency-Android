@@ -18,7 +18,3 @@ export function resolveApiMode({ rawMode, development, demo = false }: ApiModeIn
   if (!development && !demo) return 'live'
   return rawMode?.trim().toLowerCase() === 'mock' ? 'mock' : 'live'
 }
-
-// A release build that runs the mock. The app shows a banner for it, so that nobody takes it for the real app.
-export const isDemoBuild = (mode: ApiMode, development: boolean): boolean =>
-  mode === 'mock' && !development

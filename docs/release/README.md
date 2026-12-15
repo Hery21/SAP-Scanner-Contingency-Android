@@ -102,7 +102,7 @@ cd android
 
 The APK is `android\app\build\outputs\apk\release\app-release.apk`. Open a new shell for the next real release, so the two variables are gone.
 
-- Every screen has a yellow **DEMO** banner on top, so nobody takes it for the real app. Log in with the mock users of `src/api/README.md` (`operator`, any password). The mock IWIs are `17` and `18`, the material `1000234`, the batches `B001` to `B200`.
+- There is no banner on the screens, so a demo APK looks like the real app. Keep it away from operators. Log in with the mock users of `src/api/README.md` (`operator`, any password). The mock IWIs are `17` and `18`, the material `1000234`, the batches `B001` to `B200`.
 - It is signed with the **debug** key and has the **same package name** as the real app, because the scanner action is `com.rapp.hana_contigency.SCAN` and the DataWedge profile belongs to that package. So it cannot be installed over a real app: uninstall the real app first (its data is lost), or use a device that has none.
 - The DataWedge profile of SCANNER_INTEGRATION.md must be on the device, or the trigger does nothing. Scanning by typing in the field works without it.
 - `npm run release:check` and `npm run release:android` are not used, and they refuse a mock build on purpose.
