@@ -14,6 +14,7 @@ export const idMessages: Messages = {
     notReady: 'Belum siap. Ketuk di sini untuk memindai.',
     on: 'Pemindai aktif',
   },
+  demo: { banner: 'DEMO: hanya data contoh. Tidak ada yang disimpan.' },
   home: {
     signedInLabel: 'Masuk sebagai',
     chooseCategory: 'Pilih kategori',
