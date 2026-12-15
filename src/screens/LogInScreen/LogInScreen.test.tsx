@@ -151,10 +151,9 @@ describe('LogInScreen: what is on it', () => {
     expect(screen.queryByTestId('log-in-reason')).toBeNull()
     expect(screen.queryByTestId('log-in-title')).toBeNull()
   })
-  it('shows the scanner picture and the line about the app, above the card', () => {
+  it('shows the scanner picture above the card', () => {
     renderScreen()
     expect(screen.getByTestId('ill-loginScanner', hidden)).toBeTruthy()
-    expect(screen.getByText(idMessages.logIn.subtitle)).toBeTruthy()
   })
   it('shows the two fields, the show-password toggle and the log-in button', () => {
     renderScreen()
@@ -537,7 +536,7 @@ describe('LogInScreen: the look', () => {
     renderScreen()
     let box = screen.getByTestId('log-in-brand').parent
     while (box !== null && styleOf(box).paddingTop === undefined) box = box.parent
-    expect(styleOf(box!).paddingTop).toBe(24 + layout.headerButton + spacing.xl)
+    expect(styleOf(box!).paddingTop).toBe(24 + layout.headerButton + spacing.sm)
   })
   it('shows the name of the app in white, in light and in dark', () => {
     renderScreen({ children: <ThemeToggle /> })
@@ -556,19 +555,17 @@ describe('LogInScreen: the look', () => {
     expect(photo()).not.toBeNull()
     expect(screen.UNSAFE_getByType(StatusBar).props.style).toBe('light')
   })
-  it('hides the picture and the line about the app while the keyboard is open, and shows them again when it closes', () => {
+  it('hides the picture while the keyboard is open, and shows them again when it closes', () => {
     renderScreen()
     expect(photo()).not.toBeNull()
     act(() => {
       handlers.get(events().show)?.()
     })
     expect(photo()).toBeNull()
-    expect(screen.queryByTestId('log-in-subtitle')).toBeNull()
     act(() => {
       handlers.get(events().hide)?.()
     })
     expect(photo()).not.toBeNull()
-    expect(screen.getByTestId('log-in-subtitle')).toBeTruthy()
   })
   it('keeps the form and what was typed while the keyboard is open', () => {
     renderScreen()
@@ -588,12 +585,13 @@ describe('LogInScreen: the look', () => {
   it('draws the name of the app on one line', () => {
     renderScreen()
     expect(screen.getByTestId('log-in-brand').props.children).not.toContain('\n')
+    expect(screen.getByTestId('log-in-brand').props.numberOfLines).toBe(1)
   })
   it('makes the card a white sheet with round top corners, at the bottom under a hero that takes the free room', () => {
     renderScreen()
     const card = styleOf(screen.getByTestId('log-in-card'))
     expect(card.flexGrow).toBeUndefined()
-    expect(styleOf(screen.getByTestId('log-in-hero')).flexGrow).toBe(1)
+    expect(styleOf(screen.getByTestId('log-in-hero')).flex).toBe(1)
     expect(card.borderTopLeftRadius).toBe(layout.sheetRadius)
     expect(card.borderTopRightRadius).toBe(layout.sheetRadius)
     expect(card.borderWidth).toBeUndefined()

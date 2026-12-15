@@ -70,7 +70,6 @@ export const enMessages: Messages = {
     remove: 'Remove',
   },
   logIn: {
-    subtitle: 'Log in to start scanning',
     userNameRequired: 'Username is required',
     passwordRequired: 'Password is required',
     forgotLink: 'Forgot password?',

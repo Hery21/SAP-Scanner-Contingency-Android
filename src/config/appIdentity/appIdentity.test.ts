@@ -48,7 +48,7 @@ describe('app identity', () => {
     },
   )
 
-  it('paints the splash screen with the theme primary colour', () => {
-    expect(splashBackground()?.toLowerCase()).toBe(lightPalette.primary.toLowerCase())
+  it('paints the splash screen with the theme navy colour', () => {
+    expect(splashBackground()?.toLowerCase()).toBe(lightPalette.navy.toLowerCase())
   })
 })

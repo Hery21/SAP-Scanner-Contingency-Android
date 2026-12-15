@@ -26,28 +26,38 @@ import { useAppTheme } from '../../theme/useAppTheme'
 import { ForgotPasswordPanel } from './ForgotPasswordPanel'
 import { LinkButton } from './LinkButton'
 
-// Under this height (dp) the scanner picture is drawn smaller, so that the form stays in view.
-const SHORT_SCREEN = 760
-
 // A password setup is not a failure: the server sent an e-mail, so the message is a notice and not an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
 
 // The card is as wide as the screen, up to this, so that it does not stretch over a tablet.
 export const LOG_IN_CARD_MAX_WIDTH = 420
 
-// The log-in of Konsep C: a tall navy area (the scanner picture, the name of the app, one line about it) and a white sheet with the form.
-// The language and theme controls are in the header of its route (navigation/logInHeader.tsx). While the keyboard is open the picture and the line
-// are left out, so that the fields stay in view. The status bar is light: the area above the sheet is navy in both colour schemes.
+// The log-in of Konsep C: a navy area (the scanner picture and the name of the app) and a white sheet with the form.
+// The language and theme controls are in the header of its route (navigation/logInHeader.tsx). While the keyboard is open the picture
+// is left out, so that the fields stay in view. The status bar is light: the area above the sheet is navy in both colour schemes.
 export function LogInScreen() {
   const { theme } = useAppTheme()
   const insets = useSafeAreaInsets()
   const { messages } = useI18n()
   const { height, width } = useWindowDimensions()
-  const short = height < SHORT_SCREEN
-  // the picture fills the width of the phone, a little narrower on a short screen
-  const pictureWidth = Math.min(
-    width - 2 * theme.layout.screenPadding,
-    height < 600 ? 170 : short ? 260 : 440,
+  const [cardHeight, setCardHeight] = useState(0)
+  // The name is on one line: its size follows the width (about 0.6 em a letter), so it is never cut.
+  const brandSize = Math.min(
+    theme.typography.appNameSize,
+    Math.floor((width - 2 * theme.layout.screenPadding) / (APP_TITLE.length * 0.6)),
+  )
+  // The picture takes what the card, the header and the name leave, so the screen never needs a scroll.
+  const pictureHeight = Math.max(
+    0,
+    Math.min(
+      Math.round((Math.min(width, LOG_IN_CARD_MAX_WIDTH) * 176) / 320),
+      height -
+        cardHeight -
+        insets.top -
+        theme.layout.headerButton -
+        Math.ceil(brandSize * 1.3) -
+        4 * theme.spacing.md,
+    ),
   )
   const { logIn } = useAuth()
   const keyboardVisible = useKeyboardVisible()
@@ -100,58 +110,50 @@ export function LogInScreen() {
         <View
           testID="log-in-hero"
           style={{
-            flexGrow: 1,
+            flex: 1,
             alignItems: 'center',
             justifyContent: 'center',
             paddingHorizontal: theme.layout.screenPadding,
             // the header sits under the status bar, so the picture starts below both
-            paddingTop: insets.top + theme.layout.headerButton + theme.spacing.xl,
-            paddingBottom: theme.spacing.xl,
+            paddingTop: insets.top + theme.layout.headerButton + theme.spacing.sm,
+            paddingBottom: theme.spacing.md,
           }}
         >
           {keyboardVisible ? null : (
             <Illustration
               name="loginScanner"
-              width={pictureWidth}
-              height={Math.round((pictureWidth * 176) / 320)}
+              width={Math.round((pictureHeight * 320) / 176)}
+              height={pictureHeight}
             />
           )}
           <Text
             testID="log-in-brand"
             accessibilityRole="header"
+            numberOfLines={1}
             style={{
               marginTop: keyboardVisible ? 0 : theme.spacing.md,
               color: theme.colors.onNavy,
               fontFamily: theme.typography.family.bold,
-              fontSize: theme.typography.appNameSize,
+              fontSize: brandSize,
               letterSpacing: theme.typography.tracking,
               textAlign: 'center',
+              maxWidth: '100%',
             }}
           >
             {APP_TITLE}
           </Text>
-          {keyboardVisible ? null : (
-            <Text
-              testID="log-in-subtitle"
-              style={{
-                marginTop: theme.spacing.xs + 2,
-                color: theme.colors.onNavyMuted,
-                fontFamily: theme.typography.family.medium,
-                fontSize: theme.typography.size.body,
-              }}
-            >
-              {messages.logIn.subtitle}
-            </Text>
-          )}
         </View>
         <View
           testID="log-in-card"
+          onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
           style={{
             width: '100%',
             maxWidth: LOG_IN_CARD_MAX_WIDTH,
             alignSelf: 'center',
             padding: theme.layout.screenPadding,
-            paddingTop: theme.spacing.xl,
+            paddingTop: theme.spacing.lg,
+            // clears the Android navigation bar (back, home), which would cover the button
+            paddingBottom: theme.layout.screenPadding + insets.bottom,
             gap: theme.spacing.md,
             borderTopLeftRadius: theme.layout.sheetRadius,
             borderTopRightRadius: theme.layout.sheetRadius,
