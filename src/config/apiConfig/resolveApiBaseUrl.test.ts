@@ -127,12 +127,34 @@ describe('resolveApiBaseUrl: a URL that is rejected', () => {
     expect(resolve(rawUrl)).toEqual(rejected(problem))
   })
 
+  it.each(['http://localhost:8003', 'http://api.example.com', 'HTTP://API.EXAMPLE.COM'])(
+    'rejects http in a release build: %p',
+    (rawUrl) => {
+      expect(resolve(rawUrl, { development: false })).toEqual(rejected('INSECURE_IN_PRODUCTION'))
+    },
+  )
+
   it.each([
-    'http://localhost:8003',
-    'http://192.168.1.20:8003',
-    'http://api.example.com',
-    'HTTP://API.EXAMPLE.COM',
-  ])('rejects http in a release build: %p', (rawUrl) => {
+    'http://10.1.2.3:8888',
+    'http://172.16.0.1',
+    'http://172.20.63.27:8888',
+    'http://172.31.255.255',
+    'http://192.168.1.20:8003/api/',
+  ])('accepts http to a private network address in a release build: %p', (rawUrl) => {
+    expect(resolve(rawUrl, { development: false }).ok).toBe(true)
+  })
+
+  it.each([
+    'http://172.15.0.1',
+    'http://172.32.0.1',
+    'http://192.169.0.1',
+    'http://11.0.0.1',
+    'http://8.8.8.8',
+    'http://10.0.0.256',
+    'http://010.0.0.1',
+    'http://10.0.0.1.example.com',
+    'http://localhost:8888',
+  ])('still rejects http to an address that is not on a private network: %p', (rawUrl) => {
     expect(resolve(rawUrl, { development: false })).toEqual(rejected('INSECURE_IN_PRODUCTION'))
   })
 

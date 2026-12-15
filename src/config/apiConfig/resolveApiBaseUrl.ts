@@ -28,6 +28,16 @@ const HOST_AND_PORT = /^(\[[0-9a-f:.]+\]|[a-z0-9_](?:[a-z0-9_.-]*[a-z0-9_])?)(?:
 const ANDROID_EMULATOR_HOST = '10.0.2.2'
 const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1'])
 
+// 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. The same rule as plugins/withLanCleartext.js, which cannot be imported from the app.
+const OCTET = '(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)'
+const IPV4 = new RegExp(`^${OCTET}\\.${OCTET}\\.${OCTET}\\.${OCTET}$`)
+function isPrivateIpv4(host: string): boolean {
+  const match = IPV4.exec(host)
+  if (match === null) return false
+  const [a, b] = [Number(match[1]), Number(match[2])]
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)
+}
+
 function rejected(problem: ApiConfigProblem): ApiBaseUrlResult {
   return { ok: false, problem }
 }
@@ -57,8 +67,10 @@ export function resolveApiBaseUrl({
   const port = hostAndPort[2]
   if (port !== undefined && (Number(port) < 1 || Number(port) > 65535)) return rejected('NOT_A_URL')
 
-  // A release build allows https only: Android refuses plain http there, and plain http would send the password in the clear.
-  if (scheme === 'http' && !development) return rejected('INSECURE_IN_PRODUCTION')
+  // A release build allows https, and http only to a private network address (an internal tool on the company wifi, as the legacy app did).
+  // Android still has to allow that host: plugins/withLanCleartext.js names it in the network security config.
+  if (scheme === 'http' && !development && !isPrivateIpv4(host))
+    return rejected('INSECURE_IN_PRODUCTION')
 
   const reachableHost =
     platform === 'android' && development && LOOPBACK_HOSTS.has(host) ? ANDROID_EMULATOR_HOST : host
