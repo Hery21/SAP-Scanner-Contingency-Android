@@ -45,7 +45,10 @@ export function LogInScreen() {
   const { height, width } = useWindowDimensions()
   const short = height < SHORT_SCREEN
   // the picture fills the width of the phone, a little narrower on a short screen
-  const pictureWidth = Math.min(width - 2 * theme.layout.screenPadding, short ? 260 : 440)
+  const pictureWidth = Math.min(
+    width - 2 * theme.layout.screenPadding,
+    height < 600 ? 170 : short ? 260 : 440,
+  )
   const { logIn } = useAuth()
   const keyboardVisible = useKeyboardVisible()
   const [userName, setUserName] = useState('')

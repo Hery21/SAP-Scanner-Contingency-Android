@@ -3,6 +3,7 @@ import { Modal, Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { useAuth } from '../../auth/useAuth'
 import { useI18n } from '../../i18n/useI18n'
 import { defaultDraftStore } from '../../pulp/draftStore/defaultDraftStore'
+import { SMALL_SCREEN_WIDTH } from '../../theme/theme'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { HeaderActions } from '../HeaderActions/HeaderActions'
 import { Icon } from '../Icon/Icon'
@@ -17,7 +18,7 @@ export function UserHeader() {
   const { theme } = useAppTheme()
   const { messages } = useI18n()
   const { session, logOut } = useAuth()
-  const { height } = useWindowDimensions()
+  const { height, width } = useWindowDimensions()
   const [asking, setAsking] = useState(false)
   const short = height < SHORT_SCREEN
   const { family, size, tracking } = theme.typography
@@ -34,18 +35,20 @@ export function UserHeader() {
           onPress={() => setAsking(true)}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}
         >
-          <View
-            style={{
-              width: side,
-              height: side,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: theme.radius.button,
-              backgroundColor: theme.colors.onNavyButton,
-            }}
-          >
-            <Icon name="user" size={theme.layout.iconXLarge} color={theme.colors.onNavy} />
-          </View>
+          {width <= SMALL_SCREEN_WIDTH ? null : (
+            <View
+              style={{
+                width: side,
+                height: side,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: theme.radius.button,
+                backgroundColor: theme.colors.onNavyButton,
+              }}
+            >
+              <Icon name="user" size={theme.layout.iconXLarge} color={theme.colors.onNavy} />
+            </View>
+          )}
           <View style={{ flexShrink: 1 }}>
             <Text
               style={{

@@ -1,5 +1,14 @@
 import { useState, type ReactNode, type Ref } from 'react'
-import { Animated, Platform, Text, TextInput, View, type TextInputProps } from 'react-native'
+import {
+  Animated,
+  Platform,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+  useWindowDimensions,
+} from 'react-native'
+import { SMALL_SCREEN_WIDTH } from '../../theme/theme'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { floatingLabelGeometry, useFloatingProgress } from './floatingLabel'
 import { browserFocusReset } from './webFocus'
@@ -64,6 +73,9 @@ export function TextField({
   testID,
 }: TextFieldProps) {
   const { theme } = useAppTheme()
+  const { width } = useWindowDimensions()
+  // On a small handheld the label goes above the box, so that both have the room that the bigger text needs.
+  const stacked = inline && width <= SMALL_SCREEN_WIDTH
   const [focused, setFocused] = useState(false)
   const hasText = error !== undefined && error !== ''
   const hasError = hasText || invalid
@@ -92,16 +104,18 @@ export function TextField({
     <View
       style={
         inline
-          ? { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }
+          ? stacked
+            ? { gap: theme.spacing.xs }
+            : { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }
           : { gap: theme.spacing.xs }
       }
     >
       {inline ? (
         <Text
-          numberOfLines={2}
+          numberOfLines={stacked ? undefined : 2}
           testID={part('-label')}
           style={{
-            flexBasis: '38%',
+            flexBasis: stacked ? undefined : '38%',
             color: hasError ? theme.colors.error : theme.colors.text,
             fontFamily: theme.typography.family.medium,
             fontSize: theme.typography.size.body,
@@ -111,7 +125,9 @@ export function TextField({
           {label}
         </Text>
       ) : null}
-      <View style={inline ? { flex: 1, gap: theme.spacing.xs } : { gap: theme.spacing.xs }}>
+      <View
+        style={inline && !stacked ? { flex: 1, gap: theme.spacing.xs } : { gap: theme.spacing.xs }}
+      >
         <View
           testID={part('-box')}
           style={{

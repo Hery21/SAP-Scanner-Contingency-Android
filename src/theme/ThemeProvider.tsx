@@ -1,7 +1,14 @@
 import { createContext, type PropsWithChildren, useState } from 'react'
-import { useColorScheme } from 'react-native'
+import { useColorScheme, useWindowDimensions } from 'react-native'
 
-import { darkTheme, lightTheme, type AppTheme } from './theme'
+import {
+  SMALL_SCREEN_TEXT_SCALE,
+  SMALL_SCREEN_WIDTH,
+  darkTheme,
+  lightTheme,
+  withTextScale,
+  type AppTheme,
+} from './theme'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 
@@ -19,7 +26,9 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   const [preference, setPreference] = useState<ThemePreference>('light')
   const systemIsDark = systemScheme === 'dark'
   const dark = preference === 'system' ? systemIsDark : preference === 'dark'
-  const theme = dark ? darkTheme : lightTheme
+  const { width } = useWindowDimensions()
+  const base = dark ? darkTheme : lightTheme
+  const theme = width <= SMALL_SCREEN_WIDTH ? withTextScale(base, SMALL_SCREEN_TEXT_SCALE) : base
 
   function toggleTheme() {
     setPreference(theme.dark ? 'light' : 'dark')

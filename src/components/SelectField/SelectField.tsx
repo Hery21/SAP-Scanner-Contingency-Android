@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native'
+import { SMALL_SCREEN_WIDTH } from '../../theme/theme'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { Button } from '../Button/Button'
 
@@ -54,6 +55,9 @@ export function SelectField({
   testID,
 }: SelectFieldProps) {
   const { theme } = useAppTheme()
+  const { width } = useWindowDimensions()
+  // On a small handheld the label goes above the box, so that both have the room that the bigger text needs.
+  const stacked = inline && width <= SMALL_SCREEN_WIDTH
   const [open, setOpen] = useState(false)
   const hasError = error !== undefined && error !== ''
   const empty = valueText === ''
@@ -82,16 +86,18 @@ export function SelectField({
     <View
       style={
         inline
-          ? { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }
+          ? stacked
+            ? { gap: theme.spacing.xs }
+            : { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }
           : { gap: theme.spacing.xs }
       }
     >
       {inline ? (
         <Text
-          numberOfLines={2}
+          numberOfLines={stacked ? undefined : 2}
           testID={part('-label')}
           style={{
-            flexBasis: '38%',
+            flexBasis: stacked ? undefined : '38%',
             color: hasError ? theme.colors.error : theme.colors.text,
             fontFamily: theme.typography.family.medium,
             fontSize: theme.typography.size.body,
@@ -101,7 +107,9 @@ export function SelectField({
           {label}
         </Text>
       ) : null}
-      <View style={inline ? { flex: 1, gap: theme.spacing.xs } : { gap: theme.spacing.xs }}>
+      <View
+        style={inline && !stacked ? { flex: 1, gap: theme.spacing.xs } : { gap: theme.spacing.xs }}
+      >
         <Pressable
           accessibilityRole={locked ? 'text' : 'button'}
           accessibilityLabel={spoken}
