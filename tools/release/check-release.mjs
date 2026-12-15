@@ -2,12 +2,16 @@
 //   node tools/release/check-release.mjs [--root <folder>] [--gradle-properties <file>] [--skip-signing]
 // It stops with exit code 1 when anything FAILs. It never prints a password.
 //   app.json and package.json      a version (x.y.z) that is the same in both, a versionCode, an Android package name
-//   .env.production                an https address of the backend that is not a placeholder, nothing but EXPO_PUBLIC_ variables, no mock
+//   .env.production                an https address of the backend (or http to a private network address that app.json allows) that is not a placeholder, nothing but EXPO_PUBLIC_ variables, no mock
 //   gradle.properties of the user  the four HANA_UPLOAD_* values of the upload key, and the keystore file, outside this repository
 import fs from 'node:fs'
 import os from 'node:os'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { flagValue, parseSemver } from './shared.mjs'
+
+// The one rule for "a private network address", shared with the plugin that opens Android to it.
+const { isPrivateIpv4 } = createRequire(import.meta.url)('../../plugins/withLanCleartext.js')
 
 const args = process.argv.slice(2)
 const root = path.resolve(flagValue(args, '--root') ?? '.')
@@ -86,6 +90,12 @@ if (app === null || typeof app.expo !== 'object' || app.expo === null) {
 }
 
 // ---- the address of the backend
+// The hosts that app.json opens to plain http: the options of the plugin withLanCleartext.
+function allowedHosts() {
+  const plugins = Array.isArray(app?.expo?.plugins) ? app.expo.plugins : []
+  const entry = plugins.find((p) => Array.isArray(p) && /withLanCleartext/.test(String(p[0])))
+  return Array.isArray(entry?.[1]?.hosts) ? entry[1].hosts : []
+}
 const envFile = path.join(root, '.env.production')
 if (!fs.existsSync(envFile)) {
   bad(
@@ -124,10 +134,20 @@ if (!fs.existsSync(envFile)) {
   }
   if (url === null) {
     bad('.env.production: EXPO_PUBLIC_API_URL is missing or is not an address')
-  } else if (url.protocol !== 'https:') {
+  } else if (
+    url.protocol !== 'https:' &&
+    !(url.protocol === 'http:' && isPrivateIpv4(url.hostname))
+  ) {
     bad(
       '.env.production: EXPO_PUBLIC_API_URL is not https',
-      'Android refuses plain http in a release build, and the app refuses it too.',
+      'Plain http is allowed only to a private network address (10.x, 172.16-31.x, 192.168.x).',
+    )
+  } else if (url.protocol === 'http:' && !allowedHosts().includes(url.hostname)) {
+    bad(
+      '.env.production: EXPO_PUBLIC_API_URL is http to ' +
+        url.hostname +
+        ', which the withLanCleartext hosts of app.json do not allow',
+      'Add it to the hosts of the plugin withLanCleartext in app.json, or Android blocks every request from the app.',
     )
   } else if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') {
     bad('.env.production: EXPO_PUBLIC_API_URL has a user name, a password, a query or a hash in it')
@@ -142,7 +162,12 @@ if (!fs.existsSync(envFile)) {
       'Set the real address of the backend.',
     )
   } else {
-    ok('.env.production: EXPO_PUBLIC_API_URL is https, at ' + url.hostname)
+    ok(
+      '.env.production: EXPO_PUBLIC_API_URL is ' +
+        (url.protocol === 'https:' ? 'https' : 'http on a private network') +
+        ', at ' +
+        url.hostname,
+    )
   }
 }
 

@@ -30,6 +30,14 @@ const sizeFlags = [
   '-Pandroid.enableShrinkResourcesInReleaseBuilds=true',
 ].join(' ')
 
+// Expo reads .env.local before .env.production, so a developer's own address would end up in the release. A variable in the environment beats every file.
+const productionEnv = path.join(root, '.env.production')
+const apiUrl = fs.existsSync(productionEnv)
+  ? /^EXPO_PUBLIC_API_URL=["']?([^"'\r\n]*)/m.exec(fs.readFileSync(productionEnv, 'utf8'))?.[1]
+  : undefined
+const buildEnv = { ...process.env, ...(apiUrl ? { EXPO_PUBLIC_API_URL: apiUrl } : {}) }
+if (apiUrl) console.log('Backend address of this build, from .env.production: ' + apiUrl)
+
 const steps = []
 if (!skipCheck) {
   steps.push({
@@ -68,7 +76,12 @@ for (const [at, step] of steps.entries()) {
   console.log('\n== ' + (at + 1) + '/' + steps.length + ' ' + step.title)
   console.log('   ' + step.command + '   (in ' + step.cwd + ')')
   if (dryRun) continue
-  const result = spawnSync(step.command, { cwd: step.cwd, stdio: 'inherit', shell: true })
+  const result = spawnSync(step.command, {
+    cwd: step.cwd,
+    stdio: 'inherit',
+    shell: true,
+    env: buildEnv,
+  })
   if (result.status !== 0)
     fail(
       '"' + step.title + '" failed (exit ' + String(result.status) + '). No release APK was made.',

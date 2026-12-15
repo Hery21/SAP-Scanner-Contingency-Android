@@ -8,7 +8,7 @@ and the sections below say when to run which.
 | | Development build | Release build |
 | --- | --- | --- |
 | JavaScript | loaded from Metro on your computer | inside the APK |
-| API | mock or live, http allowed | **always live, https only** |
+| API | mock or live, http allowed | **always live**, https, or http to a private network address that `app.json` lists |
 | The development tools card on the Data tab | shown | hidden |
 | Signed with | the debug key | **our upload key** |
 | versionCode | any | must be **higher** than the one on the devices |

@@ -35,6 +35,10 @@ describe('build-android: the steps', () => {
       order.indexOf('sign releases with the upload key'),
     )
   })
+  it('takes the backend address from .env.production, because .env.local would win otherwise', () => {
+    const root = makeFolder({ '.env.production': 'EXPO_PUBLIC_API_URL=http://172.20.63.27:8888\n' })
+    expect(dry(root).out).toContain('from .env.production: http://172.20.63.27:8888')
+  })
   it('generates the project clean, for Android only, and without installing packages', () => {
     expect(dry(makeFolder()).out).toContain(
       'npx expo prebuild --platform android --clean --no-install',

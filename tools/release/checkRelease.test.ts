@@ -158,9 +158,14 @@ describe('check-release: the address of the backend', () => {
   it.each([
     ['no .env.production', null, 'not found'],
     [
-      'an address that is not https',
+      'an address that is not https and not on a private network',
       'EXPO_PUBLIC_API_URL=http://hana.mycompany.co.id\n',
       'is not https',
+    ],
+    [
+      'plain http to a private address, when app.json does not allow it',
+      'EXPO_PUBLIC_API_URL=http://172.20.63.27:8888\n',
+      'withLanCleartext',
     ],
     ['no address', '# nothing\n', 'missing or is not an address'],
     [
@@ -200,6 +205,20 @@ describe('check-release: the address of the backend', () => {
     const run = check(setup({ '.env.production': env }))
     expect(run.code).toBe(1)
     expect(failing(run).join('\n')).toContain(message)
+  })
+  it('accepts plain http to a private address when app.json lists that address in withLanCleartext', () => {
+    const appJson = APP_JSON.replace(
+      '    "android": {',
+      '    "plugins": [["./plugins/withLanCleartext.js", { "hosts": ["172.20.63.27"] }]],\n    "android": {',
+    )
+    const run = check(
+      setup({
+        'app.json': appJson,
+        '.env.production': 'EXPO_PUBLIC_API_URL=http://172.20.63.27:8888\n',
+      }),
+    )
+    expect(run.code).toBe(0)
+    expect(run.out).toContain('http on a private network')
   })
   it('accepts the live mode written out', () => {
     const run = check(
