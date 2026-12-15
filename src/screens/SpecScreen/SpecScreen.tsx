@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   BackHandler,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   Text,
@@ -169,7 +170,11 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
   const saveDisabled = posting || (open && count === 0)
 
   return (
-    <View testID="spec-screen" style={{ flex: 1, backgroundColor: theme.colors.background }}>
+    <KeyboardAvoidingView
+      testID="spec-screen"
+      behavior="padding"
+      style={{ flex: 1, backgroundColor: theme.colors.background }}
+    >
       <UserHeader />
       <PageTitle
         back={
@@ -436,7 +441,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
           )}
         </SafeAreaView>
       ) : null}
-    </View>
+    </KeyboardAvoidingView>
   )
 }
 

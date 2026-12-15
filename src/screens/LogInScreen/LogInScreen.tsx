@@ -2,7 +2,6 @@ import { StatusBar } from 'expo-status-bar'
 import { useRef, useState } from 'react'
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   Text,
   useWindowDimensions,
@@ -103,7 +102,7 @@ export function LogInScreen() {
     <KeyboardAvoidingView
       testID="log-in-screen"
       style={{ flex: 1, backgroundColor: theme.colors.navy }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
       <StatusBar style="light" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
