@@ -1,8 +1,10 @@
-import { resolveApiMode } from './resolveApiMode'
+import { isDemoBuild, resolveApiMode } from './resolveApiMode'
 
 const inDevelopment = (rawMode: string | undefined) =>
   resolveApiMode({ rawMode, development: true })
 const inRelease = (rawMode: string | undefined) => resolveApiMode({ rawMode, development: false })
+const inDemoBuild = (rawMode: string | undefined) =>
+  resolveApiMode({ rawMode, development: false, demo: true })
 
 describe('resolveApiMode: in development', () => {
   it.each(['mock', 'MOCK', 'Mock', ' mock ', '\tmock\n'])('is mock for %p', (raw) => {
@@ -29,4 +31,28 @@ describe('resolveApiMode: in a release build', () => {
       expect(inRelease(raw)).toBe('live')
     },
   )
+})
+
+describe('resolveApiMode: in a demo build (a release build that was made on purpose with the mock)', () => {
+  it.each(['mock', 'MOCK', ' mock '])('is mock for %p', (raw) => {
+    expect(inDemoBuild(raw)).toBe('mock')
+  })
+  it.each([undefined, 'live', '', 'nonsense'])(
+    'is still live when the value is not mock: %p',
+    (raw) => {
+      expect(inDemoBuild(raw)).toBe('live')
+    },
+  )
+  it('is live in a release build without the demo switch, whatever the value is', () => {
+    expect(resolveApiMode({ rawMode: 'mock', development: false, demo: false })).toBe('live')
+  })
+})
+
+describe('isDemoBuild', () => {
+  it('is true only for the mock in a release build, which only the demo switch can make', () => {
+    expect(isDemoBuild('mock', false)).toBe(true)
+    expect(isDemoBuild('mock', true)).toBe(false)
+    expect(isDemoBuild('live', false)).toBe(false)
+    expect(isDemoBuild('live', true)).toBe(false)
+  })
 })

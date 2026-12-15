@@ -19,6 +19,9 @@ describe('the reader of the API mode', () => {
     expect(code).not.toMatch(/process\.env\[/)
     expect(code).not.toMatch(/\}\s*=\s*process\.env/)
   })
+  it('writes the name of the demo switch out in full too, and leaves it off unless it is exactly 1', () => {
+    expect(code).toContain("process.env.EXPO_PUBLIC_DEMO_BUILD === '1'")
+  })
   it('gives the development flag of the app to the rule, so that a release build cannot use the mock', () => {
     expect(code).toContain('development: __DEV__')
   })
