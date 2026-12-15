@@ -22,7 +22,8 @@ export function PageTitle({
         flexDirection: 'row',
         alignItems: 'center',
         gap: theme.spacing.md,
-        padding: theme.layout.screenPadding,
+        paddingHorizontal: theme.layout.screenPadding,
+        paddingTop: theme.spacing.md,
         paddingBottom: theme.spacing.sm,
       }}
     >
@@ -33,7 +34,7 @@ export function PageTitle({
           style={{
             color: theme.colors.text,
             fontFamily: family.bold,
-            fontSize: theme.typography.screenTitleSize,
+            fontSize: theme.typography.screenTitleSize - 4,
             letterSpacing: tracking,
           }}
         >

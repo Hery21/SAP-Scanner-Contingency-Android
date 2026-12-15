@@ -148,8 +148,8 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
   const barStyle = {
     gap: theme.spacing.sm,
     paddingHorizontal: theme.layout.screenPadding,
-    paddingTop: theme.spacing.md,
-    paddingBottom: theme.spacing.md,
+    paddingTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.sm,
     backgroundColor: theme.colors.background,
   }
   const { family, tracking } = theme.typography
@@ -263,7 +263,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
       {scan === null || onScanStep ? null : (
         // outside the scroll view, so that it stays at the top while the form scrolls
         <View
-          style={{ paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.md }}
+          style={{ paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.xs }}
         >
           <StepIndicator step={1} labels={[messages.form.stepFill, messages.form.stepScan]} />
         </View>

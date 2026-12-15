@@ -163,14 +163,14 @@ export const layout = {
   iconStroke: 2,
   iconXLarge: 28,
   // Konsep C: big header buttons, tiles, bands and the save button.
-  headerButton: 56,
+  headerButton: 44,
   bigTouchTarget: 56,
-  saveButtonHeight: 72,
+  saveButtonHeight: 56,
   readyBannerHeight: 92,
   homeTileGap: 10,
   tileBand: 52,
   // Log in: the big navy button, the thick input border and the round top of the white sheet.
-  primaryButtonHeight: 64,
+  primaryButtonHeight: 52,
   inputBorderWidth: 1.5,
   sheetRadius: 24,
 } as const
