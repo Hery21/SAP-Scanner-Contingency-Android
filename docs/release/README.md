@@ -84,6 +84,29 @@ On one device, the scanner if you have it:
 4. Scan a barcode. It appears, and the device gives its short vibration.
 5. Look at the version: `adb shell dumpsys package com.rapp.hana_contigency | Select-String version` must show the version and the versionCode that you built.
 
+## A demo APK, to show the app with no backend
+
+For showing users how the app looks and feels on the scanner: the log-in, the menus, the forms and the scanning, with the made-up data of the mock. It is **not a release**
+and never goes to operators.
+
+A normal release is always live. A demo build is the one exception, and only when **both** variables are set in the shell of the build (a variable in the shell beats every
+`.env` file, so `.env.local` does not matter):
+
+```
+$env:EXPO_PUBLIC_API_MODE = "mock"
+$env:EXPO_PUBLIC_DEMO_BUILD = "1"
+npx expo prebuild --platform android --clean --no-install
+cd android
+.\gradlew.bat :app:assembleRelease --no-daemon '-PreactNativeArchitectures=arm64-v8a' '-Pandroid.enableMinifyInReleaseBuilds=true' '-Pandroid.enableShrinkResourcesInReleaseBuilds=true'
+```
+
+The APK is `android\app\build\outputs\apk\release\app-release.apk`. Open a new shell for the next real release, so the two variables are gone.
+
+- Every screen has a yellow **DEMO** banner on top, so nobody takes it for the real app. Log in with the mock users of `src/api/README.md` (`operator`, any password). The mock IWIs are `17` and `18`, the material `1000234`, the batches `B001` to `B200`.
+- It is signed with the **debug** key and has the **same package name** as the real app, because the scanner action is `com.rapp.hana_contigency.SCAN` and the DataWedge profile belongs to that package. So it cannot be installed over a real app: uninstall the real app first (its data is lost), or use a device that has none.
+- The DataWedge profile of SCANNER_INTEGRATION.md must be on the device, or the trigger does nothing. Scanning by typing in the field works without it.
+- `npm run release:check` and `npm run release:android` are not used, and they refuse a mock build on purpose.
+
 ## How the APK reaches the devices
 
 This is the one decision that is open. The ways, from the simplest:
