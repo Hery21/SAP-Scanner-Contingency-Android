@@ -129,6 +129,9 @@ export function TextField({
         style={inline && !stacked ? { flex: 1, gap: theme.spacing.xs } : { gap: theme.spacing.xs }}
       >
         <View
+          // Its opacity changes while a form is sent. Without this, Android hoists the children of the box up to the screen and moves them back
+          // into the box when the opacity changes, and React Native crashes ("child already has a parent") when that comes with a screen change.
+          collapsable={false}
           testID={part('-box')}
           style={{
             height: inline ? theme.layout.touchTargetMinimum : theme.layout.floatingFieldHeight,
