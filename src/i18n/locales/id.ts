@@ -54,7 +54,6 @@ export const idMessages: Messages = {
     remaining: '{count} lagi',
     batchUnit: 'batch',
     readyToScan: 'Siap memindai',
-    pointScanner: 'Arahkan pemindai ke barcode',
     scannerNotReady: 'Pemindai tidak siap',
     allScanned: 'Semua batch sudah dipindai',
     backToForm: 'Kembali ke formulir',

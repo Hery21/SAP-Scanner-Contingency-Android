@@ -166,7 +166,6 @@ export const layout = {
   headerButton: 44,
   bigTouchTarget: 56,
   saveButtonHeight: 56,
-  readyBannerHeight: 92,
   homeTileGap: 10,
   tileBand: 52,
   // Log in: the big navy button, the thick input border and the round top of the white sheet.

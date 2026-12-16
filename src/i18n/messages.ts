@@ -73,7 +73,6 @@ export type Messages = {
     remaining: string
     batchUnit: string
     readyToScan: string
-    pointScanner: string
     scannerNotReady: string
     allScanned: string
     backToForm: string

@@ -26,33 +26,32 @@ export function ReadyBanner({
       accessibilityLiveRegion="polite"
       accessibilityLabel={caption === undefined ? title : title + ', ' + caption}
       style={{
-        minHeight: theme.layout.readyBannerHeight,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: theme.spacing.lg,
-        padding: theme.spacing.lg,
+        gap: theme.spacing.md,
+        padding: theme.spacing.sm,
         borderRadius: theme.radius.card,
         backgroundColor: fill,
       }}
     >
       <View
         style={{
-          width: 64,
-          height: 64,
+          width: 36,
+          height: 36,
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: theme.radius.large,
           backgroundColor: theme.colors.onNavy,
         }}
       >
-        <Icon name={state === 'done' ? 'check' : 'scan'} size={44} color={fill} />
+        <Icon name={state === 'done' ? 'check' : 'scan'} size={24} color={fill} />
       </View>
       <View style={{ flex: 1 }}>
         <Text
           style={{
             color: theme.colors.onNavy,
             fontFamily: theme.typography.family.bold,
-            fontSize: theme.typography.screenTitleSize,
+            fontSize: theme.typography.size.bodyLarge,
             letterSpacing: theme.typography.tracking,
           }}
         >

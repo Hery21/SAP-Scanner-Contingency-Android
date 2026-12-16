@@ -53,7 +53,6 @@ export const enMessages: Messages = {
     remaining: '{count} to go',
     batchUnit: 'batches',
     readyToScan: 'Ready to scan',
-    pointScanner: 'Point the scanner at the barcode',
     scannerNotReady: 'Scanner not ready',
     allScanned: 'All batches scanned',
     backToForm: 'Back to the form',

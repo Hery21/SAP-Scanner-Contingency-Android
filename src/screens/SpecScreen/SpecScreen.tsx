@@ -187,8 +187,8 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
           style={{
             margin: theme.layout.screenPadding,
             marginBottom: 0,
-            padding: theme.layout.screenPadding,
-            gap: theme.spacing.md,
+            padding: theme.spacing.md,
+            gap: theme.spacing.sm,
             borderRadius: theme.layout.sheetRadius,
             backgroundColor: theme.colors.navy,
           }}
@@ -210,7 +210,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
                 style={{
                   color: theme.colors.onNavy,
                   fontFamily: family.bold,
-                  fontSize: height < SHORT_SCREEN ? 44 : theme.typography.countSize,
+                  fontSize: theme.typography.size.title,
                   letterSpacing: tracking,
                   fontVariant: ['tabular-nums'],
                 }}
@@ -222,7 +222,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
                   flex: 1,
                   color: theme.colors.onNavy,
                   fontFamily: family.bold,
-                  fontSize: theme.typography.size.title,
+                  fontSize: theme.typography.size.body,
                   letterSpacing: tracking,
                 }}
               >
@@ -347,7 +347,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
                         ? messages.form.readyToScan
                         : messages.form.scannerNotReady
                   }
-                  caption={scannerReady ? messages.form.pointScanner : undefined}
                 />
                 <ScanField
                   label={localize(scan.input.label, language)}
@@ -370,46 +369,46 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
             />
           </>
         )}
-      </ScrollView>
-      {onScanStep ? (
-        <SafeAreaView edges={['bottom']} testID="spec-actions" style={barStyle}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={saveLabel}
-            accessibilityState={{ disabled: saveDisabled, busy: posting }}
-            disabled={saveDisabled}
-            onPress={() => void (open ? controller.askToSave() : controller.save())}
-            testID="spec-save"
-            android_ripple={{ color: theme.colors.onNavyTrack }}
-            style={{
-              height: theme.layout.saveButtonHeight,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: theme.spacing.md,
-              borderRadius: theme.radius.button,
-              backgroundColor: allIn ? theme.colors.deepSuccess : theme.colors.navy,
-              opacity: saveDisabled ? theme.opacity.disabled : 1,
-            }}
-          >
-            {posting ? (
-              <ActivityIndicator color={theme.colors.onNavy} />
-            ) : (
-              <Icon name="save" size={theme.layout.iconXLarge} color={theme.colors.onNavy} />
-            )}
-            <Text
+        {onScanStep ? (
+          <View testID="spec-actions">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={saveLabel}
+              accessibilityState={{ disabled: saveDisabled, busy: posting }}
+              disabled={saveDisabled}
+              onPress={() => void (open ? controller.askToSave() : controller.save())}
+              testID="spec-save"
+              android_ripple={{ color: theme.colors.onNavyTrack }}
               style={{
-                color: theme.colors.onNavy,
-                fontFamily: family.bold,
-                fontSize: theme.typography.size.title,
-                letterSpacing: tracking,
+                height: theme.layout.saveButtonHeight,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: theme.spacing.md,
+                borderRadius: theme.radius.button,
+                backgroundColor: allIn ? theme.colors.deepSuccess : theme.colors.navy,
+                opacity: saveDisabled ? theme.opacity.disabled : 1,
               }}
             >
-              {saveLabel}
-            </Text>
-          </Pressable>
-        </SafeAreaView>
-      ) : null}
+              {posting ? (
+                <ActivityIndicator color={theme.colors.onNavy} />
+              ) : (
+                <Icon name="save" size={theme.layout.iconXLarge} color={theme.colors.onNavy} />
+              )}
+              <Text
+                style={{
+                  color: theme.colors.onNavy,
+                  fontFamily: family.bold,
+                  fontSize: theme.typography.size.title,
+                  letterSpacing: tracking,
+                }}
+              >
+                {saveLabel}
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </ScrollView>
       {scan === null ? (
         // a screen with no scan step: the form is the only step, and its Save is pinned like the other steps' buttons
         <SafeAreaView edges={['bottom']} testID="spec-actions" style={barStyle}>
