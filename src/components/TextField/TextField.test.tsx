@@ -80,6 +80,11 @@ describe('TextField', () => {
     expect(screen.getByTestId('field').props.editable).toBe(true)
     expect(box().opacity).toBe(1)
   })
+  it('keeps what is in the box inside it: Android must not lift the children out when the opacity changes', () => {
+    // Lifted children were moved back into the box when a log-in was sent, and the app crashed (child already has a parent).
+    renderField()
+    expect(screen.getByTestId('field-box').props.collapsable).toBe(false)
+  })
   it('hides the characters when asked to', () => {
     renderField({ secureTextEntry: true })
     expect(screen.getByTestId('field').props.secureTextEntry).toBe(true)
