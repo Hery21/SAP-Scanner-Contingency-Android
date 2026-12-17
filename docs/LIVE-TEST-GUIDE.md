@@ -1,6 +1,6 @@
 # Test guide: the app with the real backend (Loading IWI and Loading LCR Breakbulk)
 
-For the person who checks the app against the real backend and the real database. **This posts real documents.** Use the test stock in section 2,
+For the developer or tester who prepares and checks the real backend (end users use `USER-TEST-GUIDE.md`). It checks the app against the real backend and the real database. **This posts real documents.** Use the test stock in section 2,
 never real stock. Work through the steps in order and write **Pass** or **Fail** in the last column; for a Fail write what you saw, the time, and add a screenshot.
 
 The steps are the ones that the automatic test runs (`tools/e2e-report/run.mjs`, its last result is in `docs/E2E-REPORT-LIVE.md`, with a screenshot of every step).
