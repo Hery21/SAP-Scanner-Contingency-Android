@@ -99,7 +99,7 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
           contentContainerStyle={{
             flexGrow: 1,
             padding: theme.layout.screenPadding,
-            paddingTop: theme.layout.screenPadding + theme.spacing.xs,
+            paddingTop: theme.layout.screenPadding,
             gap: theme.layout.homeTileGap,
           }}
         >

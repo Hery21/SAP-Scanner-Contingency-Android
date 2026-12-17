@@ -24,7 +24,7 @@ export function UserHeader() {
   const { family, size, tracking } = theme.typography
   if (session === null) return null
   const who = session.user.name !== '' ? session.user.name : session.user.userName
-  const side = short ? 44 : 52
+  const side = width <= SMALL_SCREEN_WIDTH ? 36 : short ? 44 : 52
   return (
     <NavyHeader compact={short}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
@@ -35,30 +35,19 @@ export function UserHeader() {
           onPress={() => setAsking(true)}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}
         >
-          {width <= SMALL_SCREEN_WIDTH ? null : (
-            <View
-              style={{
-                width: side,
-                height: side,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: theme.radius.button,
-                backgroundColor: theme.colors.onNavyButton,
-              }}
-            >
-              <Icon name="user" size={theme.layout.iconXLarge} color={theme.colors.onNavy} />
-            </View>
-          )}
+          <View
+            style={{
+              width: side,
+              height: side,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: theme.radius.button,
+              backgroundColor: theme.colors.onNavyButton,
+            }}
+          >
+            <Icon name="user" size={Math.round(side * 0.6)} color={theme.colors.onNavy} />
+          </View>
           <View style={{ flexShrink: 1 }}>
-            <Text
-              style={{
-                color: theme.colors.onNavyMuted,
-                fontFamily: family.medium,
-                fontSize: size.bodySmall,
-              }}
-            >
-              {messages.home.signedInLabel}
-            </Text>
             <Text
               // one line: the name shrinks to fit the room beside the toggles
               numberOfLines={1}

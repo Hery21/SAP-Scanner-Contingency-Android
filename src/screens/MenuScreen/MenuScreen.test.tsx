@@ -75,9 +75,10 @@ describe('MenuScreen: Home', () => {
     // Pulp has no tasks for this user, so it has no count.
     expect(await buttons()).toEqual(['Pulp', ...CATEGORIES.slice(1)])
   })
-  it('says who is logged in, on a card with the name under the label', async () => {
+  it('says who is logged in, with the user icon and the name, on one card', async () => {
     await renderMenu()
-    expect(await screen.findByText('Masuk sebagai')).toBeTruthy()
+    expect(await screen.findByLabelText('Masuk sebagai Example Operator')).toBeTruthy()
+    expect(screen.queryByText('Masuk sebagai')).toBeNull()
     expect(screen.getByText('Example Operator')).toBeTruthy()
     expect(screen.getByTestId('operator-card')).toBeTruthy()
   })
@@ -105,7 +106,7 @@ describe('MenuScreen: Home', () => {
   })
   it('is in English when the language is English', async () => {
     await renderMenu([], { language: 'en' })
-    expect(screen.getByText('Logged in as')).toBeTruthy()
+    expect(screen.getByLabelText('Logged in as Example Operator')).toBeTruthy()
     expect(mockHeader.title).toBe('Home')
   })
   it('draws every category as a tile with the art of their category, in their colours', async () => {
