@@ -1,4 +1,4 @@
-/** Raw design values. Components consume an AppTheme, never this file directly. */
+﻿/** Raw design values. Components consume an AppTheme, never this file directly. */
 export const lightPalette = {
   primary: '#1A73E8',
   primaryPressed: '#1557B0',
@@ -64,7 +64,7 @@ export const darkPalette: Readonly<Record<keyof typeof lightPalette, string>> = 
   warningContainer: '#45330F',
   errorContainer: '#451B1B',
   infoContainer: '#173A68',
-  navy: '#0F1B30',
+  navy: '#1B3560',
   onNavy: '#FFFFFF',
   onNavyMuted: '#C5CEDD',
   onNavyButton: 'rgba(255, 255, 255, 0.11)',
