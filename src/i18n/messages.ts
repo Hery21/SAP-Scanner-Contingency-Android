@@ -4,6 +4,8 @@ import type { ApiErrorCode } from '../api/apiErrors'
 // both have it, and dictionaries.test.ts checks the rest. A text with a number or a name uses a placeholder in curly braces,
 // with the same name in both languages.
 export type Messages = {
+  // What a screen reader says for the loading sign.
+  loading: string
   language: {
     // The label of the language switch.
     label: string

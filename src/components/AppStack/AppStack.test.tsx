@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
+import { I18nProvider } from '../../i18n/I18nProvider'
 import { APP_TITLE, createStackOptions } from '../../navigation/stackOptions'
 import { darkTheme, lightTheme } from '../../theme/theme'
+import { freezeAnimations } from '../animationTestSupport'
 import { TOGGLE_THEME, ThemeToggle, Themed } from '../componentTestSupport'
 import { AppStack } from './AppStack'
 
@@ -42,7 +44,9 @@ function renderStack() {
   render(
     <Themed>
       <ThemeToggle />
-      <AppStack />
+      <I18nProvider>
+        <AppStack />
+      </I18nProvider>
     </Themed>,
   )
 }
@@ -62,10 +66,14 @@ describe('AppStack', () => {
     renderStack()
     expect(mockStack.screens.map((screen) => screen.name)).toEqual(['log-in'])
   })
-  it('holds nothing while the stored session is being read, so that the log-in does not flash', () => {
+  it('shows the scanning sign and no screen while the stored session is being read, so that the log-in does not flash', () => {
+    const frozen = freezeAnimations()
+    frozen.hold()
     mockStatus = 'unknown'
     renderStack()
     expect(mockStack.screenOptions).toBeUndefined()
+    expect(screen.getByTestId('app-loading')).toBeTruthy()
+    frozen.release()
   })
   it('keeps the title of the app for the system on Home', () => {
     renderStack()

@@ -1,6 +1,7 @@
 import type { Messages } from '../messages'
 
 export const enMessages: Messages = {
+  loading: 'Loading',
   language: {
     label: 'Language',
   },

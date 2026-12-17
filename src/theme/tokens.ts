@@ -1,4 +1,4 @@
-﻿/** Raw design values. Components consume an AppTheme, never this file directly. */
+/** Raw design values. Components consume an AppTheme, never this file directly. */
 export const lightPalette = {
   primary: '#1A73E8',
   primaryPressed: '#1557B0',

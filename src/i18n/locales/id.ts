@@ -1,6 +1,7 @@
 import type { Messages } from '../messages'
 
 export const idMessages: Messages = {
+  loading: 'Memuat',
   language: {
     label: 'Bahasa',
   },
