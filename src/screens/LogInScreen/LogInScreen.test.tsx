@@ -33,7 +33,7 @@ import { LANGUAGE_NAMES, type Language } from '../../i18n/languages'
 import { enMessages } from '../../i18n/locales/en'
 import { idMessages } from '../../i18n/locales/id'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { darkPalette, layout, lightPalette, opacity, spacing, typography } from '../../theme/tokens'
+import { darkPalette, layout, lightPalette, opacity, typography } from '../../theme/tokens'
 import { LogInScreen, LOG_IN_CARD_MAX_WIDTH } from './LogInScreen'
 import { StatusBar } from 'expo-status-bar'
 import { keyboardEvents } from '../../components/useKeyboardVisible/useKeyboardVisible'
@@ -529,7 +529,7 @@ describe('LogInScreen: the look', () => {
     renderScreen()
     let box = screen.getByTestId('log-in-brand').parent
     while (box !== null && styleOf(box).paddingTop === undefined) box = box.parent
-    expect(styleOf(box!).paddingTop).toBe(24 + layout.headerButton + spacing.sm)
+    expect(styleOf(box!).paddingTop).toBe(24 + layout.headerButton)
   })
   it('shows the name of the app in white, in light and in dark', () => {
     renderScreen({ children: <ThemeToggle /> })

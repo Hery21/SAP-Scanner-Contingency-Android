@@ -327,7 +327,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
               </View>
             ) : null}
             {scan === null ? null : (
-              <>{scannerReady && Platform.OS === 'android' ? null : scanField}</>
+              <>{allIn || (scannerReady && Platform.OS === 'android') ? null : scanField}</>
             )}
             <BatchList
               batches={state.batches}

@@ -50,12 +50,13 @@ export function LogInScreen() {
   )
   // The picture takes what the hero has left after its padding and the name, wherever the card and the keyboard put the edge of the hero,
   // and is left out when that is too little to see.
-  const heroTop = insets.top + theme.layout.headerButton + theme.spacing.sm
-  const heroBottom = theme.spacing.md
+  const heroTop = insets.top + theme.layout.headerButton
+  const heroBottom = theme.spacing.sm
   const room = heroHeight - heroTop - heroBottom - Math.ceil(brandSize * 1.3) - theme.spacing.md
   const pictureHeight = Math.min(
     Math.round((Math.min(width, LOG_IN_CARD_MAX_WIDTH) * 176) / 320),
-    room,
+    // a little under the room, so that a line of the name that is a bit taller than expected cannot push the card off the screen
+    Math.floor(room * 0.85),
   )
   const { logIn } = useAuth()
   const keyboardVisible = useKeyboardVisible()
@@ -154,8 +155,8 @@ export function LogInScreen() {
             maxWidth: LOG_IN_CARD_MAX_WIDTH,
             alignSelf: 'center',
             padding: theme.layout.screenPadding,
-            paddingTop: theme.spacing.lg,
-            gap: theme.spacing.md,
+            paddingTop: theme.spacing.md,
+            gap: theme.spacing.sm,
             borderTopLeftRadius: theme.layout.sheetRadius,
             borderTopRightRadius: theme.layout.sheetRadius,
             backgroundColor: theme.colors.surface,
@@ -201,7 +202,7 @@ export function LogInScreen() {
                   </Text>
                 </View>
               )}
-              <View style={{ gap: theme.spacing.md + 2 }}>
+              <View style={{ gap: theme.spacing.md }}>
                 <TextField
                   label={messages.logIn.userName}
                   startAdornment={
