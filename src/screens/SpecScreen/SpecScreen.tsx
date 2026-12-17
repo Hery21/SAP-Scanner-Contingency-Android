@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ActivityIndicator,
-  Alert,
   BackHandler,
   KeyboardAvoidingView,
   Platform,
@@ -23,6 +22,7 @@ import { HeaderButton } from '../../components/HeaderButton/HeaderButton'
 import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { ProgressSegments } from '../../components/ProgressSegments/ProgressSegments'
+import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog'
 import { ScanField } from '../../components/ScanField/ScanField'
 import { ScannerStatus } from '../../components/ScannerStatus/ScannerStatus'
 import { format } from '../../i18n/format'
@@ -95,20 +95,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
     if (state.notice === null) return
     Vibration.vibrate(state.notice.kind === 'posted' ? [0, 80, 80, 80] : 600)
   }, [state.notice])
-
-  // The count is reached, or the list of the IWI has come: ask to save.
-  useEffect(() => {
-    if (state.phase !== 'confirming') return
-    Alert.alert(
-      messages.form.saveTitle,
-      format(messages.form.saveBody, { count }),
-      [
-        { text: messages.form.cancel, style: 'cancel', onPress: () => controller.cancel() },
-        { text: messages.form.saveButton, onPress: () => void controller.save() },
-      ],
-      { cancelable: false },
-    )
-  }, [state.phase, count, controller, messages])
 
   // The scan step opens on a complete and checked form: the scanner types into the scan field, so it takes the focus.
   useEffect(() => {
@@ -395,6 +381,17 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
           />
         </SafeAreaView>
       ) : null}
+      {/* The count is reached, or the list of the IWI has come: ask to save. */}
+      <ConfirmDialog
+        visible={state.phase === 'confirming'}
+        title={messages.form.saveTitle}
+        body={format(messages.form.saveBody, { count })}
+        cancelLabel={messages.form.cancel}
+        confirmLabel={messages.form.saveButton}
+        onCancel={() => controller.cancel()}
+        onConfirm={() => void controller.save()}
+        testID="spec-save-dialog"
+      />
     </KeyboardAvoidingView>
   )
 }

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
-import { Alert, BackHandler, ScrollView } from 'react-native'
+import { BackHandler, ScrollView } from 'react-native'
 import type { PropsWithChildren } from 'react'
 import type { ApiResult } from '../../api/callApi'
 import { AuthProvider } from '../../auth/AuthProvider'
@@ -34,25 +34,13 @@ const CONTAINER = screenOf(3)
 const ok = (body: unknown, status = 200): ApiResult => ({ ok: true, status, body })
 const POSTED = ok({ docId: 'IWI5100-000001', postedAt: '2026-11-17T09:12:30.000Z' }, 201)
 
-// What the alert says, and what its buttons do: the alert is faked, and a test presses a button by its text.
-type Button = { text?: string; onPress?: () => void }
-let alerts: { title: string; message?: string; buttons: Button[] }[] = []
-let alertSpy: jest.SpyInstance
-beforeEach(() => {
-  alerts = []
-  alertSpy = jest.spyOn(Alert, 'alert').mockImplementation((title, message, buttons) => {
-    alerts.push({ title, message, buttons: (buttons ?? []) as Button[] })
-  })
-})
-afterEach(() => alertSpy.mockRestore())
-// A button of the alert is pressed inside act, so that the state it changes is drawn before the test goes on.
+// The question of the save is a dialog in the screen. A test presses one of its buttons by its text, inside act, so that the state it
+// changes is drawn before the test goes on.
 const pressAlert = (text: string) =>
   act(async () => {
-    alerts
-      .at(-1)
-      ?.buttons.find((button) => button.text === text)
-      ?.onPress?.()
+    fireEvent.press(within(screen.getByTestId('spec-save-dialog')).getByText(text))
   })
+const dialogShown = () => screen.findByTestId('spec-save-dialog')
 
 // The fake server: by default every check passes, the IWI has three batches, and a posting makes a document. Each call is a jest.fn, so a test can read it.
 function fakeDeps(overrides: Partial<LoadingDeps> = {}) {
@@ -243,13 +231,11 @@ describe('SpecScreen: scanning', () => {
     await open()
     await fillIwi()
     for (const batch of ['B001', 'B002', 'B003']) await scan(batch)
-    await waitFor(() => expect(alerts).toHaveLength(1))
-    expect(alerts[0]?.title).toBe(idMessages.form.saveTitle)
-    expect(alerts[0]?.message).toBe('3 batch akan dikirim.')
-    expect(alerts[0]?.buttons.map((button) => button.text)).toEqual([
-      idMessages.form.cancel,
-      idMessages.form.saveButton,
-    ])
+    const dialog = within(await dialogShown())
+    expect(dialog.getByText(idMessages.form.saveTitle)).toBeTruthy()
+    expect(dialog.getByText('3 batch akan dikirim.')).toBeTruthy()
+    expect(dialog.getByText(idMessages.form.cancel)).toBeTruthy()
+    expect(dialog.getByText(idMessages.form.saveButton)).toBeTruthy()
   })
 })
 
@@ -328,7 +314,7 @@ describe('SpecScreen: saving', () => {
     await open(IWI, deps)
     await fillIwi()
     for (const batch of ['B001', 'B002', 'B003']) await scan(batch)
-    await waitFor(() => expect(alerts).toHaveLength(1))
+    await dialogShown()
     return deps
   }
   it('posts the batches with the key, shows the document number, and starts a new document that keeps the plant and the storage types', async () => {
@@ -448,8 +434,7 @@ describe('SpecScreen: Loading LCR Container', () => {
     await fillContainer()
     await waitFor(() => expect(screen.getByTestId('spec-batches-row-R3')).toBeTruthy())
     expect(screen.queryByTestId('scan-input')).toBeNull()
-    await waitFor(() => expect(alerts).toHaveLength(1))
-    expect(alerts[0]?.message).toBe('3 batch akan dikirim.')
+    expect(within(await dialogShown()).getByText('3 batch akan dikirim.')).toBeTruthy()
   })
   it('does not let a batch of the IWI be taken off the table', async () => {
     await open(CONTAINER)

@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { Alert, Vibration } from 'react-native'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
+import { Vibration } from 'react-native'
 import type { PropsWithChildren } from 'react'
 import type { ApiResult } from '../../api/callApi'
 import { AuthProvider } from '../../auth/AuthProvider'
@@ -38,20 +38,13 @@ const OPEN: ScreenSpec = {
   },
 }
 
-type Button = { text?: string; onPress?: () => void }
-let buttons: Button[] = []
-let alerts = 0
-beforeEach(() => {
-  buttons = []
-  alerts = 0
-  jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, given) => {
-    alerts += 1
-    buttons = (given ?? []) as Button[]
-  })
-})
 afterEach(() => jest.restoreAllMocks())
+// The question of the save is a dialog in the screen: a button is pressed by its text, inside act.
+const dialog = () => screen.findByTestId('spec-save-dialog')
 const press = (text: string) =>
-  act(async () => buttons.find((button) => button.text === text)?.onPress?.())
+  act(async () => {
+    fireEvent.press(within(screen.getByTestId('spec-save-dialog')).getByText(text))
+  })
 
 const ok = (body: unknown): ApiResult => ({ ok: true, status: 200, body })
 
@@ -106,12 +99,13 @@ describe('SpecScreen: scan until Save', () => {
     await scan('B001')
     await waitFor(() => expect(isDisabled(screen.getByTestId('spec-save'))).toBe(false))
     fireEvent.press(screen.getByTestId('spec-save'))
-    await waitFor(() => expect(alerts).toBe(1))
+    await dialog()
     await press(idMessages.form.cancel)
+    expect(screen.queryByTestId('spec-save-dialog')).toBeNull()
     expect(deps.post).not.toHaveBeenCalled()
     expect(screen.getByText('B001')).toBeTruthy()
     fireEvent.press(screen.getByTestId('spec-save'))
-    await waitFor(() => expect(alerts).toBe(2))
+    await dialog()
     await press(idMessages.form.saveButton)
     await waitFor(() => expect(deps.post).toHaveBeenCalledTimes(1))
   })
@@ -132,7 +126,7 @@ describe('SpecScreen: a result that is felt', () => {
     await openScan()
     await scan('B001')
     fireEvent.press(screen.getByTestId('spec-save'))
-    await waitFor(() => expect(alerts).toBe(1))
+    await dialog()
     await press(idMessages.form.saveButton)
     await screen.findByTestId('spec-notice')
     expect(buzz.mock.calls).toEqual([[[0, 80, 80, 80]]])
