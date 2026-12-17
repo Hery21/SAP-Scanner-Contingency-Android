@@ -70,11 +70,7 @@ export type Messages = {
     // Konsep C scan screen. Placeholders: count, target.
     saveBatches: string
     ofBatches: string
-    remaining: string
     batchUnit: string
-    readyToScan: string
-    scannerNotReady: string
-    allScanned: string
     backToForm: string
     retry: string
     next: string

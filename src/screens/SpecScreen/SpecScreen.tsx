@@ -4,6 +4,7 @@ import {
   Alert,
   BackHandler,
   KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -23,7 +24,6 @@ import { LoadingFloor, MAX_FLOOR_BATCHES } from '../../components/LoadingFloor/L
 import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { ProgressSegments } from '../../components/ProgressSegments/ProgressSegments'
-import { ReadyBanner } from '../../components/ReadyBanner/ReadyBanner'
 import { ScanField } from '../../components/ScanField/ScanField'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
@@ -152,11 +152,22 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
   }
   const { family, tracking } = theme.typography
   const target = view.target
-  const remaining = target === null ? 0 : Math.max(target - count, 0)
   const allIn = target !== null && count >= target
   const showFloor =
     onScanStep && target !== null && target <= MAX_FLOOR_BATCHES && height >= SHORT_SCREEN
   const scannerReady = view.canScan && !posting && !allIn
+  const scanField =
+    scan === null ? null : (
+      <ScanField
+        label={localize(scan.input.label, language)}
+        ready={view.canScan && !posting}
+        lockedText={messages.form.scanLocked}
+        readyText={messages.form.scanReady}
+        onScan={(code) => void controller.scan(code)}
+        inputRef={scanRef}
+        testID="spec-scan"
+      />
+    )
   const saveLabel = format(messages.form.saveBatches, { count })
   const saveDisabled = posting || (open && count === 0)
 
@@ -230,17 +241,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
                   ? messages.form.batchUnit
                   : format(messages.form.ofBatches, { target })}
               </Text>
-              {target === null || remaining === 0 ? null : (
-                <Text
-                  style={{
-                    color: theme.colors.onNavyMuted,
-                    fontFamily: family.semibold,
-                    fontSize: theme.typography.size.bodyLarge - 1,
-                  }}
-                >
-                  {format(messages.form.remaining, { count: remaining })}
-                </Text>
-              )}
+              {scannerReady && Platform.OS === 'android' ? scanField : null}
             </View>
             {target === null ? null : (
               <ProgressSegments
@@ -336,28 +337,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
               </View>
             ) : null}
             {scan === null ? null : (
-              <>
-                <ReadyBanner
-                  testID="spec-ready"
-                  state={allIn ? 'done' : scannerReady ? 'ready' : 'notReady'}
-                  title={
-                    allIn
-                      ? messages.form.allScanned
-                      : scannerReady
-                        ? messages.form.readyToScan
-                        : messages.form.scannerNotReady
-                  }
-                />
-                <ScanField
-                  label={localize(scan.input.label, language)}
-                  ready={view.canScan && !posting}
-                  lockedText={messages.form.scanLocked}
-                  readyText={messages.form.scanReady}
-                  onScan={(code) => void controller.scan(code)}
-                  inputRef={scanRef}
-                  testID="spec-scan"
-                />
-              </>
+              <>{scannerReady && Platform.OS === 'android' ? null : scanField}</>
             )}
             <BatchList
               batches={state.batches}
@@ -408,6 +388,8 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
             </Pressable>
           </View>
         ) : null}
+        {/* the app draws under the Android navigation bar, so the end of the page must clear it */}
+        {scan === null ? null : <SafeAreaView edges={['bottom']} />}
       </ScrollView>
       {scan === null ? (
         // a screen with no scan step: the form is the only step, and its Save is pinned like the other steps' buttons
