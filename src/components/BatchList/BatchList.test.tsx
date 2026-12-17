@@ -81,6 +81,7 @@ describe('BatchList: the remove button', () => {
     expect(styleOf(button).borderColor).toBe(lightPalette.error)
     expect(styleOf(button).minHeight).toBeGreaterThanOrEqual(layout.touchTargetMinimum - 8)
     fireEvent.press(button)
+    expect(screen.getAllByTestId('icon-trash', { hidden: true })).toHaveLength(2)
     expect(onRemoveBatch).toHaveBeenCalledWith('B001')
     expect(screen.getByTestId('list-row-B002-remove')).toBeTruthy()
   })

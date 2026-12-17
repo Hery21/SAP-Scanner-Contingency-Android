@@ -8,7 +8,7 @@ import {
   within,
 } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
-import { Pressable, Text } from 'react-native'
+import { Keyboard, Platform, Pressable, ScrollView, Text } from 'react-native'
 import logInExamples from '../../../api/components/examples/auth.log-in.json'
 import type { ApiClientDeps, ApiResult } from '../../api/callApi'
 import { MAX_ATTEMPTS } from '../../api/retryPolicy'
@@ -36,6 +36,7 @@ import { ThemeProvider } from '../../theme/ThemeProvider'
 import { darkPalette, layout, lightPalette, opacity, spacing, typography } from '../../theme/tokens'
 import { LogInScreen, LOG_IN_CARD_MAX_WIDTH } from './LogInScreen'
 import { StatusBar } from 'expo-status-bar'
+import { keyboardEvents } from '../../components/useKeyboardVisible/useKeyboardVisible'
 import { APP_TITLE } from '../../navigation/stackOptions'
 
 const hidden = { includeHiddenElements: true }
@@ -546,6 +547,26 @@ describe('LogInScreen: the look', () => {
     renderScreen()
     expect(photo()).not.toBeNull()
     expect(screen.UNSAFE_getByType(StatusBar).props.style).toBe('light')
+  })
+  it('does not scroll, unless the on-screen keyboard is open', () => {
+    const handlers = new Map<string, () => void>()
+    const spy = jest.spyOn(Keyboard, 'addListener').mockImplementation(((
+      event: string,
+      listener: () => void,
+    ) => {
+      handlers.set(event, listener)
+      return { remove: jest.fn() }
+    }) as unknown as typeof Keyboard.addListener)
+    renderScreen()
+    const scrolls = () =>
+      screen.getByTestId('log-in-screen').findByType(ScrollView).props.scrollEnabled
+    expect(scrolls()).toBe(false)
+    const events = keyboardEvents(Platform.OS)
+    act(() => handlers.get(events.show)?.())
+    expect(scrolls()).toBe(true)
+    act(() => handlers.get(events.hide)?.())
+    expect(scrolls()).toBe(false)
+    spy.mockRestore()
   })
   it('leaves the picture out when the hero is too small for it, and draws it again when there is room', () => {
     renderScreen()

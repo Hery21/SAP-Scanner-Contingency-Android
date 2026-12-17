@@ -113,6 +113,7 @@ const DRAWINGS = {
     </>
   ),
   logOut: <Path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" />,
+  trash: <Path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
   user: (
     <>
       <Circle cx={12} cy={8} r={4} />

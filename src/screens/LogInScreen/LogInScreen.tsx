@@ -20,6 +20,7 @@ import { TextField } from '../../components/TextField/TextField'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { APP_TITLE } from '../../navigation/stackOptions'
+import { useKeyboardVisible } from '../../components/useKeyboardVisible/useKeyboardVisible'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { ForgotPasswordPanel } from './ForgotPasswordPanel'
 import { LinkButton } from './LinkButton'
@@ -57,6 +58,7 @@ export function LogInScreen() {
     room,
   )
   const { logIn } = useAuth()
+  const keyboardVisible = useKeyboardVisible()
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -102,7 +104,12 @@ export function LogInScreen() {
       behavior="padding"
     >
       <StatusBar style="light" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView
+        // the page fits the screen; it scrolls only while the on-screen keyboard is open
+        scrollEnabled={keyboardVisible}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1 }}
+      >
         <View
           testID="log-in-hero"
           onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}

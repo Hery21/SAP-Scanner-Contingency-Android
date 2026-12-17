@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
+import { Icon } from '../Icon/Icon'
 
 export type BatchListProps = {
   // The batches in the order that they came in. The list shows them in that order: the newest at the bottom.
@@ -123,23 +124,16 @@ export function BatchList({
                     testID={part('-row-' + batch + '-remove')}
                     style={{
                       minHeight: theme.layout.touchTargetMinimum - theme.spacing.xs,
+                      minWidth: theme.layout.touchTargetMinimum,
+                      alignItems: 'center',
                       justifyContent: 'center',
-                      paddingHorizontal: theme.spacing.md,
                       borderRadius: theme.radius.button,
                       borderWidth: theme.layout.inputBorderWidth,
                       borderColor: theme.colors.error,
                       backgroundColor: theme.colors.errorContainer,
                     }}
                   >
-                    <Text
-                      style={{
-                        color: theme.colors.error,
-                        fontFamily: theme.typography.family.bold,
-                        fontSize: theme.typography.size.body,
-                      }}
-                    >
-                      {removeLabel}
-                    </Text>
+                    <Icon name="trash" size={theme.layout.iconLarge} color={theme.colors.error} />
                   </Pressable>
                 )}
               </View>
