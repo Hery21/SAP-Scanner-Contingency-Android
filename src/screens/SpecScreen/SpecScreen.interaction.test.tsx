@@ -414,18 +414,12 @@ describe('SpecScreen: saving', () => {
 })
 
 describe('SpecScreen: taking a batch off the table', () => {
-  it('asks first, takes the batch off when it is confirmed, and keeps it when it is not', async () => {
+  it('takes the batch off with the red button of its row', async () => {
     await open()
     await fillIwi()
     await scan('B001')
     await waitFor(() => screen.getByTestId('spec-batches-row-B001'))
-    fireEvent.press(screen.getByTestId('spec-batches-row-B001'))
-    expect(alerts.at(-1)?.title).toBe(idMessages.form.removeTitle)
-    expect(alerts.at(-1)?.message).toBe('B001')
-    await pressAlert(idMessages.form.cancel)
-    expect(screen.getByTestId('spec-batches-row-B001')).toBeTruthy()
-    fireEvent.press(screen.getByTestId('spec-batches-row-B001'))
-    await pressAlert(idMessages.form.remove)
+    fireEvent.press(screen.getByTestId('spec-batches-row-B001-remove'))
     await waitFor(() => expect(screen.queryByTestId('spec-batches-row-B001')).toBeNull())
   })
 })
@@ -458,6 +452,6 @@ describe('SpecScreen: Loading LCR Container', () => {
     await open(CONTAINER)
     await fillContainer()
     await waitFor(() => screen.getByTestId('spec-batches-row-R1'))
-    expect(screen.getByTestId('spec-batches-row-R1').props.accessibilityRole).toBe('text')
+    expect(screen.queryByTestId('spec-batches-row-R1-remove')).toBeNull()
   })
 })

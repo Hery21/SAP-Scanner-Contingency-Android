@@ -1,7 +1,6 @@
 import { Stack } from 'expo-router'
 import type { ReactNode } from 'react'
 import { ScrollView, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAuth } from '../../auth/useAuth'
 import { CategoryTile } from '../../components/CategoryTile/CategoryTile'
 import { isIllustrationName } from '../../components/Illustration/Illustration'
@@ -154,8 +153,6 @@ export function MenuScreen({ path, onNavigate, back, showDevTools = __DEV__ }: M
               {readApiMode() === 'mock' ? messages.home.devApiMock : messages.home.devApiLive}
             </Text>
           ) : null}
-          {/* the app draws under the Android navigation bar, so the last tiles must clear it */}
-          <SafeAreaView edges={['bottom']} />
         </ScrollView>
       )}
     </View>

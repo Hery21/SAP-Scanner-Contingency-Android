@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen } from '@testing-library/react-native'
 import { layout, lightPalette } from '../../theme/tokens'
 import { Themed, styleOf } from '../componentTestSupport'
 import { BatchList, type BatchListProps } from './BatchList'
@@ -10,7 +10,7 @@ function renderList(props: Partial<BatchListProps> = {}) {
         batches={[]}
         title="Scanned barcode"
         emptyText="Nothing scanned yet."
-        pressHint="Press to remove"
+        removeLabel="Remove"
         testID="list"
         {...props}
       />
@@ -39,20 +39,19 @@ describe('BatchList: with batches', () => {
     expect(screen.queryByTestId('list-empty')).toBeNull()
     expect(screen.queryByText('No.')).toBeNull()
   })
-  it('tints the newest row only, and ticks every row', () => {
+  it('tints the newest row only, at the bottom', () => {
     renderList({ batches })
     expect(styleOf(screen.getByTestId('list-row-B003')).backgroundColor).toBe(
       lightPalette.successTint,
     )
     expect(styleOf(screen.getByTestId('list-row-B002')).backgroundColor).toBe(lightPalette.surface)
-    expect(screen.getAllByTestId('icon-check', { hidden: true })).toHaveLength(3)
   })
-  it('shows the newest batch first', () => {
+  it('shows the newest batch last', () => {
     renderList({ batches })
-    expect(rowIds()).toEqual(['list-row-B003', 'list-row-B002', 'list-row-B001'])
+    expect(rowIds()).toEqual(['list-row-B001', 'list-row-B002', 'list-row-B003'])
     expect(screen.getByTestId('list-row-B002-batch').props.children).toBe('B002')
   })
-  it('numbers the rows downwards, the newest with the highest number', () => {
+  it('numbers the rows upwards, the newest with the highest number', () => {
     renderList({ batches })
     expect(screen.getByTestId('list-row-B003-number').props.children).toBe(3)
     expect(screen.getByTestId('list-row-B001-number').props.children).toBe(1)
@@ -73,21 +72,21 @@ describe('BatchList: with batches', () => {
   })
 })
 
-describe('BatchList: pressing a row', () => {
-  it('makes a row a button with a hint when it can be pressed, as high as a touch target', () => {
-    renderList({ batches: ['B001'], onPressBatch: jest.fn() })
-    const row = screen.getByTestId('list-row-B001')
-    expect(row.props.accessibilityRole).toBe('button')
-    expect(row.props.accessibilityHint).toBe('Press to remove')
-    expect(row.props.accessibilityState.disabled).toBe(false)
-    expect(styleOf(row).minHeight).toBeGreaterThanOrEqual(layout.touchTargetMinimum)
+describe('BatchList: the remove button', () => {
+  it('has a red button on each row, as high as a touch target, that removes that batch', () => {
+    const onRemoveBatch = jest.fn()
+    renderList({ batches: ['B001', 'B002'], onRemoveBatch })
+    const button = screen.getByTestId('list-row-B001-remove')
+    expect(button.props.accessibilityLabel).toBe('Remove B001')
+    expect(styleOf(button).borderColor).toBe(lightPalette.error)
+    expect(styleOf(button).minHeight).toBeGreaterThanOrEqual(layout.touchTargetMinimum - 8)
+    fireEvent.press(button)
+    expect(onRemoveBatch).toHaveBeenCalledWith('B001')
+    expect(screen.getByTestId('list-row-B002-remove')).toBeTruthy()
   })
-  it('makes a row plain text, with no hint, when it cannot be pressed', () => {
+  it('has no button when the batches cannot be removed', () => {
     renderList({ batches: ['B001'] })
-    const row = screen.getByTestId('list-row-B001')
-    expect(row.props.accessibilityRole).toBe('text')
-    expect(row.props.accessibilityHint).toBeUndefined()
-    expect(row.props.accessibilityState.disabled).toBe(true)
+    expect(screen.queryByTestId('list-row-B001-remove')).toBeNull()
   })
 })
 

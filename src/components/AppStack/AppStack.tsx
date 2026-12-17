@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAuth } from '../../auth/useAuth'
 import { createLogInScreenOptions } from '../../navigation/logInHeader'
 import { APP_TITLE, createStackOptions } from '../../navigation/stackOptions'
@@ -13,20 +14,23 @@ export function AppStack() {
   if (status === 'unknown') return null
   const signedIn = status === 'signedIn'
   return (
-    // Every screen after log in draws its own header (UserHeader); only the log-in has the native one.
-    <Stack screenOptions={{ ...createStackOptions(theme), headerShown: false }}>
-      <Stack.Protected guard={signedIn}>
-        <Stack.Screen
-          name="index"
-          options={{ title: APP_TITLE, headerBackVisible: false, headerLeft: () => null }}
-        />
-        <Stack.Screen name="menu/[...path]" />
-        <Stack.Screen name="loading/[id]" />
-        <Stack.Screen name="not-available" />
-      </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="log-in" options={createLogInScreenOptions(theme)} />
-      </Stack.Protected>
-    </Stack>
+    // The app draws under the Android navigation bar (back, home), so one wrapper keeps every screen above it.
+    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      {/* Every screen after log in draws its own header (UserHeader); only the log-in has the native one. */}
+      <Stack screenOptions={{ ...createStackOptions(theme), headerShown: false }}>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen
+            name="index"
+            options={{ title: APP_TITLE, headerBackVisible: false, headerLeft: () => null }}
+          />
+          <Stack.Screen name="menu/[...path]" />
+          <Stack.Screen name="loading/[id]" />
+          <Stack.Screen name="not-available" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="log-in" options={createLogInScreenOptions(theme)} />
+        </Stack.Protected>
+      </Stack>
+    </SafeAreaView>
   )
 }

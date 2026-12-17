@@ -65,7 +65,6 @@ export type Messages = {
     batchesEmpty: string
     batchesProgress: string
     batchesCount: string
-    removeHint: string
     saveButton: string
     // Konsep C scan screen. Placeholders: count, target.
     saveBatches: string
@@ -78,7 +77,6 @@ export type Messages = {
     saveTitle: string
     saveBody: string
     cancel: string
-    removeTitle: string
     remove: string
   }
   logIn: {

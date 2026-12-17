@@ -62,6 +62,19 @@ export function UserHeader() {
             >
               {who}
             </Text>
+            {session.user.roles.length === 0 ? null : (
+              <Text
+                testID="operator-role"
+                numberOfLines={1}
+                style={{
+                  color: theme.colors.onNavyMuted,
+                  fontFamily: family.regular,
+                  fontSize: size.bodySmall,
+                }}
+              >
+                {session.user.roles.join(', ')}
+              </Text>
+            )}
           </View>
         </Pressable>
         <HeaderActions onNavy />

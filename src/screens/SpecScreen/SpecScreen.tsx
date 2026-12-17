@@ -132,17 +132,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
     return () => subscription.remove()
   }, [onScanStep])
 
-  function askToRemove(batch: string) {
-    Alert.alert(messages.form.removeTitle, batch, [
-      { text: messages.form.cancel, style: 'cancel' },
-      {
-        text: messages.form.remove,
-        style: 'destructive',
-        onPress: () => controller.removeBatch(batch),
-      },
-    ])
-  }
-
   const barStyle = {
     gap: theme.spacing.sm,
     paddingHorizontal: theme.layout.screenPadding,
@@ -197,6 +186,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
         <View
           style={{
             margin: theme.layout.screenPadding,
+            marginTop: theme.spacing.xs,
             marginBottom: 0,
             padding: theme.spacing.md,
             gap: theme.spacing.sm,
@@ -343,8 +333,10 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
               batches={state.batches}
               title={messages.form.batchesTitle}
               emptyText={messages.form.batchesEmpty}
-              onPressBatch={scan === null || posting ? undefined : askToRemove}
-              pressHint={messages.form.removeHint}
+              onRemoveBatch={
+                scan === null || posting ? undefined : (batch) => controller.removeBatch(batch)
+              }
+              removeLabel={messages.form.remove}
               testID="spec-batches"
             />
           </>
@@ -388,8 +380,6 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
             </Pressable>
           </View>
         ) : null}
-        {/* the app draws under the Android navigation bar, so the end of the page must clear it */}
-        {scan === null ? null : <SafeAreaView edges={['bottom']} />}
       </ScrollView>
       {scan === null ? (
         // a screen with no scan step: the form is the only step, and its Save is pinned like the other steps' buttons

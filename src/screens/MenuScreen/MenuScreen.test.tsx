@@ -180,6 +180,13 @@ describe('MenuScreen: Log out', () => {
     await renderMenu([], { showDevTools: true, session: as(['Administrator']) })
     expect(await screen.findByTestId('menu-dev-api')).toBeTruthy()
   })
+  it('says the role under the name, in a regular weight', async () => {
+    const base = sessionOf('token-1')
+    await renderMenu([], { session: { ...base, user: { ...base.user, roles: ['Operator'] } } })
+    const role = await screen.findByTestId('operator-role')
+    expect(role.props.children).toBe('Operator')
+    expect(JSON.stringify(role.props.style)).not.toContain('Bold')
+  })
   it('says nothing about the API to an operator', async () => {
     const base = sessionOf('token-1')
     await renderMenu([], {

@@ -47,7 +47,6 @@ export const idMessages: Messages = {
     batchesEmpty: 'Belum ada yang dipindai.',
     batchesProgress: '{count} dari {target}',
     batchesCount: '{count} dipindai',
-    removeHint: 'Tekan untuk menghapus',
     saveButton: 'Simpan',
     saveBatches: 'Simpan {count} batch',
     ofBatches: 'dari {target} batch',
@@ -59,7 +58,6 @@ export const idMessages: Messages = {
     saveTitle: 'Simpan loading ini?',
     saveBody: '{count} batch akan dikirim.',
     cancel: 'Batal',
-    removeTitle: 'Hapus batch ini?',
     remove: 'Hapus',
   },
   logIn: {

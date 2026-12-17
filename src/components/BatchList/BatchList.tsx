@@ -1,32 +1,32 @@
 import { Pressable, Text, View } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
-import { Icon } from '../Icon/Icon'
 
 export type BatchListProps = {
-  // The batches in the order that they came in. The list shows the newest first.
+  // The batches in the order that they came in. The list shows them in that order: the newest at the bottom.
   batches: readonly string[]
   title: string
   emptyText: string
-  // Pressing a row asks to remove its batch. Without it the rows are not buttons (the batches of an IWI cannot be removed).
-  onPressBatch?: (batch: string) => void
-  pressHint: string
+  // Each row has a red button that removes its batch. Without it there is no button (the batches of an IWI cannot be removed).
+  onRemoveBatch?: (batch: string) => void
+  // The label of that button, as a screen reader says it before the batch.
+  removeLabel: string
   // The parts add -title, -empty and -row-<batch> (its cells are -row-<batch>-number and -row-<batch>-batch).
   testID?: string
 }
 
-// The scanned batches, the newest on top and tinted: a number badge, the batch code and a tick. The numbers count down from the newest.
+// The scanned batches, the newest at the bottom and tinted: a number badge, the batch code and a red remove button. The numbers count up.
 // A list is a plain column and not a FlatList: a loading has as many batches as its Quantity, which is tens at most.
 export function BatchList({
   batches,
   title,
   emptyText,
-  onPressBatch,
-  pressHint,
+  onRemoveBatch,
+  removeLabel,
   testID,
 }: BatchListProps) {
   const { theme } = useAppTheme()
   const part = (suffix: string) => (testID === undefined ? undefined : testID + suffix)
-  const rows = [...batches].reverse()
+  const rows = batches
   return (
     <View testID={testID} style={{ gap: theme.spacing.sm }}>
       <Text
@@ -62,15 +62,12 @@ export function BatchList({
           }}
         >
           {rows.map((batch, index) => {
-            const number = rows.length - index
+            const number = index + 1
             return (
-              <Pressable
+              <View
                 key={batch}
-                disabled={onPressBatch === undefined}
-                accessibilityRole={onPressBatch === undefined ? 'text' : 'button'}
+                accessible
                 accessibilityLabel={number + ', ' + batch}
-                accessibilityHint={onPressBatch === undefined ? undefined : pressHint}
-                onPress={() => onPressBatch?.(batch)}
                 testID={part('-row-' + batch)}
                 style={{
                   minHeight: theme.layout.touchTargetMinimum + theme.spacing.lg,
@@ -80,7 +77,8 @@ export function BatchList({
                   paddingHorizontal: theme.spacing.lg,
                   borderTopWidth: index === 0 ? 0 : theme.layout.borderWidth,
                   borderTopColor: theme.colors.border,
-                  backgroundColor: index === 0 ? theme.colors.successTint : theme.colors.surface,
+                  backgroundColor:
+                    index === rows.length - 1 ? theme.colors.successTint : theme.colors.surface,
                 }}
               >
                 <View
@@ -117,8 +115,34 @@ export function BatchList({
                 >
                   {batch}
                 </Text>
-                <Icon name="check" size={22} color={theme.colors.deepSuccess} />
-              </Pressable>
+                {onRemoveBatch === undefined ? null : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={removeLabel + ' ' + batch}
+                    onPress={() => onRemoveBatch(batch)}
+                    testID={part('-row-' + batch + '-remove')}
+                    style={{
+                      minHeight: theme.layout.touchTargetMinimum - theme.spacing.xs,
+                      justifyContent: 'center',
+                      paddingHorizontal: theme.spacing.md,
+                      borderRadius: theme.radius.button,
+                      borderWidth: theme.layout.inputBorderWidth,
+                      borderColor: theme.colors.error,
+                      backgroundColor: theme.colors.errorContainer,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: theme.colors.error,
+                        fontFamily: theme.typography.family.bold,
+                        fontSize: theme.typography.size.body,
+                      }}
+                    >
+                      {removeLabel}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
             )
           })}
         </View>

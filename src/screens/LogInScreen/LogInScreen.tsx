@@ -151,8 +151,6 @@ export function LogInScreen() {
             alignSelf: 'center',
             padding: theme.layout.screenPadding,
             paddingTop: theme.spacing.lg,
-            // clears the Android navigation bar (back, home), which would cover the button
-            paddingBottom: theme.layout.screenPadding + insets.bottom,
             gap: theme.spacing.md,
             borderTopLeftRadius: theme.layout.sheetRadius,
             borderTopRightRadius: theme.layout.sheetRadius,

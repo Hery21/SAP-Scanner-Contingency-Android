@@ -46,7 +46,6 @@ export const enMessages: Messages = {
     batchesEmpty: 'Nothing scanned yet.',
     batchesProgress: '{count} of {target}',
     batchesCount: '{count} scanned',
-    removeHint: 'Press to remove',
     saveButton: 'Save',
     saveBatches: 'Save {count} batches',
     ofBatches: 'of {target} batches',
@@ -58,7 +57,6 @@ export const enMessages: Messages = {
     saveTitle: 'Save this loading?',
     saveBody: '{count} batches will be posted.',
     cancel: 'Cancel',
-    removeTitle: 'Remove this batch?',
     remove: 'Remove',
   },
   logIn: {
