@@ -185,15 +185,17 @@ describe('SpecScreen: the checks and the scan field', () => {
 })
 
 describe('SpecScreen: scanning', () => {
-  it('draws a bale on the floor and fills a segment for each scan', async () => {
+  it('fills a segment for each scan, with no bale on the floor for now', async () => {
     await open()
     await fillIwi()
     await goToScan()
-    expect(screen.getAllByTestId('spec-floor-next', hidden)).toHaveLength(1)
+    expect(screen.queryByTestId('spec-floor', hidden)).toBeNull()
     expect(screen.getByTestId('scanner-status')).toBeTruthy()
     expect(screen.queryByTestId('spec-scan-card')).toBeNull()
     await scan('B001')
-    await waitFor(() => expect(screen.getAllByTestId('spec-floor-bale', hidden)).toHaveLength(1))
+    await waitFor(() =>
+      expect(screen.getAllByTestId('spec-segments-filled', hidden)).toHaveLength(1),
+    )
     expect(screen.getAllByTestId('spec-segments-filled', hidden)).toHaveLength(1)
     expect(screen.getByTestId('spec-count').props.children).toBe(1)
   })

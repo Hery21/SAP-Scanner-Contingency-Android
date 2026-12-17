@@ -8,7 +8,6 @@ import {
   Pressable,
   ScrollView,
   Text,
-  useWindowDimensions,
   Vibration,
   View,
 } from 'react-native'
@@ -20,7 +19,7 @@ import { FormField } from '../../components/FormField/FormField'
 import { FormSection } from '../../components/FormSection/FormSection'
 import { Icon } from '../../components/Icon/Icon'
 import { HeaderButton } from '../../components/HeaderButton/HeaderButton'
-import { LoadingFloor, MAX_FLOOR_BATCHES } from '../../components/LoadingFloor/LoadingFloor'
+// import { LoadingFloor, MAX_FLOOR_BATCHES } from '../../components/LoadingFloor/LoadingFloor'
 import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { ProgressSegments } from '../../components/ProgressSegments/ProgressSegments'
@@ -68,12 +67,10 @@ export function SpecScreen(props: SpecScreenProps) {
   return <LoadingForm {...props} />
 }
 
-// Under this height (dp) the loading floor is left out so that the banner, the list and Save stay in view.
-const SHORT_SCREEN = 700
+// const SHORT_SCREEN = 700
 
 function LoadingForm({ spec, deps, back }: SpecScreenProps) {
   const { theme } = useAppTheme()
-  const { height } = useWindowDimensions()
   const { language, messages } = useI18n()
   const { controller, state, view, user } = useLoadingForm(spec, deps)
   const scanRef = useFocusWhenScreenFocused()
@@ -143,8 +140,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
   const { family, tracking } = theme.typography
   const target = view.target
   const allIn = target !== null && count >= target
-  const showFloor =
-    onScanStep && target !== null && target <= MAX_FLOOR_BATCHES && height >= SHORT_SCREEN
+  // const showFloor = onScanStep && target !== null && target <= MAX_FLOOR_BATCHES && height >= SHORT_SCREEN
   const scannerReady = view.canScan && !posting && !allIn
   const scanField =
     scan === null ? null : (
@@ -316,6 +312,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
         ) : null}
         {onFormStep ? null : (
           <>
+            {/* The bale on the floor is left out for now. To bring it back, uncomment this and the showFloor and import lines.
             {showFloor && target !== null ? (
               <View
                 style={{
@@ -329,6 +326,7 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
                 <LoadingFloor testID="spec-floor" total={target} scanned={count} />
               </View>
             ) : null}
+            */}
             {scan === null ? null : (
               <>{allIn || (scannerReady && Platform.OS === 'android') ? null : scanField}</>
             )}
