@@ -26,22 +26,11 @@ function renderScan(props: Partial<ScanFieldProps> = {}) {
 }
 
 describe('ScanField: when it is ready', () => {
-  it('is a card with the scan symbol and the instruction for the device button, above the field', () => {
+  it('is only the field that the scanner types into, with no card around it', () => {
     renderScan({ ready: true, readyText: 'Ready to scan, press the scan button on the device' })
-    expect(screen.getByTestId('icon-scan')).toBeTruthy()
-    expect(screen.getByText('Ready to scan, press the scan button on the device')).toBeTruthy()
     expect(screen.getByTestId('scan-input')).toBeTruthy()
-    expect(styleOf(screen.getByTestId('scan-card')).backgroundColor).toBe(
-      lightPalette.primaryContainer,
-    )
-  })
-
-  it('is at least 190 high and keeps its content in the middle, as the spec asks (180 to 210)', () => {
-    renderScan({ ready: true, readyText: 'Ready' })
-    const style = styleOf(screen.getByTestId('scan-card'))
-    expect(style.minHeight).toBe(layout.scanCardMinHeight)
-    expect(layout.scanCardMinHeight).toBe(190)
-    expect(style.justifyContent).toBe('center')
+    expect(screen.queryByTestId('scan-card')).toBeNull()
+    expect(screen.queryByText('Ready to scan, press the scan button on the device')).toBeNull()
   })
 })
 

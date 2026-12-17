@@ -25,6 +25,7 @@ import { PageTitle } from '../../components/PageTitle/PageTitle'
 import { UserHeader } from '../../components/UserHeader/UserHeader'
 import { ProgressSegments } from '../../components/ProgressSegments/ProgressSegments'
 import { ScanField } from '../../components/ScanField/ScanField'
+import { ScannerStatus } from '../../components/ScannerStatus/ScannerStatus'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { useAuth } from '../../auth/useAuth'
@@ -231,7 +232,9 @@ function LoadingForm({ spec, deps, back }: SpecScreenProps) {
                   ? messages.form.batchUnit
                   : format(messages.form.ofBatches, { target })}
               </Text>
-              {scannerReady && Platform.OS === 'android' ? scanField : null}
+              {scannerReady ? (
+                <ScannerStatus onScan={(code) => void controller.scan(code)} />
+              ) : null}
             </View>
             {target === null ? null : (
               <ProgressSegments

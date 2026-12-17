@@ -1,8 +1,7 @@
-import { Platform, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useAppTheme } from '../../theme/useAppTheme'
-import { Icon } from '../Icon/Icon'
+// import { Icon } from '../Icon/Icon'  (for the card above)
 import { ScanInput } from '../ScanInput/ScanInput'
-import { ScannerStatus } from '../ScannerStatus/ScannerStatus'
 import type { RefObject } from 'react'
 import type { TextInput } from 'react-native'
 
@@ -21,22 +20,13 @@ export type ScanFieldProps = {
   testID?: string
 }
 
-// The barcode field of a screen. Ready: a card with the scan symbol and the words "press the scan button on the device", above the field that the scanner
+// The barcode field of a screen, for where there is no scanner broadcast (web, iOS). Android has none of it: its scanner is ScannerStatus.
+// Ready: the field that the scanner types into. (Once it was a card with the scan symbol and the words "press the scan button on the device", above the field that the scanner
 // types into (ScanInput, unit 3.0). Before the form is complete it is a box that says why a scan cannot be taken yet, so that a scanner that fires into
 // nothing is not a mystery. There is no field to focus while it is locked, so the reference of the field is empty then.
-export function ScanField({
-  label,
-  ready,
-  lockedText,
-  readyText,
-  onScan,
-  inputRef,
-  testID,
-}: ScanFieldProps) {
+export function ScanField({ label, ready, lockedText, onScan, inputRef, testID }: ScanFieldProps) {
   const { theme } = useAppTheme()
   const part = (suffix: string) => (testID === undefined ? undefined : testID + suffix)
-  // The Android scanner sends a broadcast, so it needs no card, field or focus. Web and iOS have a typed field.
-  if (ready && Platform.OS === 'android') return <ScannerStatus onScan={onScan} />
   return (
     <View style={{ gap: theme.spacing.xs }}>
       <Text
@@ -52,6 +42,8 @@ export function ScanField({
         {label}
       </Text>
       {ready ? (
+        // The card "Ready to scan, press the scan button on the device" is left out for now (the scan page says it in the count card). To bring it back:
+        /*
         <View
           testID={part('-card')}
           style={{
@@ -80,6 +72,8 @@ export function ScanField({
             <ScanInput onScan={onScan} inputRef={inputRef} />
           </View>
         </View>
+        */
+        <ScanInput onScan={onScan} inputRef={inputRef} />
       ) : (
         <View
           testID={part('-locked')}
