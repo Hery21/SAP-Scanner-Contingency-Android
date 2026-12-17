@@ -1,14 +1,9 @@
-import { Pressable, View } from 'react-native'
-import { SvgXml } from 'react-native-svg'
+import { Pressable, Text, View } from 'react-native'
 import { LANGUAGES, LANGUAGE_NAMES } from '../../i18n/languages'
 import { useI18n } from '../../i18n/useI18n'
 import { useAppTheme } from '../../theme/useAppTheme'
-import { FLAGS } from './flags'
 
-const FLAG_WIDTH = 24
-const FLAG_HEIGHT = 16
-
-// A small box for the header that shows both languages as two flags (Indonesia, UK), with the chosen one on a filled background and the other dimmed.
+// A small box for the header that shows both languages as two short codes (ID, EN), with the chosen one filled.
 // Both are shown, so that nobody has to guess whether a press selects the one on the pill or the other one. For a screen reader each
 // is named in itself ("Bahasa Indonesia", "English"), as in the language switch.
 // It is primary on the header.
@@ -17,6 +12,7 @@ const FLAG_HEIGHT = 16
 export function LanguageToggle({ onNavy = false }: { onNavy?: boolean }) {
   const { theme } = useAppTheme()
   const accent = onNavy ? theme.colors.onNavy : theme.colors.primary
+  const onAccent = onNavy ? theme.colors.navy : theme.colors.onPrimary
   const { language, messages, setLanguage } = useI18n()
   return (
     <View
@@ -56,26 +52,19 @@ export function LanguageToggle({ onNavy = false }: { onNavy?: boolean }) {
               backgroundColor: chosen ? accent : 'transparent',
             }}
           >
-            <View
-              accessible={false}
+            <Text
+              numberOfLines={1}
               style={{
-                width: FLAG_WIDTH,
-                height: FLAG_HEIGHT,
-                overflow: 'hidden',
-                // the white of the Indonesian flag would vanish on the white of the chosen part
-                borderWidth: theme.layout.borderWidth,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radius.small,
-                opacity: chosen ? 1 : theme.opacity.disabled,
+                color: chosen ? onAccent : accent,
+                fontFamily: chosen
+                  ? theme.typography.family.semibold
+                  : theme.typography.family.medium,
+                fontSize: theme.typography.size.bodySmall,
+                lineHeight: theme.typography.lineHeight.bodySmall,
               }}
             >
-              <SvgXml
-                xml={FLAGS[option]}
-                width="100%"
-                height="100%"
-                preserveAspectRatio="xMidYMid slice"
-              />
-            </View>
+              {option.toUpperCase()}
+            </Text>
           </Pressable>
         )
       })}

@@ -19,10 +19,10 @@ function renderToggle(initialLanguage?: Language) {
 }
 
 describe('LanguageToggle', () => {
-  it('shows both languages as two flags, so that no press has to be guessed', () => {
+  it('shows both languages as two short codes, so that no press has to be guessed', () => {
     renderToggle()
-    expect(screen.queryByText('ID')).toBeNull()
-    expect(screen.queryByText('EN')).toBeNull()
+    expect(screen.getByText('ID')).toBeTruthy()
+    expect(screen.getByText('EN')).toBeTruthy()
   })
   it('names each language in itself for a screen reader', () => {
     renderToggle()
@@ -73,20 +73,20 @@ describe('LanguageToggle', () => {
 })
 
 describe('LanguageToggle on the light header', () => {
-  it('is a primary outline with the chosen language filled primary', () => {
+  it('is a primary outline with the chosen language filled primary and the other one in primary text', () => {
     renderToggle()
     expect(styleOf(screen.getByTestId('language-toggle')).borderColor).toBe(lightPalette.primary)
     expect(styleOf(screen.getByTestId('language-toggle-id')).backgroundColor).toBe(
       lightPalette.primary,
     )
+    expect(styleOf(screen.getByText('ID')).color).toBe(lightPalette.onPrimary)
+    expect(styleOf(screen.getByText('EN')).color).toBe(lightPalette.primary)
   })
   it('follows the dark theme', () => {
     renderToggle()
     fireEvent.press(screen.getByText(TOGGLE_THEME))
     expect(styleOf(screen.getByTestId('language-toggle')).borderColor).toBe(darkPalette.primary)
-    expect(styleOf(screen.getByTestId('language-toggle-id')).backgroundColor).toBe(
-      darkPalette.primary,
-    )
+    expect(styleOf(screen.getByText('ID')).color).toBe(darkPalette.onPrimary)
   })
 })
 
@@ -106,5 +106,14 @@ describe('LanguageToggle shape', () => {
     const part = styleOf(screen.getByTestId('language-toggle-id'))
     expect(part.borderRadius).toBe(radius.input)
     expect(part.height).toBe(layout.compactButtonHeight - 2 * layout.borderWidth)
+  })
+  it('writes the chosen language in a heavier font than the other', () => {
+    renderToggle()
+    expect(styleOf(screen.getByText('ID')).fontFamily).toBe('Inter_600SemiBold')
+    expect(styleOf(screen.getByText('EN')).fontFamily).toBe('Inter_500Medium')
+  })
+  it('keeps each code on one line', () => {
+    renderToggle()
+    expect(screen.getByText('ID').props.numberOfLines).toBe(1)
   })
 })
