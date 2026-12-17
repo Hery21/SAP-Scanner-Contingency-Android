@@ -1,4 +1,4 @@
-import { configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { act, configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import logInExamples from '../../../api/components/examples/auth.log-in.json'
 import type { ApiClientDeps } from '../../api/callApi'
 import { MAX_ATTEMPTS } from '../../api/retryPolicy'
@@ -66,6 +66,14 @@ function holdAnswer() {
   return { gate, release }
 }
 
+function giveHeroRoom(height: number) {
+  act(() => {
+    fireEvent(screen.getByTestId('log-in-hero'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 360, height } },
+    })
+  })
+}
+
 function renderScreen(options: Options = {}) {
   const world = makeWorld(options.routes)
   const deps: ApiClientDeps = {
@@ -85,6 +93,7 @@ function renderScreen(options: Options = {}) {
       </I18nProvider>
     </ThemeProvider>,
   )
+  giveHeroRoom(600)
   return { world }
 }
 

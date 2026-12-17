@@ -28,7 +28,7 @@ export function LinkButton({
       disabled={disabled}
       onPress={onPress}
       testID={testID}
-      hitSlop={(theme.layout.touchTargetMinimum - theme.typography.lineHeight.body) / 2}
+      hitSlop={(theme.layout.touchTargetMinimum - theme.typography.lineHeight.bodySmall) / 2}
       style={{
         alignSelf: align,
         justifyContent: 'center',
@@ -39,8 +39,8 @@ export function LinkButton({
         style={{
           color: theme.colors.link,
           fontFamily: theme.typography.family.semibold,
-          fontSize: theme.typography.size.body,
-          lineHeight: theme.typography.lineHeight.body,
+          fontSize: theme.typography.size.bodySmall,
+          lineHeight: theme.typography.lineHeight.bodySmall,
         }}
       >
         {label}

@@ -8,7 +8,7 @@ import {
   within,
 } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
-import { Pressable, Text, Keyboard, Platform } from 'react-native'
+import { Pressable, Text } from 'react-native'
 import logInExamples from '../../../api/components/examples/auth.log-in.json'
 import type { ApiClientDeps, ApiResult } from '../../api/callApi'
 import { MAX_ATTEMPTS } from '../../api/retryPolicy'
@@ -36,7 +36,6 @@ import { ThemeProvider } from '../../theme/ThemeProvider'
 import { darkPalette, layout, lightPalette, opacity, spacing, typography } from '../../theme/tokens'
 import { LogInScreen, LOG_IN_CARD_MAX_WIDTH } from './LogInScreen'
 import { StatusBar } from 'expo-status-bar'
-import { keyboardEvents } from '../../components/useKeyboardVisible/useKeyboardVisible'
 import { APP_TITLE } from '../../navigation/stackOptions'
 
 const hidden = { includeHiddenElements: true }
@@ -96,6 +95,14 @@ function holdAnswer() {
 
 // The log-in screen has no Back button and no language choice of its own: they are in the header of its route. The language toggle
 // is rendered next to the screen here, in the place of that header, to prove that the screen follows the language that is chosen.
+function giveHeroRoom(height: number) {
+  act(() => {
+    fireEvent(screen.getByTestId('log-in-hero'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 360, height } },
+    })
+  })
+}
+
 function renderScreen(options: Options = {}) {
   const world = makeWorld(options.routes)
   const deps: ApiClientDeps = {
@@ -116,6 +123,7 @@ function renderScreen(options: Options = {}) {
       </I18nProvider>
     </ThemeProvider>,
   )
+  giveHeroRoom(600)
   return { world, store }
 }
 
@@ -489,22 +497,6 @@ describe('LogInScreen: with a write that is waiting for it', () => {
   })
 })
 describe('LogInScreen: the look', () => {
-  const handlers = new Map<string, () => void>()
-  let keyboardSpy: jest.SpyInstance
-
-  beforeEach(() => {
-    handlers.clear()
-    keyboardSpy = jest.spyOn(Keyboard, 'addListener').mockImplementation(((
-      event: string,
-      listener: () => void,
-    ) => {
-      handlers.set(event, listener)
-      return { remove: jest.fn() }
-    }) as unknown as typeof Keyboard.addListener)
-  })
-  afterEach(() => keyboardSpy.mockRestore())
-
-  const events = () => keyboardEvents(Platform.OS)
   const photo = () => screen.queryByTestId('ill-loginScanner', hidden)
 
   it('is drawn on navy in the light theme and in the dark theme', () => {
@@ -555,27 +547,13 @@ describe('LogInScreen: the look', () => {
     expect(photo()).not.toBeNull()
     expect(screen.UNSAFE_getByType(StatusBar).props.style).toBe('light')
   })
-  it('hides the picture while the keyboard is open, and shows them again when it closes', () => {
+  it('leaves the picture out when the hero is too small for it, and draws it again when there is room', () => {
     renderScreen()
     expect(photo()).not.toBeNull()
-    act(() => {
-      handlers.get(events().show)?.()
-    })
+    giveHeroRoom(120)
     expect(photo()).toBeNull()
-    act(() => {
-      handlers.get(events().hide)?.()
-    })
+    giveHeroRoom(500)
     expect(photo()).not.toBeNull()
-  })
-  it('keeps the form and what was typed while the keyboard is open', () => {
-    renderScreen()
-    fill(idMessages, 'operator', PASSWORD)
-    act(() => {
-      handlers.get(events().show)?.()
-    })
-    expect(screen.getByLabelText(idMessages.logIn.userName).props.value).toBe('operator')
-    expect(screen.getByLabelText(idMessages.logIn.password).props.value).toBe(PASSWORD)
-    expect(screen.getByTestId('log-in-submit')).toBeTruthy()
   })
   it('keeps the name of the app as the one heading for a screen reader, now that the title is gone', () => {
     renderScreen()
@@ -716,13 +694,13 @@ describe('LogInScreen: the look of the mockup', () => {
     expect(screen.getByTestId('icon-user', { includeHiddenElements: true })).toBeTruthy()
     expect(screen.getByTestId('icon-lock', { includeHiddenElements: true })).toBeTruthy()
   })
-  it('shows the button that is still off as a faded navy one, not a grey one, with the scan symbol', () => {
+  it('shows the button that is still off as a faded navy one, not a grey one, with no scan symbol', () => {
     renderScreen()
     const style = styleOf(screen.getByTestId('log-in-submit'))
     expect(style.backgroundColor).toBe(lightPalette.navy)
     expect(style.opacity).toBe(opacity.disabled)
     expect(style.minHeight).toBe(layout.primaryButtonHeight)
-    expect(screen.getByTestId('icon-scan', hidden)).toBeTruthy()
+    expect(screen.queryByTestId('icon-scan', hidden)).toBeNull()
   })
   it('says a wrong password in a red banner with a warning icon, and marks the password field but not the user name', async () => {
     renderScreen({

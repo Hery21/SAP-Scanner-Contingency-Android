@@ -17,7 +17,6 @@ import { Icon } from '../../components/Icon/Icon'
 import { Illustration } from '../../components/Illustration/Illustration'
 import { PasswordField } from '../../components/PasswordField/PasswordField'
 import { TextField } from '../../components/TextField/TextField'
-import { useKeyboardVisible } from '../../components/useKeyboardVisible/useKeyboardVisible'
 import { format } from '../../i18n/format'
 import { useI18n } from '../../i18n/useI18n'
 import { APP_TITLE } from '../../navigation/stackOptions'
@@ -27,6 +26,9 @@ import { LinkButton } from './LinkButton'
 
 // A password setup is not a failure: the server sent an e-mail, so the message is a notice and not an error.
 const NOTICE_CODE: ApiErrorCode = 'PASSWORD_SETUP_REQUIRED'
+
+// Under this height (dp) the picture is too small to be worth its room.
+const MIN_PICTURE = 48
 
 // The card is as wide as the screen, up to this, so that it does not stretch over a tablet.
 export const LOG_IN_CARD_MAX_WIDTH = 420
@@ -38,28 +40,23 @@ export function LogInScreen() {
   const { theme } = useAppTheme()
   const insets = useSafeAreaInsets()
   const { messages } = useI18n()
-  const { height, width } = useWindowDimensions()
-  const [cardHeight, setCardHeight] = useState(0)
+  const { width } = useWindowDimensions()
+  const [heroHeight, setHeroHeight] = useState(0)
   // The name is on one line: its size follows the width (about 0.6 em a letter), so it is never cut.
   const brandSize = Math.min(
     theme.typography.appNameSize,
     Math.floor((width - 2 * theme.layout.screenPadding) / (APP_TITLE.length * 0.6)),
   )
-  // The picture takes what the card, the header and the name leave, so the screen never needs a scroll.
-  const pictureHeight = Math.max(
-    0,
-    Math.min(
-      Math.round((Math.min(width, LOG_IN_CARD_MAX_WIDTH) * 176) / 320),
-      height -
-        cardHeight -
-        insets.top -
-        theme.layout.headerButton -
-        Math.ceil(brandSize * 1.3) -
-        4 * theme.spacing.md,
-    ),
+  // The picture takes what the hero has left after its padding and the name, wherever the card and the keyboard put the edge of the hero,
+  // and is left out when that is too little to see.
+  const heroTop = insets.top + theme.layout.headerButton + theme.spacing.sm
+  const heroBottom = theme.spacing.md
+  const room = heroHeight - heroTop - heroBottom - Math.ceil(brandSize * 1.3) - theme.spacing.md
+  const pictureHeight = Math.min(
+    Math.round((Math.min(width, LOG_IN_CARD_MAX_WIDTH) * 176) / 320),
+    room,
   )
   const { logIn } = useAuth()
-  const keyboardVisible = useKeyboardVisible()
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -108,17 +105,18 @@ export function LogInScreen() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
         <View
           testID="log-in-hero"
+          onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}
           style={{
             flex: 1,
             alignItems: 'center',
             justifyContent: 'center',
             paddingHorizontal: theme.layout.screenPadding,
             // the header sits under the status bar, so the picture starts below both
-            paddingTop: insets.top + theme.layout.headerButton + theme.spacing.sm,
-            paddingBottom: theme.spacing.md,
+            paddingTop: heroTop,
+            paddingBottom: heroBottom,
           }}
         >
-          {keyboardVisible ? null : (
+          {pictureHeight < MIN_PICTURE ? null : (
             <Illustration
               name="loginScanner"
               width={Math.round((pictureHeight * 320) / 176)}
@@ -130,7 +128,7 @@ export function LogInScreen() {
             accessibilityRole="header"
             numberOfLines={1}
             style={{
-              marginTop: keyboardVisible ? 0 : theme.spacing.md,
+              marginTop: pictureHeight < MIN_PICTURE ? 0 : theme.spacing.md,
               color: theme.colors.onNavy,
               fontFamily: theme.typography.family.bold,
               fontSize: brandSize,
@@ -144,7 +142,6 @@ export function LogInScreen() {
         </View>
         <View
           testID="log-in-card"
-          onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
           style={{
             width: '100%',
             maxWidth: LOG_IN_CARD_MAX_WIDTH,
@@ -285,7 +282,6 @@ export function LogInScreen() {
                 disabled={!canSubmit}
                 faded
                 variant="navy"
-                icon="scan"
                 loading={submitting}
                 testID="log-in-submit"
               />
