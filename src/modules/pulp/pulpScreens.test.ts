@@ -198,7 +198,6 @@ describe('the choices that the PRD leaves open, as the specs decide them', () =>
   it('types the numbers that are typed as text with a numeric keyboard, so that leading zeros stay', () => {
     for (const [spec, id] of [
       [loadingLcrContainer, 'containerId'],
-      [loadingLcrContainer, 'iwiNo'],
       [loadingLcrBreakbulk, 'odNumber'],
       [loadingLcrBreakbulk, 'odItem'],
       [loadingIwi, 'sloc'],
@@ -206,6 +205,10 @@ describe('the choices that the PRD leaves open, as the specs decide them', () =>
       const field = fieldOf(spec, id)
       expect(field.kind === 'text' ? field.keyboard : null).toBe('numeric')
     }
+  })
+  it('keeps the IWI No on the normal keyboard, because an IWI number such as IWI5100-2612-1430 has letters', () => {
+    const field = fieldOf(loadingLcrContainer, 'iwiNo')
+    expect(field.kind === 'text' ? field.keyboard : null).toBeUndefined()
   })
   it('scans against the Quantity on both scanning screens, and uses the same batch check', () => {
     for (const spec of [loadingIwi, loadingLcrBreakbulk]) {

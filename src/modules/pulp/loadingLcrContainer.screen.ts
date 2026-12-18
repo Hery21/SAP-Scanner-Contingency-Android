@@ -27,7 +27,6 @@ export const loadingLcrContainer: ScreenSpec = {
       section: 'transaction',
       kind: 'text',
       label: { en: 'IWI No', id: 'No. IWI' },
-      keyboard: 'numeric',
       lookup: {
         check: 'iwi',
         params: ['whCode', 'plant', 'sloc', 'sourceStorage'],
