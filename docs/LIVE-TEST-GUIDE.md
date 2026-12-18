@@ -71,8 +71,8 @@ WH Code (A01) and WH Location are filled from your account and cannot be changed
 | I7 | Scan `UAT-I05` (already Loaded). | "Batch not in inventory". | |
 | I8 | Scan `UAT-I01`. | Accepted: "1 of 2 batches", the batch is in the list. | |
 | I9 | Scan `UAT-I01` again. | "Batch already scanned". The count stays 1. | |
-| I10 | Scan `UAT-I02`. | "2 of 2 batches". Save is active. | |
-| I11 | Press Save. | "IWI successfully posted. IWI# IWI5100-YYMM-HHMM". The app has no confirm popup; Save posts at once. Write the number down: ______ | |
+| I10 | Scan `UAT-I02`. | "2 of 2 batches". A window opens: "Save this loading? 2 batches will be posted." with Save and Cancel. | |
+| I11 | Press Cancel in the window, then press the Save button at the bottom of the scan screen. | Cancel closes the window and posts nothing; both batches stay in the list. The Save button then posts at once: "IWI successfully posted. IWI# IWI5100-YYMM-HHMM". Write the number down: ______ | |
 | I12 | Check the database (section 6, query A). | `UAT-I01` and `UAT-I02` are `Loaded` with `last_doc_id` = the IWI number. Two `masterloading` rows: loading code 1, status A, `dest_strg_code` PFW, printer KC19, `upd_user` operator, today's date and the time of the posting. | |
 
 ## 5. Loading LCR Breakbulk
@@ -85,8 +85,8 @@ There is no destination and no printer on this form.
 | B1 | Open Loading LCR Breakbulk. | The empty form with Deliver To, OD Number, OD Item Number and Nota No. Next is locked. | |
 | B2 | Fill the form as above, press Next. | The scan step: "0 of 2 batches". | |
 | B3 | Scan `UAT-B04` (already Loaded). | "Batch not in inventory". | |
-| B4 | Scan `UAT-B01`, then `UAT-B02`. | "2 of 2 batches". Save is active. | |
-| B5 | Press Save. | "LCR Breakbulk successfully posted. LCR Breakbulk# LCR5103-YYMM-HHMM". Write the number down: ______ | |
+| B4 | Scan `UAT-B01`, then `UAT-B02`. | "2 of 2 batches" and the "Save this loading?" window opens. | |
+| B5 | In the "Save this loading?" window press Save. | "LCR Breakbulk successfully posted. LCR Breakbulk# LCR5103-YYMM-HHMM". Write the number down: ______ | |
 | B6 | Check the database (query A). | `UAT-B01` and `UAT-B02` are `Loaded` with `last_doc_id` = the LCR number. Two `masterloading` rows: loading code 2, status A, OD 0080012 / 10, Deliver To `PT Maju`, Nota `N-77`, source PFC, destination empty, quantity 2. | |
 
 ## 6. Problem cases
@@ -94,7 +94,7 @@ There is no destination and no printer on this form.
 | # | Step | Expected | Result |
 |---|---|---|---|
 | X1 | Loading IWI: fill the form, scan `UAT-I03` and `UAT-I04`. **Before** pressing Save, the DBA runs `UPDATE fg_inventory SET status='Loaded' WHERE batch='UAT-I04'`. Press Save. | "Some batches can no longer be loaded. Scan other batches." Nothing is posted (query A shows no new document; `UAT-I03` is still free). | |
-| X2 | Press Save twice quickly on a new posting (Breakbulk with `UAT-B03` and one more free batch, or an IWI). | Only **one** document is made (query A). | |
+| X2 | On a new posting (an IWI with `UAT-I03` and `UAT-I04`), press Save in the window twice quickly. | Only **one** document is made (query A). | |
 | X3 | Turn the Wi-Fi off after the batches are scanned, press Save, then turn it on and press Save again. (Phone or Zebra only.) | A clear message ("Cannot reach the server..."), no endless spinner, the scanned batches stay on the list. After Save works, still **one** document. | |
 | X4 | The DBA sets contingency to inactive, then you press Save. | "Contingency is not active. Transactions are blocked." Nothing is posted. Set contingency back to active afterwards. | |
 | X5 | Leave the app for 2 minutes with a scan in progress, then come back. | The scanned batches are still there; you may need to log in again, and nothing is lost. | |
@@ -130,6 +130,6 @@ The numbers of the documents you posted go in the table below, so that they can 
 ## 9. Known limits
 
 - Only Loading IWI and Loading LCR Breakbulk post. Loading LCR Container posting is waiting for the PM's field mapping; the other menus are not built.
-- The PRD describes a Save and Cancel popup when the quantity is reached. The app does not show one.
+- The Save and Cancel window opens when the count is reached. After a Cancel, the Save button at the bottom posts at once, without a second window.
 - The LCR number (`LCR` + plant + `-YYMM-HHMM`) and the empty destination of Breakbulk are not yet confirmed by the PM.
 - Not covered by the automatic test, so check by hand: the scanner, the Wi-Fi drop (X3), contingency off (X4).

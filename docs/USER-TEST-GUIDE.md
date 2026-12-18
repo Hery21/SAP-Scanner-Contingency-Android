@@ -42,8 +42,9 @@ Open **Pulp**, then **Loading IWI**. The fields **WH Code** and **WH Location** 
 | I7 | Scan `UAT-I05`. | "Batch not in inventory" (this batch is already loaded). | |
 | I8 | Scan `UAT-I01`. | "1 of 2 batches". The batch is in the list. | |
 | I9 | Scan `UAT-I01` again. | "Batch already scanned". The count stays at 1. | |
-| I10 | Scan `UAT-I02`. | "2 of 2 batches". The **Save** button is active. | |
-| I11 | Press **Save** once. | A green message: "IWI successfully posted. IWI# IWI5100-…". Write the number here: ______________ | |
+| I10 | Scan UAT-I02. | "2 of 2 batches". A window opens: "Save this loading? 2 batches will be posted." with the buttons Save and Cancel. | |
+| I11 | Press Cancel. | The window closes. Nothing is posted. The two batches stay in the list. | |
+| I12 | Press the Save button at the bottom of the scan screen. | A green message: "IWI successfully posted. IWI# IWI5100-...". Write the number here: ______________ | |
 
 ## 4. Loading IWI, pressing Save twice
 
@@ -51,8 +52,8 @@ Go back to the menu and open **Loading IWI** again. Fill in the same form as in 
 
 | # | What to do | What you should see | Result |
 |---|---|---|---|
-| D1 | Press **Next**. Scan `UAT-I03` and `UAT-I04`. | "2 of 2 batches". | |
-| D2 | Press **Save** two times, quickly. | One green message with **one** IWI number. Write it here: ______________ <br>(Not two different numbers.) | |
+| D1 | Press Next. Scan UAT-I03 and UAT-I04. | "2 of 2 batches" and the window "Save this loading?" opens. | |
+| D2 | In the window press Save two times, quickly. | One green message with one IWI number (not two different numbers). Write it here: ______________ | |
 
 ## 5. Loading LCR Breakbulk
 
@@ -64,8 +65,8 @@ Go back to the menu. Open **Pulp**, then **Loading LCR Breakbulk**. There is no 
 | B2 | Fill in the form: <br>Plant `5103` <br>SLoc `1201` <br>Trans ID `B 1 AB` <br>Deliver To `PT Maju` <br>Source Storage Type `PFC` <br>OD Number `0080012` <br>OD Item Number `10` <br>Quantity `2` <br>Nota No `N-77` <br>Material Number `1000500` <br>Special Grade `SG2` | No error message. **Next** is open. | |
 | B3 | Press **Next**. | The scan screen: "0 of 2 batches". | |
 | B4 | Scan `UAT-B04`. | "Batch not in inventory" (this batch is already loaded). | |
-| B5 | Scan `UAT-B01`, then `UAT-B02`. | "2 of 2 batches". **Save** is active. | |
-| B6 | Press **Save** once. | A green message: "LCR Breakbulk successfully posted. LCR Breakbulk# LCR5103-…". Write the number here: ______________ | |
+| B5 | Scan UAT-B01, then UAT-B02. | "2 of 2 batches" and the window "Save this loading?" opens. | |
+| B6 | In the window press Save once. | A green message: "LCR Breakbulk successfully posted. LCR Breakbulk# LCR5103-...". Write the number here: ______________ | |
 
 ## 6. Other things to look at
 
@@ -82,7 +83,7 @@ Write down here and send to the person who gave you this guide:
 
 | Document | Number | Time you pressed Save |
 |---|---|---|
-| Loading IWI (step I11) | | |
+| Loading IWI (step I12) | | |
 | Loading IWI (step D2) | | |
 | Loading LCR Breakbulk (step B6) | | |
 
@@ -92,4 +93,3 @@ For every **Fail**: the step number, what you did, what you saw, the time, and a
 
 - Each test batch can be posted **once**. If you need to test again, ask for the test batches to be reset.
 - Loading LCR Container cannot be tested yet.
-- The app does not ask "Save or Cancel" before it posts. Pressing **Save** posts at once.

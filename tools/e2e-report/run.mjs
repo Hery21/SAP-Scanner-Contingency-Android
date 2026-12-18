@@ -82,6 +82,7 @@ const scan = async (batch) => {
   await page.getByTestId('scan-input').fill(batch)
   await page.keyboard.press('Enter')
 }
+const dialog = page.getByTestId('spec-save-dialog')
 const has =
   (...words) =>
   (text) =>
@@ -182,13 +183,22 @@ await step(
 )
 await step(
   'Scan the second batch',
-  'Accepted: 2 of 2, the list is complete',
+  'Accepted: 2 of 2, and the dialog "Save this loading?" opens',
   () => scan('RPT-I002'),
-  (t) => t.includes('2 | of 2 batches') && t.includes('RPT-I002'),
+  (t) =>
+    t.includes('2 | of 2 batches') &&
+    t.includes('Save this loading?') &&
+    t.includes('2 batches will be posted'),
 )
 await step(
-  'Press Save',
-  'The message "IWI successfully posted" with an IWI number (the app has no confirm popup)',
+  'Press Cancel in the dialog',
+  'The dialog closes, nothing is posted, the two batches stay in the list',
+  () => dialog.getByText('Cancel', { exact: true }).click(),
+  (t) => !t.includes('Save this loading?') && t.includes('RPT-I001') && t.includes('RPT-I002'),
+)
+await step(
+  'Press the Save button on the scan screen',
+  'After a Cancel, this button posts at once, with no second dialog: "IWI successfully posted" with an IWI number',
   () => page.getByTestId('spec-save').click(),
   (t) => /IWI successfully posted/.test(t) && /IWI5100-\d{4}-\d{4}/.test(t),
 )
@@ -245,14 +255,14 @@ await step(
 )
 await step(
   'Scan the second batch',
-  'Accepted: 2 of 2',
+  'Accepted: 2 of 2, and the dialog "Save this loading?" opens',
   () => scan('RPT-B002'),
-  (t) => t.includes('2 | of 2 batches') && t.includes('RPT-B002'),
+  (t) => t.includes('2 | of 2 batches') && t.includes('Save this loading?'),
 )
 await step(
-  'Press Save',
-  'The message "LCR Breakbulk successfully posted" with an LCR number (the app has no confirm popup)',
-  () => page.getByTestId('spec-save').click(),
+  'Press Save in the dialog',
+  'The message "LCR Breakbulk successfully posted" with an LCR number',
+  () => dialog.getByText('Save', { exact: true }).click(),
   (t) => /LCR Breakbulk successfully posted/.test(t) && /LCR5103-\d{4}-\d{4}/.test(t),
 )
 const lcrDoc = docIdOf()
